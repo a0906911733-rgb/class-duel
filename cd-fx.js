@@ -40,6 +40,9 @@
   main .cdfx-float,main .cdfx-banner{animation-duration:calc(.9s / var(--cd-speed,1))}
   main .cdfx-cutin,main .cdfx-cutin .fc,main .cdfx-cutin .tx{animation-duration:calc(1.3s / var(--cd-speed,1))}
   main .cdfx-float.c{font-size:clamp(23px,7vw,34px)}
+  main .cdfx-float.t{animation-duration:calc(1.25s / var(--cd-speed,1))}
+  .cdfx-combo.k3{color:#ffd36a;text-shadow:0 0 12px #f0a020,0 2px 0 #000}.cdfx-combo.k4{color:#ffa94d;text-shadow:0 0 14px #ff7a1a,0 2px 0 #000}
+  .cdfx-combo.k5{color:#ff7a5c;text-shadow:0 0 16px #ff3a2a,0 2px 0 #000}
   main .cdfx-float.c small{line-height:1.1}
   main .cdfx-float{line-height:1.15}
   @media(max-height:480px){main .cdfx-cutin{top:20%;height:108px}}
@@ -53,15 +56,21 @@
   .cdfx-frost{background:radial-gradient(ellipse at center,transparent 40%,rgba(190,240,255,.8));transition:opacity .4s}
   .cdfx-dark{background:radial-gradient(ellipse at center,transparent 30%,rgba(20,0,40,.85));transition:opacity .3s}
   .cdfx-hit::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;pointer-events:none;opacity:0;animation:cdfx-hf .22s ease-out}
-  @keyframes cdfx-hf{0%{opacity:.9}100%{opacity:0}}
+  @keyframes cdfx-hf{0%{opacity:.62}100%{opacity:0}}
   .cdfx-float{position:absolute;left:50%;top:20%;transform:translateX(-50%);font-weight:900;pointer-events:none;white-space:nowrap;
-    font-family:inherit;text-shadow:0 2px 0 #000,0 0 6px #000;animation:cdfx-up .9s ease-out forwards;z-index:9001}
+    font-family:inherit;-webkit-text-stroke:1px #2a0c18;paint-order:stroke fill;
+    text-shadow:0 3px 0 #1a0710,0 0 8px #000a,0 0 2px #000;animation:cdfx-up .95s cubic-bezier(.22,1,.36,1) forwards;z-index:9001}
+  .cdfx-float.t{color:#fff3c4;font-size:40px;text-shadow:0 3px 0 #4a2600,0 0 14px #ffb84d,0 0 2px #000}
+  .cdfx-float.t small{display:block;font-size:12px;letter-spacing:.2em;color:#ffd77a;text-align:center;-webkit-text-stroke:0}
+  .cdfx-float.t{animation-name:cdfx-total;animation-duration:1.25s}
+  @keyframes cdfx-total{0%{opacity:0;transform:translate(-50%,0) scale(.3)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.25)}
+    34%{transform:translate(-50%,-12px) scale(1)}80%{opacity:1;transform:translate(-50%,-22px) scale(1)}100%{opacity:0;transform:translate(-50%,-34px) scale(.95)}}
   .cdfx-float.n{color:#fff;font-size:26px}.cdfx-float.c{color:#ffb02e;font-size:36px}
   .cdfx-float.c small{display:block;font-size:12px;color:#ffe08a;text-align:center}
   .cdfx-float.b{color:#9fd8ff;font-size:17px}.cdfx-float.h{color:#7dff9a;font-size:22px}.cdfx-float.s{color:#ffe08a;font-size:16px}
   .cdfx-float.p{color:#b6ff8a;font-size:20px}.cdfx-float.f{color:#ffb07a;font-size:20px}.cdfx-float.d{color:#d8b4ff;font-size:20px}
-  @keyframes cdfx-up{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.25)}
-    30%{transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-50px)}}
+  @keyframes cdfx-up{0%{opacity:0;transform:translate(-50%,8px) scale(.4)}16%{opacity:1;transform:translate(-50%,-4px) scale(1.22)}
+    28%{transform:translate(-50%,-8px) scale(1)}72%{opacity:1;transform:translate(-50%,-30px) scale(1)}100%{opacity:0;transform:translate(-50%,-40px) scale(.92)}}
   .cdfx-combo{position:absolute;right:8px;top:30%;z-index:9002;font-weight:900;font-style:italic;color:#ffe08a;font-size:30px;
     text-shadow:0 0 10px #e0a020,0 2px 0 #000;pointer-events:none;animation:cdfx-combo .9s ease-out forwards}
   .cdfx-combo small{font-size:14px;margin-left:2px}
@@ -91,10 +100,13 @@
   `;
 
   // ───────── 內部狀態 ─────────
-  let root, stage, cv, cx, layers = {}, P = [], shakeAmt = 0, shakeT = 0, last = 0, combo = 0;
+  let root, stage, cv, cx, layers = {}, P = [], shakeAmt = 0, shakeT = 0, shakeMax = 1, shakePh = 0, last = 0, combo = 0, chain = { n: 0, sum: 0 }, rushK = 1;
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches ||
     document.body.classList.contains('v3-reduced-motion');
-  const speed = () => Number(document.documentElement.dataset.battleSpeed) || 1;
+  const speed = () => (Number(document.documentElement.dataset.battleSpeed) || 1) * rushK;
+  const T = (zh, en) => window.I18n?.isEn?.() ? en : zh;
+  /** Tap-to-skip: play the rest of the current show fast. */
+  const rush = on => { rushK = on ? 4 : 1; document.documentElement.style.setProperty('--cd-rush', rushK); };
   // Visual noise must never advance the game's random stream.
   let seed = (performance.now() * 1000 | 0) || 1;
   function random() {
@@ -108,7 +120,7 @@
   function unmount() {
     observer?.disconnect();
     if (raf) cancelAnimationFrame(raf);
-    raf=0; P.length=0; shakeT=shakeAmt=combo=0;
+    raf=0; P.length=0; shakeT=shakeAmt=combo=0; chain={n:0,sum:0};
     if (stage) stage.style.translate='';
     if (root) {
       root.querySelectorAll('.cdfx-canvas,.cdfx-layer,.cdfx-banner,.cdfx-float,.cdfx-combo,.cdfx-cutin').forEach(n=>n.remove());
@@ -117,6 +129,14 @@
     stage=root=cv=cx=null; layers={};
   }
   const wait = ms => new Promise(r => setTimeout(r, (reduce()?Math.min(100,ms):ms) / speed()));
+  /** Hit-stop: freeze attacker and target for a beat so the blow lands. Never shorter than 40ms, even at 2x. */
+  async function hitStop(ms, ...els) {
+    if (reduce() || !ms) return;
+    const list = els.filter(Boolean).flatMap(el => el.getAnimations ? el.getAnimations() : []);
+    list.forEach(a => { try { a.pause(); } catch {} });
+    await new Promise(r => setTimeout(r, Math.max(40, ms / speed())));
+    list.forEach(a => { try { a.play(); } catch {} });
+  }
   const rnd = (a, b) => a + random() * (b - a);
   const pick = a => a[(random() * a.length) | 0];
 
@@ -160,7 +180,8 @@
   }
   const beam = (x, y, color, w = 50, max = 600) => add({ type: 'beam', x, y, color, w, max });
   const hex = (x, y, r, color, fill, max = 900) => add({ type: 'hex', x, y, r, color, fill, max });
-  function shake(a, ms) { if (reduce() || document.body.classList.contains('no-shake')) return; wake(); shakeAmt = Math.max(shakeAmt, a); shakeT = Math.max(shakeT, ms); }
+  function shake(a, ms) { if (reduce() || document.body.classList.contains('no-shake')) return; wake();
+    if (a >= shakeAmt * Math.max(0, shakeT) / shakeMax) { shakeAmt = a; shakeT = shakeMax = ms; shakePh = 0; } }
 
   function loop(t) {
     raf=0;
@@ -197,8 +218,10 @@
         cx.closePath(); cx.fill(); cx.stroke(); }
     }
     cx.globalAlpha = 1;
-    if (shakeT > 0) { shakeT -= dt; const a = shakeAmt * Math.max(0, shakeT) / 300;
-      stage.style.translate = `${rnd(-a, a)}px ${rnd(-a, a)}px`; if (shakeT <= 0) { stage.style.translate = ''; shakeAmt = 0; } }
+    // Decaying sine instead of random jitter: reads as weight, not noise.
+    if (shakeT > 0) { shakeT -= dt; shakePh += dt; const k = Math.max(0, shakeT) / shakeMax, a = shakeAmt * k * k;
+      stage.style.translate = `${(a * Math.sin(shakePh * .09)).toFixed(2)}px ${(a * .55 * Math.sin(shakePh * .12 + 1.3)).toFixed(2)}px`;
+      if (shakeT <= 0) { stage.style.translate = ''; shakeAmt = 0; } }
     if (P.length || shakeT>0) raf=requestAnimationFrame(loop);
   }
 
@@ -222,34 +245,50 @@
     return anim(el, [{ transform: 'none' }, { transform: `translate(${(a.x - b.x) / l * 12}px,${(a.y - b.y) / l * 12}px) rotate(3deg)`, offset: .25 }, { transform: 'none' }], 320); }
 
   // ───────── 公開的小功能 ─────────
-  function pop(el, html, cls = 'n', dx = 0) {
+  function pop(el, html, cls = 'n', dx = 0, size = 0, lane = null) {
     const d = document.createElement('div'); d.className = 'cdfx-float ' + cls; d.innerHTML = html;
+    if (size) d.style.fontSize = size + 'px';
+    // Keep at most four numbers on one unit so they never bury the portrait.
+    const mine = [...root.querySelectorAll('.cdfx-float')].filter(x => x.unit === el);
+    if (mine.length >= 4) mine[0].remove();
     // Floats belong above the clipped portrait, in board coordinates.
     const c=pos(el);
     d.style.left=Math.max(54,Math.min(root.clientWidth-54,c.x+dx))+'px';
-    const lane=[...root.querySelectorAll('.cdfx-float')].filter(x=>x.unit===el).length;
     d.unit=el;
-    d.style.top=Math.max(54,c.y-Math.min(28,c.h*.18))+(lane%3)*40+'px';
-    root.appendChild(d); setTimeout(() => d.remove(), 900/speed());
+    // The chain total sits in the open space beside the target, never over a face.
+    if (cls === 't') { d.style.top = (c.y - 10) + 'px'; d.style.left = Math.max(54, Math.min(root.clientWidth - 54, c.x + (c.x > root.clientWidth / 2 ? -1 : 1) * (c.w * .5 + 46))) + 'px'; }
+    else {
+      // Each extra number on the same unit steps up 30px, so a chain reads like rising beats.
+      const n = lane ?? [...root.querySelectorAll('.cdfx-float')].filter(x => x !== d && x.unit === el).length;
+      d.style.top = Math.max(40, c.y - Math.min(28, c.h * .18) - (n % 3) * 30) + 'px';
+    }
+    root.appendChild(d); setTimeout(() => d.remove(), (cls === 't' ? 1250 : 950) / speed());
   }
   function hitFlash(el) { if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; el.classList.remove('cdfx-hit'); void el.offsetWidth; el.classList.add('cdfx-hit'); }
 
   /** 對 target 顯示傷害：跳字、閃白、擊退、火花、震動。由遊戲在扣血後呼叫。 */
   async function damage(target, amount, { crit = false, weak = false, blocked = 0, from = null, isPlayer = false, heavy = false } = {}) {
     const c = pos(target);
-    if (blocked) { pop(target, '格擋 ' + blocked, 'b', 0); burst(c.x, c.y - 10, { n: 12, color: '#9fd8ff', type: 'spark', speed: 6 }); ring(c.x, c.y, '#8fd0ff', 70, 300); }
+    if (blocked) { pop(target, T('格擋 ', 'Block ') + blocked, 'b', 0, 0, amount > 0 ? -1 : 0); burst(c.x, c.y - 10, { n: 12, color: '#9fd8ff', type: 'spark', speed: 6 }); ring(c.x, c.y, '#8fd0ff', 70, 300); }
     if (amount > 0) {
       const big = crit || weak;
-      pop(target, (crit ? '暴擊 ' : '') + '-' + amount + (weak ? '<small>剋制！</small>' : ''), big ? 'c' : 'n', blocked ? 20 : 0);
-      hitFlash(target); knock(target, from);
-      burst(c.x, c.y, { n: big || heavy ? 26 : 12, color: ['#fff', '#ffe08a'], type: 'spark', speed: heavy ? 11 : 7, drag: .9 });
-      if (isPlayer && !reduce()) { layers.vign.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500 }); shake(10, 280); }
-      else if (big || heavy) { shake(heavy ? 14 : 9, 300); await wait(crit ? 120 : 80); }
-      else shake(4, 150);
-      if (!isPlayer) { combo++; if (combo >= 2) showCombo(); }
+      const size = Math.round((amount >= 10 ? 42 : amount >= 5 ? 34 : 28) * (crit ? 1.2 : 1));
+      hitFlash(target);
+      burst(c.x, c.y, { n: crit ? 30 : big || heavy ? 22 : 12, color: ['#fff', '#ffe08a'], type: 'spark', speed: heavy ? 11 : 7, drag: .9 });
+      ring(c.x, c.y, crit ? '#ffd36a' : '#ffffffaa', crit ? 120 : 80, 280, crit ? 4 : 2);
+      if (crit) setTimeout(() => root && ring(c.x, c.y, '#fff3c4', 150, 320, 3), 60 / speed());
+      // The number pops in on contact; the knock-back waits for the hit-stop to release.
+      const k = isPlayer ? 0 : chain.n % 3;
+      pop(target, (crit ? '<small>' + T('暴擊！', 'CRIT!') + '</small>' : '') + '-' + amount + (weak ? '<small>' + T('弱點', 'WEAK') + '</small>' : ''),
+        big ? 'c' : 'n', blocked ? 0 : [0, 34, -34][k], size, blocked ? 1 : k);
+      await hitStop(crit ? 110 : heavy ? 80 : isPlayer ? 60 : 50, target, from);
+      knock(target, from);
+      if (isPlayer && !reduce()) { layers.vign.animate([{ opacity: .8 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' }); shake(7, 260); }
+      else if (crit) shake(9, 260); else if (heavy) shake(7, 220); else shake(3, 130);
+      if (!isPlayer) { combo++; chain.n++; chain.sum += amount; if (combo >= 2) showCombo(); }
     }
   }
-  function showCombo() { root.querySelector('.cdfx-combo')?.remove(); const d = document.createElement('div'); d.className = 'cdfx-combo'; d.innerHTML = combo + '<small>HIT</small>'; root.appendChild(d); setTimeout(() => d.remove(), 900); }
+  function showCombo() { root.querySelector('.cdfx-combo')?.remove(); const d = document.createElement('div'); d.className = 'cdfx-combo k' + Math.min(5, combo); d.innerHTML = combo + '<small>HIT</small>'; root.appendChild(d); setTimeout(() => d.remove(), 900); }
   const resetCombo = () => { combo = 0; };
   function heal(target, amount) { const c = pos(target); pop(target, '+' + amount, 'h'); burst(c.x, c.y + 20, { n: 18, color: ['#7dff9a', '#e0ffe8'], type: 'dot', speed: 2, up: -2, size: 3 }); }
   function banner(text, foe = false) { root.querySelector('.cdfx-banner')?.remove(); const b = document.createElement('div'); b.className = 'cdfx-banner' + (foe ? ' foe' : ''); b.textContent = text; root.appendChild(b); return wait(1000).then(() => b.remove()); }
@@ -303,7 +342,7 @@
   async function skill(o) {
     const el = EL[o.element] ? o.element : '光', C = EL[el], style = o.style || C.style, kind = o.kind || 'attack';
     const from = o.from, to = o.to, hits = o.hits || (kind === 'multi' ? 3 : kind === 'ult' ? 5 : 1), onHit = o.onHit || (() => {});
-    resetCombo();
+    resetCombo(); chain = { n: 0, sum: 0 };
     if (kind === 'guard') { await cast(from); const c = pos(to||from);
       if (el === '火') for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; add({ type: 'flame', x: c.x + Math.cos(a) * c.w * .7, y: c.y + Math.sin(a) * c.h * .6, vy: -1.5, size: 6, color: C.c[1], max: 700 }); }
       else { hex(c.x, c.y, Math.max(c.w, c.h) * .65, C.c[0], 'rgba(160,210,255,.14)'); ring(c.x, c.y, C.c[0], 90, 500); }
@@ -320,10 +359,12 @@
         await projectile({ x: b.x + 160, y: -40 }, b, { color: '#ff5a1a', size: 28, dur: 600, arc: 0, trailColor: '#ffb07a' });
         flash('#fff', .9, 260); burst(b.x, b.y, { n: 80, color: ['#fff', ...C.c], type: 'flame', speed: 13, size: 9, drag: .92 });
       } else await impact(el, a, b, i, hits, heavy);
-      if (heavy) { flash(C.c[0], .5, 150); shake(kind === 'ult' ? 20 : 14, 400); ring(b.x, b.y, C.c[0], 150, 450, 6); }
+      if (heavy) { flash(C.c[0], .4, 160); shake(kind === 'ult' ? 14 : 9, 340); ring(b.x, b.y, C.c[0], 150, 450, 6); }
       await onHit(i);
-      await wait(kind === 'ult' ? 120 : hits > 1 ? 140 : 60);
+      // Multi-hits speed up 180 → 140 → 110ms, then the last one lingers a beat.
+      await wait(kind === 'ult' ? 120 : hits > 1 ? (i === hits - 1 ? 120 : Math.max(100, 180 - 40 * i)) : 60);
     }
+    if (chain.n > 1 && chain.sum > 0 && to) pop(to, chain.sum + '<small>' + T('總傷害', 'TOTAL') + '</small>', 't', 0);
     if (kind === 'ult') { layers.dark.style.opacity = 0; layers.frost.style.opacity = 0; }
   }
 
@@ -336,11 +377,11 @@
     else if (kind === 'spit') { await cast(from); await projectile(a, b, { color: C[1], size: 10, dur: 400, arc: -40 }); burst(b.x, b.y, { n: 18, color: C, speed: 6 }); await onHit(0); }
     else if (kind === 'spore') { await cast(from); for (let i = 0; i < 50; i++) add({ type: 'smoke', x: a.x + rnd(-30, 30), y: a.y + rnd(-20, 20), vx: (b.x - a.x) / 40 + rnd(-1, 1), vy: (b.y - a.y) / 40 + rnd(-1, 1), size: rnd(6, 12), color: '#8fe06a', max: 1100, drag: .995 });
       await wait(800); await onHit(0); }
-    else if (kind === 'charge') { charging(from, true); ring(a.x, a.y, '#ffb02e', 100, 600, 5); burst(a.x, a.y, { n: 20, color: '#ffb02e', type: 'spark', speed: 3 }); pop(from, '蓄力', 's'); await wait(700); }
+    else if (kind === 'charge') { charging(from, true); ring(a.x, a.y, '#ffb02e', 100, 600, 5); burst(a.x, a.y, { n: 20, color: '#ffb02e', type: 'spark', speed: 3 }); pop(from, T('蓄力', 'Charging'), 's'); await wait(700); }
     else if (kind === 'slam') { charging(from, false); await wait(120); const l = lunge(); await wait(300); flash('#ff3a3a', .35, 150);
-      burst(b.x, b.y, { n: 40, color: ['#fff', '#ff8a7a'], type: 'spark', speed: 12 }); ring(b.x, b.y, '#ff6a7a', 110, 400, 6); shake(20, 450); await wait(120); await onHit(0); await l; }
+      burst(b.x, b.y, { n: 40, color: ['#fff', '#ff8a7a'], type: 'spark', speed: 12 }); ring(b.x, b.y, '#ff6a7a', 110, 400, 6); shake(12, 420); await wait(120); await onHit(0); await l; }
     else if (kind === 'roar') { await anim(from, [{ transform: 'none' }, { transform: 'scale(1.15)' }, { transform: 'none' }], 500); for (let k = 0; k < 3; k++) { ring(a.x, a.y, '#ff8a7a', 160, 600, 5); await wait(120); } shake(8, 400); await onHit(0); }
   }
 
-  window.CDFX = { mount, unmount, pop, skill, monster, damage, heal, status, banner, cutin, charging, shake, flash, burst, ring, projectile, pos, resetCombo, ELEMENTS: Object.keys(EL) };
+  window.CDFX = { mount, unmount, pop, hitStop, rush, comboCount: () => combo, skill, monster, damage, heal, status, banner, cutin, charging, shake, flash, burst, ring, projectile, pos, resetCombo, ELEMENTS: Object.keys(EL) };
 })();

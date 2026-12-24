@@ -15,12 +15,22 @@ window.SFX=(()=>{
     victory:[392,523,659,784,1047,1319,1568].map((n,i)=>[i*.096,n,n*1.002,.83,.21]),
     defeat:[392,330,294,220,165].map((n,i)=>[i*.16,n,n*.975,.88,.2]),
     heartbeat:[[0,104,47,.19,.32],[.186,91,46,.18,.21]],
-    coin:[[0,1180,1200,.083,.11],[.043,1661,1665,.17,.11]]
+    coin:[[0,1180,1200,.083,.11],[.043,1661,1665,.17,.11]],
+    // Battle feel: a round, short "tok" for landing a blow, and a bright bell layer for crits.
+    strike:[[0,520,140,.09,.30,1],[0,1650,700,.05,.10],[.008,220,90,.12,.22]],
+    crit:[[0,1568,1572,.42,.13],[.02,2093,2097,.36,.09],[0,392,98,.16,.30,1]],
+    energy:[[0,1319,1323,.16,.09]],
+    deny:[[0,196,150,.14,.18,1]]
   };
-  function play(ac,output,key){
+  const last={};
+  function play(ac,output,key,rate=1){
     if(ac.state!=='running'||!output||!Object.prototype.hasOwnProperty.call(scores,key))return false;
     const now=ac.currentTime;
-    for(const [delay,f,end,duration,amp,tri] of scores[key]){
+    // Same sound twice in a row gets a little pitch/volume variation so it never feels mechanical.
+    const jitter=last[key]&&now-last[key]<.6?1+(Math.random()-.5)*.06:1;last[key]=now;
+    const k=Math.max(.5,Math.min(2.2,rate))*jitter,gain=jitter===1?1:.9+Math.random()*.2;
+    for(const [delay,f0,end0,duration,amp0,tri] of scores[key]){
+      const f=f0*k,end=end0*k,amp=amp0*gain;
       const osc=ac.createOscillator(),volume=ac.createGain(),t=now+delay;
       osc.type=tri?'triangle':'sine';
       osc.frequency.setValueAtTime(f,t);osc.frequency.exponentialRampToValueAtTime(end,t+duration);

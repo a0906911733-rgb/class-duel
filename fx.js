@@ -39,7 +39,7 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
     }
   });
   const unlock=()=>mixer?.unlock();
-  const sound=key=>mixer?.play(key);
+  const sound=(key,rate)=>mixer?.play(key,rate);
   function tone(f,end,d=.16,amp=.16,wave='sine',time=0){
     if(!audioOn||!ac||ac.state!=='running'||document.hidden||!output)return;
     const n=wave==='noise',o=n?ac.createBufferSource():ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+time;
@@ -942,7 +942,7 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
     },
     getAudio:()=>({sfx:audioOn,music:musicOn,sfxVol,musicVol}),
     beginCast(){serial++;intro?.remove();intro=null;},
-    play:(k)=>sound(k),
+    play:(k,r)=>sound(k,r),
     level:()=>level
   };
   return {opening,ready,beginSummon,onSummon,abort:()=>finishSummon(true),tutorial,options,config,remember,busy,transition,setMuted,

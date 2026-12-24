@@ -99,20 +99,20 @@ window.DuelAudio=function({effects=true,music=false,sfxVol=.75,musicVol=.45,read
     },70);
   }
 
-  function dispatchSound(key){
+  function dispatchSound(key,rate){
     if(!effects||!live())return;
-    try{if(window.SFX&&window.SFX.play(ac,busFor(key),key))return;}catch{}
+    try{if(window.SFX&&window.SFX.play(ac,busFor(key),key,rate))return;}catch{}
     fallback(key);
   }
 
-  function play(key){
+  function play(key,rate){
     if(!effects)return;
     if(!live()){
       if(!pending)pending=key;
       if(!away&&!document.hidden)unlock();
       return;
     }
-    dispatchSound(key);
+    dispatchSound(key,rate);
   }
 
   function connected(){

@@ -509,3 +509,28 @@ html[data-battle-speed="2"] .fx-label,html[data-battle-speed="2"] .fx-casting,ht
 @media(max-width:680px){
   body:has(.hand:is(.size5,.size6)) #toast{bottom:calc(406px + env(safe-area-inset-bottom,0px))!important}
 }
+
+/* ── Battle feel (docs/戰鬥手感規格.md) ───────────────────────────── */
+/* Long card names: two lines at most, never over the art; JS shrinks the font to fit. */
+:is(.journey,.battle) .hand .playCard b.cardName{
+  display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;
+  white-space:normal!important;overflow:hidden!important;text-overflow:clip!important;
+  line-height:1.15!important;max-height:2.35em;overflow-wrap:anywhere;hyphens:auto
+}
+/* Press feedback: a small squash, then a springy release. */
+:is(.journey,.battle) .hand .playCard{
+  transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease,scale .16s cubic-bezier(.2,1.5,.4,1)!important
+}
+:is(.journey,.battle) .hand .playCard:active{scale:.95}
+/* Idle life: the hero breathes, the monster bobs on its own rhythm. */
+@keyframes cd-breathe{0%,100%{scale:1 1}50%{scale:1 1.012}}
+@keyframes cd-bob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+:is(.journey,.battle) .combatHeroImg{transform-origin:50% 100%;animation:cd-breathe 3.2s ease-in-out infinite}
+:is(.journey,.battle) .art.monster{animation:cd-bob 2.6s ease-in-out infinite}
+/* Low HP: a slow, soft breathing glow rather than a hard flash. */
+@keyframes cd-lowhp{0%,100%{box-shadow:0 0 6px #ff347466}50%{box-shadow:0 0 14px #ff3474cc}}
+.danger .meter{animation:cd-lowhp 1.6s ease-in-out infinite}
+.vitals .meter .fx-trail{z-index:0!important;background:linear-gradient(#fff7e0,#ffc89a)!important;opacity:.92}
+.vitals .meter>span{z-index:1}
+@media(prefers-reduced-motion:reduce){:is(.journey,.battle) :is(.combatHeroImg,.art.monster),.danger .meter{animation:none!important}}
+.v3-reduced-motion :is(.journey,.battle) :is(.combatHeroImg,.art.monster),.v3-reduced-motion .danger .meter{animation:none!important}

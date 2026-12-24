@@ -3,7 +3,10 @@
 // knows about visible combat cues, never the save, deck order or RNG.
 window.BattleShow = (() => {
   const fx = window.CDFX;
-  const sound = key => window.DuelFXControl?.play(key);
+  const sound = (key,rate) => window.DuelFXControl?.play(key,rate);
+  const T = (zh,en) => window.I18n?.isEn?.() ? en : zh;
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('v3-reduced-motion');
+  const pace = () => Number(document.documentElement.dataset.battleSpeed) || 1;
   const unit = i => board.querySelector('#f'+i);
   const face = i => unit(i)?.querySelector('.frame');
   const enabled = () => !document.body.classList.contains('v3-no-battlefx')
@@ -48,13 +51,33 @@ window.BattleShow = (() => {
   }
 
   // Reflect the engine's recorded values in the existing meters on contact.
+  // Roll the HP number from its old value instead of jumping.
+  function roll(node,from,to){
+    if(still()||from===to){node.nodeValue=String(to);return;}
+    const t0=performance.now(),ms=380/pace();
+    (function step(t){const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,4);
+      node.nodeValue=String(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(step);})(t0);
+  }
   function showMeter(i,{hp,ar}) {
     const meter=unit(i)?.querySelector('.meter');
     if(!meter)return;
     if(hp!=null){
+      const max=Number(meter.getAttribute('aria-valuemax'))||1,old=Number(meter.getAttribute('aria-valuenow'));
       meter.setAttribute('aria-valuenow',hp);
-      meter.querySelector('b').firstChild.nodeValue=String(hp);
-      meter.querySelector('span').style.transform='scaleX('+hp/Number(meter.getAttribute('aria-valuemax'))+')';
+      roll(meter.querySelector('b').firstChild,Number.isFinite(old)?old:hp,hp);
+      const bar=meter.querySelector('span');
+      bar.style.transform='scaleX('+hp/max+')';
+      // Two-stage drain: the fill drops at once, a pale trail lingers then slides after it.
+      if(Number.isFinite(old)&&hp<old&&!still()&&bar.animate){
+        meter.querySelectorAll('.fx-trail').forEach(n=>n.remove());
+        const late=document.createElement('em');late.className='fx-trail';late.style.width='100%';
+        late.style.transform='scaleX('+old/max+')';meter.append(late);
+        late.animate([{transform:'scaleX('+old/max+')'},{transform:'scaleX('+hp/max+')'}],
+          {duration:450/pace(),delay:350/pace(),easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'})
+          .finished.then(()=>late.remove(),()=>late.remove());
+        bar.animate([{transform:'scaleX('+old/max+')'},{transform:'scaleX('+hp/max+')'}],{duration:120/pace(),easing:'ease-out'});
+        meter.animate([{filter:'brightness(1.8)',translate:'0 0'},{filter:'none',translate:'3px 0',offset:.3},{filter:'none',translate:'0 0'}],{duration:240/pace()});
+      }
     }
     if(ar!=null){
       const vitals=meter.closest('.vitals');
@@ -65,10 +88,15 @@ window.BattleShow = (() => {
 
   async function hit(i,from,h,heavy=false,isPlayer=false) {
     const target=face(i);
-    if(h.dodge){ fx.pop(target,'閃避','b');return; }
+    if(h.dodge){ fx.pop(target,T('閃避','Dodge'),'b');return; }
     showMeter(i,h);
     if(h.block)sound('shield');
-    if(h.amount)sound('hurt');
+    if(h.amount){
+      // Each hit in a chain rings two semitones higher, up to +10.
+      if(isPlayer)sound('hurt');
+      else sound('strike',Math.pow(2,Math.min((fx.comboCount?.()||0)*2,10)/12));
+      if(h.crit)sound('crit');
+    }
     await fx.damage(target,h.amount||0,{from,heavy,isPlayer,blocked:h.block||0,
       weak:!!h.edge,crit:!!h.crit});
   }
@@ -85,17 +113,17 @@ window.BattleShow = (() => {
     const onHit=async j=>{
       if(j===0){
         if(ev.units)ev.units.forEach((u,k)=>showMeter(k,u));
-        if(cue.armor>0){ sound('shield');fx.pop(face(recipient),'護甲 +'+cue.armor,'b'); }
-        if(cue.boost)fx.pop(face(recipient),'強化 +'+cue.boost,'s');
+        if(cue.armor>0){ sound('shield');fx.pop(face(recipient),T('護甲 +','Armor +')+cue.armor,'b'); }
+        if(cue.boost)fx.pop(face(recipient),T('強化 +','Boost +')+cue.boost,'s');
         if(cue.heal>0){sound('heal');fx.heal(face(recipient),cue.heal);}
-        if(card.dg)fx.pop(from,'閃避準備','s');
-        if(cue.dodge)fx.pop(face(foe),'閃避','b');
+        if(card.dg)fx.pop(from,T('閃避準備','Evade ready'),'s');
+        if(cue.dodge)fx.pop(face(foe),T('閃避','Dodge'),'b');
       }
       if(hits[j])await hit(foe,from,hits[j],kind==='heavy'||kind==='ult',!previous.enemy&&foe===0);
       if(j===Math.max(0,hits.length-1)){
         if(cue.drain>0){sound('heal');fx.heal(from,cue.drain);}
         if(ev.poison)fx.status(face(foe),'poison');
-        if(ev.weak)fx.pop(face(foe),'削弱','d');
+        if(ev.weak)fx.pop(face(foe),T('削弱','Weakened'),'d');
         if(ev.burn)fx.status(face(foe),'burn');
         if(cue.combo)fx.pop(from,window.I18n?.isEn()?cue.combo.en:cue.combo.zh,'s');
       }
@@ -121,14 +149,16 @@ window.BattleShow = (() => {
         const impact=ev.impacts.find(h=>h.i===i);
         if(impact&&!impact.dodge&&ev.intent.debuff==='poison')
           fx.status(face(i),'poison');
-        if(u.wk>before.wk)fx.pop(face(i),'削弱','d');
+        if(u.wk>before.wk)fx.pop(face(i),T('削弱','Weakened'),'d');
         if(before.frozen>=0)fx.status(face(i),'unfreeze');
         if(u.frozen>=0)fx.status(face(i),'freeze');
-        if(u.web>=0)fx.pop(face(i),'蛛網','d');
+        if(u.web>=0)fx.pop(face(i),T('蛛網','Webbed'),'d');
       }
     }});
     if(g.next?.big && g.enemy.hp>0 && g.p.some(u=>u.hp>0))
       await fx.monster('charge',{from,to,element});
+    // Let the damage you took read before the "Your Turn" banner slides over it.
+    if(!still())await new Promise(r=>setTimeout(r,420/pace()));
   }
 
   function duel(previous,g) {
@@ -157,6 +187,9 @@ window.BattleShow = (() => {
     playing=true;
     stage.setAttribute('aria-busy','true');
     stage.inert=true;
+    // Tap anywhere to hurry the rest of this show. The board is inert, so listen on the window.
+    const hurry=e=>{if(e.target?.closest?.('.topbar,header,[data-do="speed"],[data-do="pause"]'))return;fx.rush?.(true);};
+    window.addEventListener('pointerdown',hurry,true);
     try {
       window.DuelFXControl.beginCast();
       stage.querySelector('.cdfx-banner')?.remove();
@@ -167,11 +200,11 @@ window.BattleShow = (() => {
           const from=face(1),to=face(0),card=Duel.K[event.key];
           const move=moveFor({name:card.name});
           await fx.monster(move,{from,to,element:legacy(g.p[1].cl),onHit:async()=>{
-            if(event.cue.dodge)fx.pop(to,'閃避','b');
+            if(event.cue.dodge)fx.pop(to,T('閃避','Dodge'),'b');
             for(const h of event.hits)await hit(0,from,h,false,true);
             if(event.poison)fx.status(to,'poison');
             if(event.cue.heal)fx.heal(from,event.cue.heal);
-            if(event.cue.armor)fx.pop(from,'護甲 +'+event.cue.armor,'b');
+            if(event.cue.armor)fx.pop(from,T('護甲 +','Armor +')+event.cue.armor,'b');
           }});
         } else await cast(before,event);
       } else {
@@ -181,7 +214,7 @@ window.BattleShow = (() => {
           else if(ev.intent)await monster(before,g,ev);
         }
         if(!events.length&&g.rescued&&!before.rescued)fx.heal(face(1),g.p[1].hp);
-        if(g.enemy.phase2&&!before.enemy.phase2)await fx.banner('第二階段',true);
+        if(g.enemy.phase2&&!before.enemy.phase2)await fx.banner(T('第二階段','Phase 2'),true);
       }
       // Give the last impact time to read before the results or pass screen
       // replaces the board. Never hold up a backgrounded or reduced-motion tab.
@@ -194,6 +227,8 @@ window.BattleShow = (() => {
       // A failed visual must never cause redispatch or strand the player's hand.
       console.warn('Skipped combat animation',err);
     } finally {
+      window.removeEventListener('pointerdown',hurry,true);
+      fx.rush?.(false);
       stage.inert=false;
       stage.removeAttribute('aria-busy');
       playing=false;
@@ -208,5 +243,17 @@ window.BattleShow = (() => {
     fx.banner(text,foe);
     return true;
   }
+  // Shrink long card names until they fit two lines (min 10px). Runs after each hand render.
+  function fitNames(){
+    document.querySelectorAll(':is(.journey,.battle) .hand .playCard b.cardName').forEach(n=>{
+      if(n.dataset.fit===n.textContent)return;
+      n.style.fontSize='';let size=parseFloat(getComputedStyle(n).fontSize)||14;
+      while(n.scrollHeight>n.clientHeight+1&&size>10){size-=.5;n.style.setProperty('font-size',size+'px','important');}
+      n.dataset.fit=n.textContent;
+    });
+  }
+  let fitting=0;
+  new MutationObserver(()=>{if(!fitting)fitting=requestAnimationFrame(()=>{fitting=0;fitNames();});})
+    .observe(document.documentElement,{childList:true,subtree:true});
   return {mount,play,turn,get playing(){return playing;}};
 })();
