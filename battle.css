@@ -1,0 +1,511 @@
+/* The vessel, fill, ward and labels are independent so only the liquid scales. */
+.vitals{
+ --h:26px;--b:34px;--w:34px;position:relative;display:flex;align-items:center;
+ min-height:calc(var(--b) + 8px);width:100%;padding-left:calc(var(--b) * .66);
+ margin:5px 0 0;gap:4px;isolation:isolate
+}
+.vitals .meter{
+ flex:1;min-width:0;height:var(--h);border-radius:999px;border:2px solid transparent;
+ background:linear-gradient(#180e2c,#310f31 63%,#130f26) padding-box,linear-gradient(#fff8cf,#d0905d 43%,#88452d 63%,#ffcb86 98%) border-box;
+ box-shadow:0 0 0 1px #170e21,0 3px 4px #0006,inset 0 0 0 1px #8e567b;overflow:hidden;margin:0
+}
+.vitals .meter:before,.vitals .meter:after{
+ content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(180deg,#fff6 0%,#fff3 29%,transparent 31%,transparent 74%,#ff9bc429);
+ box-shadow:inset 0 1px 1px #fffb,inset 1px -2px 2px #2605269c;z-index:0
+}
+.vitals .meter:after{inset:2px 6% auto auto;height:2px;width:15%;background:#fff7;box-shadow:none}
+.vitals .meter>span{
+ width:100%;border-radius:inherit;transform-origin:left;
+ background:radial-gradient(ellipse at 70% 86%,#ffb4d0,transparent 10%) 0 0/32px 65%,
+ radial-gradient(circle at 14% 70%,#ffddf7b3 1px,transparent 2px) 0 0/26px 100%,
+ linear-gradient(180deg,#ff9bb9,#ff4888 29%,#f21158 54%,#ab0640 98%);
+ box-shadow:inset -2px 0 2px #ffdee7,inset 0 -2px 3px #ff649e;overflow:hidden
+}
+.vitals .meter>span:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 22%,#fffc 48%,transparent 75%);transform:translateX(-105%)}
+.vitals .meter .fx-trail{background:linear-gradient(#fffbd7,#ffbd6c);border-radius:inherit}
+.vitals .meter b{
+ position:relative;z-index:1;color:white;height:100%;font:900 17px/1 Georgia,serif;letter-spacing:.02em;
+ gap:3px;text-shadow:0 1px 1px #3f0929,1px 0 2px #42052c,-1px 0 2px #42052c,0 0 6px #310a2d
+}
+.vitals .meter b small{font-size:.83em;color:#fff5fa}
+.flask{
+ position:absolute;left:0;top:50%;translate:0 -50%;width:var(--b);height:var(--b);
+ border-radius:46% 46% 50% 50%;border:1px solid #ffefa9;display:grid;place-items:center;
+ background:radial-gradient(circle at 22% 20%,white 0% 5%,#fff6 7%,transparent 16%),
+ radial-gradient(circle at center 65%,#ff8aaf,#cc004b 53%,transparent 55%),
+ linear-gradient(145deg,#d7c7ff,#523e7d 45%,#251849);
+ box-shadow:inset 0 0 3px 2px #ffb9dd,inset 0 -3px 4px #630d3c,0 0 0 2px #77442d,0 2px 6px #020213;z-index:2
+}
+.flask>i{position:absolute;top:-22%;width:43%;height:28%;border-radius:2px;background:linear-gradient(#ffd994 8%,#ad6939 11% 42%,#fff9bc 46%,#e79947 70%,#835535);border:1px solid #683b27;box-shadow:0 1px #fff3a5}
+.flask .heart{width:51%;height:51%;color:#fff3ee;stroke:#ffe9cb;filter:drop-shadow(0 1px 2px #8b0038);margin-top:12%}
+.ward{flex:0 0 var(--w);display:grid;place-items:center;color:#365177;position:relative;filter:drop-shadow(0 2px 2px #041121)}
+.ward svg,.ward strong{grid-area:1/1}.ward svg{width:100%;height:auto}.ward strong{font:900 17px Georgia;color:#c6ddfa;text-shadow:0 1px 3px #00193f}
+.warded .ward{color:#168ffe;filter:drop-shadow(0 0 5px #50b2ff99)}.warded .ward strong{color:white}
+.warded .meter{box-shadow:0 0 0 1px #71cdff,0 0 9px #2e93df}
+.danger .meter{box-shadow:0 0 9px #ff3474}
+.nextHit{display:inline-flex;align-items:center;padding:3px 8px;border:1px solid #d0963a;border-radius:6px;background:linear-gradient(#52361b,#38200e);color:#ffe084;font-size:13px;white-space:nowrap;margin-right:4px}
+@keyframes liquidGleam{0%,73%{transform:translateX(-105%)}100%{transform:translateX(105%)}}
+@keyframes lowFlask{50%{scale:1.07;filter:brightness(1.28)}}
+@keyframes telegraph{50%{translate:0 -3px}}
+@media(prefers-reduced-motion:no-preference){
+ body:is([data-power="2"],[data-power="3"]) .vitals .meter>span:after{animation:liquidGleam 4s ease-in-out infinite}
+ body:is([data-power="2"],[data-power="3"]) .danger .flask{animation:lowFlask 1s ease-in-out infinite}
+ body:is([data-power="2"],[data-power="3"]) .journey .tell{animation:telegraph 2.4s ease-in-out infinite}
+}
+@media(max-width:600px){
+ .vitals{--h:24px;--b:29px;--w:29px;gap:3px}
+ .vitals .meter b,.ward strong{font-size:15px}
+ .fighter .vitals,.withAlly .unit .vitals{--h:22px;--b:23px;--w:23px;gap:2px}
+ .withAlly .unit .vitals .meter b,.fighter .vitals .meter b,.withAlly .unit .ward strong,.fighter .ward strong{font-size:14px}
+}
+
+/* Portrait duel stage */
+.journey{max-width:740px;margin-inline:auto;--inset:clamp(9px,1.6vh,16px)}
+.journey .fightTop{margin:2px auto;color:#ffe5af;max-width:100%;font-weight:bold;letter-spacing:.05em}
+.journey .fightTop button{padding:6px 12px}
+.journey .enemy,.journey .unit{
+ position:relative;isolation:isolate;align-items:center;
+ border:1px solid #be9661;border-radius:14px;
+ background:radial-gradient(ellipse at left top,#513854b8,transparent 62%),linear-gradient(115deg,#27314dea,#0a1125ed);
+ box-shadow:inset 0 0 0 3px #100f21,inset 0 0 0 4px #c3905638,0 5px 17px #0005
+}
+.journey .enemy{padding:var(--inset);gap:16px;flex-direction:row-reverse}
+.journey .enemy:after{display:none}
+.journey .enemy .frame{width:clamp(115px,19vh,165px);height:auto;aspect-ratio:1;flex:none;border:1px solid #ffce8e}
+.journey .enemyInfo{padding-left:6px;min-width:0;display:flex;flex-direction:column}
+.journey .enemyInfo h2,.journey .unit h3{display:flex;align-items:center;gap:8px;font-size:clamp(23px,3vh,31px);color:#fff0cd;text-shadow:0 2px 3px #080916;margin:4px 0}
+.journey .enemyInfo small,.journey .unit small{font-size:14px;line-height:1.35;color:#d8e0f3}
+.journey .enemyInfo .tell{
+ flex:none;order:-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;
+ background:linear-gradient(#8d3444,#591e30);border:1px solid #ff998a;color:#ffe5d5;
+ width:fit-content;max-width:100%;line-height:1.25;border-radius:9px;gap:6px;
+ padding:5px 10px;margin:2px 0 8px;box-shadow:0 2px 0 #2d111f,0 0 10px #ff855515;
+ font-size:13.5px
+}
+.journey .enemyInfo .tellMain{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.journey .enemyInfo .tell b{font:900 18px Georgia;color:#fff;padding-inline:2px}
+.journey .enemyInfo .tellExtra{font-size:12.5px;color:#ffe9a8;background:#00000038;padding:2px 6px;border-radius:6px}
+.journey .enemyInfo .tell small{border-left:1px solid #fff6;padding-left:7px;color:#fff2e7;font-weight:normal;font-size:12.5px}
+.journey .tell.warn{border-color:#ffcb77;background:linear-gradient(#cc4428,#7b2017)}
+.journey .tell.quiet{background:linear-gradient(#1e5997,#0e2453);border-color:#92dafa}
+.journey .enemy.rage{border-color:#ff8d6a}
+.journey .tipLine{margin:5px auto 0;background:linear-gradient(90deg,transparent,#091227ec 12%,#0a1223ec 88%,transparent);padding:6px 5px;font-size:14px;color:#e2e5ec;line-height:1.4}
+.duelLine{display:flex;align-items:center;gap:14px;justify-content:center;height:clamp(30px,4.5vh,50px);margin:0 auto 4px}
+.duelLine b{color:#ffe5a1;font:italic 900 clamp(26px,4vh,43px)/1 Georgia;letter-spacing:-.08em;text-shadow:0 2px #915726,0 0 13px #ffbf5170,0 2px 6px #03070c}
+.duelLine i{width:40%;height:1px;background:linear-gradient(90deg,transparent,#e1ad5e 82%,#ffdfad);position:relative}
+.duelLine i:after{content:'';width:7px;height:7px;background:#ffdb89;box-shadow:0 0 0 2px #704122,0 0 7px #ffe5b9;position:absolute;right:2px;top:-3px;transform:rotate(45deg)}.duelLine i:last-child{rotate:180deg}
+.journey .team{gap:9px}
+.journey .unit{grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;column-gap:16px;padding:var(--inset);min-width:0;background:linear-gradient(125deg,#132941ed,#132443ee 52%,#0d172dd9)}
+.journey .unit.acting{border-color:#f3c780;box-shadow:0 0 13px #ffc96f36,inset 0 0 0 3px #0c1327,inset 0 0 0 4px #f2bf6742}
+.journey .unit .frame{width:clamp(105px,16.2vh,145px);height:auto;aspect-ratio:4/5;grid-row:1/3;border-color:#f6d79d}
+.journey .unitText{align-self:center;padding-right:5px}
+.journey .unit .status{grid-column:2;align-self:start;padding:0;color:#c3dcff;font-size:14px;overflow-wrap:anywhere}
+.journey .unit .status:empty{display:none}
+.journey .unit .vitals .meter{margin:0}.journey .unit .vitals .meter b small{color:#ffe7fa}
+.journey .command{min-height:44px;margin:4px 2px}.journey .command b{font-size:18px}
+.journey .command small,.journey .pile{color:#dfedff;font-size:14px}
+.journey .hand{align-items:stretch;gap:12px}
+.playCard[data-kind="hit"],.fx-casting[data-kind="hit"]{--base:#5b1824;--top:#c2383c;--edge:#ffb58a;--soft:#fff6ec}
+.playCard[data-kind="guard"],.fx-casting[data-kind="guard"]{--base:#153f74;--top:#2567ac;--edge:#75ceff;--soft:#d4f1ff}
+.playCard[data-kind="boost"],.fx-casting[data-kind="boost"]{--base:#745320;--top:#ab7122;--edge:#ffd475;--soft:#fff1bf}
+.playCard[data-kind="heal"],.fx-casting[data-kind="heal"]{--base:#175849;--top:#1b8565;--edge:#6af3ba;--soft:#c0ffe1}
+.playCard[data-kind="special"],.fx-casting[data-kind="special"]{--base:#482871;--top:#75439e;--edge:#dfa1ff;--soft:#f3dcff}
+:is(.journey,.battle) .playCard,.fx-casting[data-kind]{
+ background:radial-gradient(ellipse at center 24%,var(--top),transparent 62%),linear-gradient(180deg,var(--base) 0%,#0c1123 97%);
+ color:var(--soft);border:1px solid var(--edge);border-radius:10px;isolation:isolate;
+ box-shadow:0 3px 0 #040914,0 4px 9px #0008,inset 0 0 0 2px #100f1d,inset 0 0 0 3px #fff2
+}
+:is(.journey,.battle) .playCard:after{inset:4px;border-color:#fff1}
+:is(.journey,.battle) .playCard{justify-content:flex-start;gap:6px;padding:9px 6px 8px;max-width:170px;height:auto;min-height:clamp(148px,22vh,212px)}
+:is(.journey,.battle) .card-top{width:100%}
+.card-top .family{font:700 13px/1.2 "Microsoft JhengHei",sans-serif;color:var(--soft);text-align:left;padding-left:3px}
+.card-top .elem{top:6px;right:6px;left:auto}
+:is(.journey,.battle) .playCard .sigil{height:clamp(38px,6.5vh,68px);width:clamp(38px,6.5vh,68px);margin:9px auto 1px;border:1px solid var(--edge);background:linear-gradient(#100b2888,#0f152bbc);outline-color:#ffefc84d;box-shadow:0 0 14px #ffedcd1c,inset 0 0 7px #fffcdf3b;color:var(--soft)}
+:is(.journey,.battle) .playCard b{color:#fff5e1;font-size:clamp(17px,2.3vh,23px);text-shadow:0 2px 3px #05060d}
+:is(.journey,.battle) .playCard small{font-size:14px;line-height:1.4;color:#f0f5ff;min-height:0}
+.card-top .adv{top:32px;right:0;left:auto;height:22px;width:auto;color:#391f08;background:linear-gradient(#fff8ad,#f9b844);padding:1px 5px;font:900 13px/1 var(--serif);border:1px solid #fff3c6;border-radius:7px 0 0 7px;text-shadow:none;box-shadow:0 1px 5px #34191e,0 0 11px #ffc4338c;letter-spacing:-.07em}
+.card-top .adv:after{display:none}
+.medals{display:flex;gap:15px;align-items:center;justify-content:center}
+.medals span{color:#56647d;font:900 38px/1 Georgia;text-shadow:0 2px 2px #030711}
+.medals span:nth-child(2){font-size:47px}
+.medals .lit{color:#ffda70;text-shadow:0 2px 0 #bd6b26,0 0 14px #ffb43880}
+.fx-label.hit{font-size:clamp(38px,6vh,64px);white-space:nowrap;text-shadow:0 3px #2e1531,1px 0 4px #311921}
+.fx-label.hit.critical{font-style:italic;font-size:clamp(48px,7.6vh,77px);text-shadow:0 3px 0 #7e2715,0 0 11px #331309}
+.fx-label.critical:after{content:'剋制！';display:block;font:900 18px/1.2 var(--serif);text-align:center;color:#ffcf77;text-shadow:1px 2px 4px black}
+html[lang^="en"] .fx-label.critical:after{content:'EFFECTIVE!'}
+html[lang^="ja"] .fx-label.critical:after{content:'弱点！'}
+html[lang^="ko"] .fx-label.critical:after{content:'약점!'}
+.fx-label.hit.chain{font-size:clamp(31px,5vh,50px)}.fx-label.hit.chain.critical{font-size:clamp(42px,6vh,65px)}
+.fx-turn.rival{color:#ffd1b9;background:linear-gradient(90deg,transparent,#681724ee 28%,#7d2332 50%,#681724eb 72%,transparent);border-color:#d96651}
+.fx-turn:not(.rival){color:#ffe699}
+.fx-casting .family{display:none}.fx-casting .sigil{margin:auto}.fx-casting .card-top{text-align:center}
+@media(max-width:680px){
+ .journey{--inset:10px}
+ .journey .enemy{gap:10px}.journey .enemy .frame{width:clamp(99px,29vw,135px)}.journey .enemyInfo{padding-left:1px}
+ .journey .enemyInfo .tell{padding:4px 7px;gap:4px;font-size:13px;margin-bottom:6px}.journey .enemyInfo .tell small{font-size:12px;padding-left:4px}
+ .journey .enemyInfo small,.journey .unit small{font-size:13px}
+ .journey .enemyInfo h2,.journey .unit h3{font-size:22px}
+ .journey .tipLine{font-size:13px;padding:4px 3px}
+ .journey .unit{column-gap:12px}.journey.solo .unit .frame{width:clamp(89px,14svh,130px);aspect-ratio:4/5}
+ .journey.withAlly .unit{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:3px 7px;padding:7px}
+ .withAlly .unit .frame{grid-row:1;width:clamp(51px,14vw,80px);height:auto}
+ .withAlly .unitText{display:contents}
+ .withAlly .unitText>small,.withAlly .unitText>h3{grid-row:1;grid-column:2;align-self:start;font-size:12px}
+ .withAlly .unitText>small{margin-top:3px}
+ .withAlly .unitText>h3{align-self:end;font-size:17px;margin-bottom:4px}
+ .withAlly .unitText .vitals,.withAlly .unit .status{grid-column:1/-1;margin-top:0}
+ .journey .unit .status{font-size:12px}.journey .team{gap:6px}
+ .journey .hand,.battle .hand{gap:7px;display:grid}
+ :is(.journey,.battle) .hand.size4{grid-template-columns:repeat(4,minmax(0,1fr))}
+ :is(.journey,.battle) .hand:is(.size3,.size5,.size6){grid-template-columns:repeat(3,minmax(0,1fr))}
+ :is(.journey,.battle) .playCard,.journey .hand.size4 .playCard{padding:7px 4px;gap:5px;min-width:0;height:auto;min-height:clamp(141px,21svh,192px);max-width:none}
+ :is(.journey,.battle) .playCard .sigil,.journey .hand.size4 .playCard .sigil{height:clamp(32px,5svh,45px);width:clamp(32px,5svh,45px);margin:10px auto 3px}
+ :is(.journey,.battle) .playCard b{font-size:16px;letter-spacing:0;line-height:1.25}
+ :is(.journey,.battle) .playCard small{font-size:13px;line-height:1.32}
+ .card-top .family{font-size:12px;padding-left:4px}.card-top .adv,.journey .hand.size4 .adv{width:auto;height:18px;top:24px;right:-2px;left:auto;font-size:12px;padding-inline:3px}
+ .journey .hand.size4 .card-top .elem,.playCard .card-top .elem{right:5px;top:5px;left:auto}
+ :is(.journey,.battle) .hand:is(.size5,.size6) .playCard{min-height:114px;gap:3px}
+ :is(.journey,.battle) .hand:is(.size5,.size6) .sigil{margin:0 auto 2px;width:26px;height:26px}
+ .journey:has(.size5,.size6,.split) .unit .frame{width:76px}
+ .journey.withAlly:has(.size5,.size6,.split) .unit .frame{width:48px}
+}
+@media(max-height:740px) and (max-width:680px){
+ .journey{--inset:8px}.journey .enemy .frame{width:26vw}
+ .journey.solo .unit .frame{width:clamp(72px,12svh,102px)}.journey .enemyInfo h2,.journey .unit h3{font-size:19px}
+ .journey .enemyInfo .tell{margin-bottom:3px}.journey .enemyInfo small{font-size:12px}.journey .tipLine{font-size:12px}
+ .journey .duelLine{height:27px}.journey .command{margin:0}.journey .fightTop{margin:1px}
+ .journey .vitals{margin-top:2px}.journey .enemyInfo .tell{padding-block:2px}
+}
+@media(max-width:358px){
+ :is(.journey,.battle) .hand.size4{grid-template-columns:repeat(2,1fr)}
+ .journey .hand.size4 .playCard{min-height:116px}
+ .journey .hand.size4 .playCard .sigil{margin:0 auto 2px;width:27px;height:27px}
+ .journey .enemyInfo .tell{gap:3px;padding:3px 5px;flex-wrap:wrap}.withAlly .unit .frame{width:42px}
+ .journey .unit h3{font-size:16px}.journey .unitText>small{font-size:12px}
+}
+@media(min-width:681px) and (max-height:900px){
+ .journey{--inset:9px}.journey .enemy .frame{width:clamp(108px,14vh,134px)}.journey .unit .frame{width:clamp(84px,12vh,121px)}
+ .journey .unit h3,.journey .enemyInfo h2{font-size:23px}.journey .tipLine{font-size:13px;padding:3px}
+ .journey .duelLine{height:31px}.journey .playCard{min-height:150px}
+}
+
+/* Keep results legible above the particles and keep hand positions stable. */
+body:has(.journey,.battle) #fx{z-index:20}
+.fx-label.hit.chain{font-size:clamp(28px,4.2vh,43px);text-shadow:0 3px 0 #301026,1px 2px 7px #090613,-1px -1px 4px #351223}
+.fx-label.hit.chain.critical{font-size:clamp(36px,5vh,52px)}
+.journey .tipLine .actionLog{display:block;font-size:12px;line-height:18px;color:#ffdda4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playCard small{text-wrap:balance;overflow-wrap:anywhere}
+@media(max-width:680px){
+ .journey .tipLine{padding:3px 4px;line-height:18px}
+ .journey .hand.size4 .playCard small{font-size:12.5px}
+}
+@media(max-width:358px){
+ header .brand{white-space:nowrap}
+ .journey.solo .hand.size4{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .journey.solo .hand.size4 .playCard{gap:4px;padding:6px 2px;min-height:135px}
+ .journey.solo .hand.size4 .sigil{margin:13px auto 0;width:29px;height:29px}
+ .journey.solo .hand.size4 .card-top .elem{right:3px;top:4px}
+ .journey.solo .hand.size4 .card-top .adv{font-size:11px;top:27px}
+ .journey.solo .hand.size4 .card-top .family{font-size:11px}
+ .journey.solo .hand.size4 .playCard small{font-size:12px}
+ .journey.solo .fightTop button{min-height:36px;height:36px;padding-block:4px}
+}
+
+/* Layered silhouettes sit under the existing moonlit arena painting. */
+body[data-land] .back:before,body[data-land] .back:after,body[data-land] .back svg{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
+body[data-land] .back:before{content:'';background:radial-gradient(ellipse at 50% 38%,var(--flare),transparent 62%),linear-gradient(158deg,#04091b 2%,var(--tint) 46%,#040b18 87%);mix-blend-mode:color;opacity:.96}
+body[data-land] .back:after{content:'';background:linear-gradient(180deg,#020715b0,transparent 26%,#04071830 49%,#040916b0 87%),radial-gradient(ellipse at 52% 40%,transparent 24%,var(--tint) 100%);opacity:.58}
+body[data-land] .back svg{opacity:.7}
+body[data-land=frost] .back:before{background:linear-gradient(131deg,#111a4d 3%,#045275 16%,#5affda94 25%,#2c497a 45%,#caedff94 71%,#203460 94%);mix-blend-mode:screen;opacity:.54}
+body[data-land=silk] .back:after{background:radial-gradient(ellipse at 10% 40%,#62efbd44,transparent 38%),radial-gradient(ellipse at 100% 50%,#987cff66,transparent 46%),linear-gradient(#17102f20,#130c28)}
+body[data-land=forge] .back:before,body[data-land=summit] .back:before{mix-blend-mode:hard-light;opacity:.84}
+body[data-land] .journey .tipLine{background:linear-gradient(90deg,transparent,#060c1edb 12% 88%,transparent);text-shadow:0 1px 3px #000}
+.fx-entrance{position:absolute;inset:0;display:grid;align-items:center;background:linear-gradient(#0207160f,#03061bbd 28% 54%,#03091927 72%,transparent);text-align:center}
+.fx-entrance>div{padding:23px 10px;margin-bottom:18svh;background:linear-gradient(90deg,transparent,#0b1427ec 13% 87%,transparent);border-block:1px solid #ecc98980}
+.fx-entrance strong,.fx-entrance small{display:block;font-family:var(--serif);font-weight:900;color:var(--aura);letter-spacing:.12em}
+.fx-entrance strong{margin:10px 0 14px;font-size:clamp(31px,8.6vw,64px);line-height:1.3;color:#fff3d7;text-shadow:0 2px #693e23,0 0 17px var(--aura)}
+.fx-entrance p{margin:auto;font-size:clamp(14px,3.6vw,18px);color:#eff6ff;text-wrap:balance}
+.fx-entrance.isBoss{background:radial-gradient(ellipse at center,#3a102147,#040716b0)}
+body:is([data-power="0"],[data-power="1"]) .fx-entrance{display:none}
+@media(max-width:680px){body[data-land] .back svg{opacity:.47}.fx-entrance p{max-width:24em}}
+
+
+
+/* 3-Energy & Combo HUD */
+.fightTop.command{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cmdLeft,.cmdRight{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.energyPill{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:linear-gradient(135deg,#193666,#29569e);border:1.5px solid #79c7ff;color:#fff5d6;font:900 15px/1.1 var(--serif);box-shadow:0 0 12px #3b9cff55,inset 0 1px 0 #bfe4ff77;letter-spacing:.03em}
+.energyPill b{font-size:18px;color:#ffe484}
+.energyPill.over{border-color:#ffd76a;background:linear-gradient(135deg,#3b2d68,#704a1f);box-shadow:0 0 16px #ffd76a88}
+.energyPill.empty{opacity:.72;border-color:#687f9f;background:#13233d;box-shadow:none}
+.comboReadyPill{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:#45300d;border:1px solid #ffd56b;color:#ffe69b;font:700 12px/1.1 var(--serif);letter-spacing:.04em;animation:tutPulse 1.3s ease-in-out infinite}
+.deckMeta{color:#a8c3df;font-size:12px}
+button.endTurnBtn{padding:8px 16px;border-radius:10px;background:linear-gradient(180deg,#f6c864,#d58c24);color:#1d1204;border:1.5px solid #fff0b8;font:900 14px/1.1 var(--serif);box-shadow:0 3px 12px #00000066;cursor:pointer;white-space:nowrap}
+button.endTurnBtn:hover:not(:disabled){filter:brightness(1.08)}
+button.endTurnBtn.pulse{animation:endTurnPulse 1.15s ease-in-out infinite}
+@keyframes endTurnPulse{0%,100%{box-shadow:0 0 0 0 #ffd76a99,0 3px 12px #00000066}50%{box-shadow:0 0 0 7px #ffd76a00,0 0 18px #ffd76acc}}
+
+.card-top{position:relative}
+.energyCost{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:26px;height:20px;padding:0 5px;margin-right:3px;border-radius:999px;background:linear-gradient(145deg,#1d4ea0,#0f2a5c);border:1.5px solid #8fd3ff;color:#ffe893;font:900 11px/1 system-ui,sans-serif;box-shadow:0 1px 4px #0009}
+.playCard.unaffordable{opacity:.44;filter:grayscale(.42)}
+.playCard.unaffordable .energyCost{background:#3a1922;border-color:#ff7e92;color:#ffb4c0}
+.playCard.comboReady{border-color:#ffd76a!important;box-shadow:0 0 14px #ffd76a88,inset 0 0 10px #ffd76a33!important}
+.comboTag{display:inline-block;padding:1px 6px;border-radius:999px;background:linear-gradient(90deg,#9c620a,#d49218);color:#fff7d6;font:800 10px/1.4 var(--serif);font-style:normal;letter-spacing:.03em;box-shadow:0 1px 4px #0008}
+
+/* 5-Step Non-Blocking In-Battle Micro-Tutorial */
+.tutBanner{margin:6px 0;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#122444f2,#1d355cf2);border:1.5px solid #ffd56b;box-shadow:0 6px 20px #020a18aa,inset 0 1px 0 #ffe9a855;color:#f5f0e1;position:relative;z-index:8}
+.tutHead{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.tutBadge{padding:2px 7px;border-radius:999px;background:#ffd56b;color:#1a1103;font:900 11px/1.3 system-ui,sans-serif;white-space:nowrap}
+.tutHead strong{font:800 14px/1.25 var(--serif);color:#ffeaad;flex:1}
+.tutSkip{padding:3px 9px!important;font-size:12px!important;opacity:.85;white-space:nowrap}
+.tutBanner p{margin:0 0 8px;font-size:13px;line-height:1.45;color:#e5edf8}
+.tutFoot{display:flex;justify-content:flex-end}
+.tutNext{padding:6px 14px!important;font-size:13px!important;width:auto!important;margin:0!important}
+.tut-highlight{outline:2.5px solid #ffd76a!important;outline-offset:2px;box-shadow:0 0 18px #ffd76abb!important;animation:tutPulse 1.15s ease-in-out infinite;position:relative;z-index:6}
+@keyframes tutPulse{0%,100%{box-shadow:0 0 10px #ffd76a66}50%{box-shadow:0 0 22px #ffd76aee}}
+.tutRewardLine{color:#ffe28a;font-weight:800;background:#3a280999;border:1px solid #ffd56b88;border-radius:8px;padding:6px 10px;margin:6px 0}
+@media(max-width:480px){
+ .energyPill{padding:4px 10px;font-size:13px}
+ .energyPill b{font-size:16px}
+ button.endTurnBtn{padding:7px 12px;font-size:13px}
+ .tutBanner{padding:8px 10px}
+ .tutBanner p{font-size:12px}
+}
+
+/* Tutorial banner buttons: keep labels fully visible (gold ornaments overlapped short labels like "Next") */
+.tutBanner button.tutNext,.tutBanner button.tutSkip{white-space:nowrap!important;flex-shrink:0!important;overflow:visible!important;text-overflow:clip!important;width:auto!important;max-width:none!important;min-width:max-content!important;letter-spacing:.02em!important;line-height:1.2!important}
+.tutBanner button.tutNext{padding:8px 20px!important;font-size:14px!important}
+.tutBanner button.tutNext:before,.tutBanner button.tutNext:after{display:none!important;content:none!important}
+.tutBanner .tutSkip{padding:6px 10px!important;font-size:12px!important}
+.tutBanner .tutHead strong{min-width:0}
+
+/* QA Polish: High-contrast ATK cards, clear element badges, combat controls & 2x speed */
+:is(.journey,.battle) .playCard[data-kind="hit"] b{color:#ffffff;text-shadow:0 2px 4px #240509}
+:is(.journey,.battle) .playCard[data-kind="hit"] small{color:#fff0e6}
+:is(.journey,.battle) .playCard[data-kind="hit"] .family{color:#ffe6b8;background:rgba(180,36,42,.55);padding:1px 6px;border-radius:6px;display:inline-block}
+:is(.journey,.battle) .playCard[data-kind="guard"] .family{color:#d9f3ff;background:rgba(28,96,176,.55);padding:1px 6px;border-radius:6px;display:inline-block}
+.fightTop .ctrlGroup{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.fightTop .ctrlBtn{min-height:32px!important;padding:4px 8px!important;font-size:12px!important;font-weight:800;border-radius:8px}
+.fightTop .ctrlBtn.active{background:linear-gradient(180deg,#ffe499,#d49838)!important;color:#241404!important;border-color:#fff2c6!important}
+html[data-battle-speed="2"] .fx-label,html[data-battle-speed="2"] .fx-casting,html[data-battle-speed="2"] .fx-turn{animation-duration:.25s!important;transition-duration:.12s!important}
+
+/* Prevent energyCost and element badge overlap on narrow 4-card mobile hands */
+.playCard .card-top{display:flex;flex-direction:column;align-items:stretch;gap:2px;position:relative;padding-top:20px}
+.playCard .card-top .energyCost{position:absolute;top:2px;left:2px;font-size:11px;padding:1px 5px;line-height:1.2}
+.playCard .card-top .elem{position:absolute;top:2px;right:2px;font-size:9.5px!important;padding:1px 4px!important;line-height:1.2;max-width:62%;overflow:hidden;text-overflow:ellipsis}
+.playCard .card-top .family{text-align:center;font-size:11px;margin:2px auto 0}
+
+
+/* === V3.0 Mobile-First Commercial Combat Redesign (390x844 zero-scroll, 44px+ HUD, 2:3 tall portraits, wide cards) === */
+.journey .fightTop{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;min-height:46px}
+.journey .fightTop .stageTurn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;letter-spacing:.02em;text-align:left;flex:1 1 auto}
+.journey .fightTop .ctrlGroup{display:flex;align-items:center;gap:5px;flex:none}
+.journey .fightTop .ctrlBtn,.journey .command .logIconBtn{min-width:44px!important;min-height:44px!important;height:44px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border-radius:10px}
+.journey .fightTop .ctrlBtn.locked{opacity:.58;border-style:dashed}
+.journey .heroTallFrame{overflow:hidden;border-radius:12px;background:radial-gradient(circle at 50% 20%,rgba(145,112,245,.26),rgba(10,16,38,.88) 78%)}
+.journey .combatHeroImg{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.journey .enemy .frame{overflow:hidden;border-radius:12px}
+.journey .enemy .frame .art,.journey .enemy .frame img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.journey .command .cmdLeft{display:flex;align-items:center;gap:6px}
+.journey .command .endTurnBtn{min-height:44px!important;padding:0 16px;font-weight:800;border-radius:10px}
+@media(max-width:680px){
+  body:has(main.journey){overflow:hidden}
+  body:has(main.journey) #root>header{display:none!important}
+  main.journey{height:100dvh;max-height:100dvh;overflow:hidden!important;display:flex;flex-direction:column;justify-content:space-between;gap:5px;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+  .journey .fightTop{margin:0;padding:0;min-height:44px}
+  .journey .fightTop .stageTurn{font-size:14px}
+  .journey .enemy{padding:6px 8px;gap:10px;align-items:center;flex:0 0 auto}
+  .journey .enemy .frame{width:110px!important;height:165px!important;aspect-ratio:2/3!important;flex:none}
+  .journey .enemyInfo h2{font-size:18px;margin:2px 0}
+  .journey .enemyInfo .tell{margin-bottom:4px;padding:4px 7px;font-size:12px}
+  .journey .tipLine{padding:2px 4px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto}
+  .journey .duelLine{height:16px;margin:0;flex:0 0 auto}
+  .journey .team{flex:0 0 auto}
+  .journey.solo .unit{padding:6px 8px;gap:10px;align-items:center}
+  .journey.solo .unit .frame,.journey:has(.size5,.size6,.split) .unit .frame{width:112px!important;height:168px!important;aspect-ratio:2/3!important;flex:none}
+  .journey.withAlly .unit .frame{width:68px!important;height:102px!important;aspect-ratio:2/3!important}
+  .journey .unit h3{font-size:18px;margin:2px 0}
+  .journey .battleHint{padding:4px 8px;font-size:11.5px;margin:0;flex:0 0 auto}
+  .journey .command{margin:0;padding:2px 0;min-height:44px;flex:0 0 auto}
+  .journey .hand,.journey .hand.size3,.journey .hand.size4,.journey .hand.size5,.journey .hand.size6{
+    display:flex!important;flex-direction:row;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0 2px;flex:0 0 auto;scroll-snap-type:x proximity
+  }
+  .journey .hand::-webkit-scrollbar{display:none}
+  .journey .hand .playCard,.journey .hand.size4 .playCard,.journey .hand.size5 .playCard,.journey .hand.size6 .playCard{
+    flex:1 0 112px!important;min-width:112px!important;max-width:146px;min-height:136px!important;max-height:156px;
+    padding:7px 6px!important;gap:3px!important;scroll-snap-align:start;justify-content:flex-start
+  }
+  .journey .hand .playCard .sigil,.journey .hand.size4 .playCard .sigil{width:28px!important;height:28px!important;margin:6px auto 2px!important}
+  .journey .hand .playCard b{font-size:13.5px!important;line-height:1.2!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .journey .hand .playCard small{font-size:11px!important;line-height:1.22!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+
+/* ===== v3.2.0 — enemy art hardening + compact hand guaranteed inside 390x844 ===== */
+.journey .enemy .frame{position:relative;isolation:isolate;overflow:hidden}
+.journey .enemy .frame .art,.journey .enemy .frame .art.monster,.journey .enemy .frame .art.wild{
+  position:absolute!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;translate:0 0!important;transform:none!important;
+  z-index:0!important;opacity:1!important;visibility:visible!important;display:block!important;
+  background-repeat:no-repeat!important;background-color:transparent;
+}
+.journey .enemy .frame .art.monster{background-image:url(mobs.webp)!important;background-size:500% 400%!important;background-position:var(--px,0%) var(--py,0%)!important}
+.journey .enemy .frame .art.wild{background-image:url(wild.webp)!important;background-size:500% 300%!important;background-position:var(--x,0%) var(--y,100%)!important;aspect-ratio:auto!important}
+.journey .enemy .frame .art.v3SvgArt img,.journey .enemy .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;opacity:1;visibility:visible}
+.journey .enemy .frame .shade{z-index:1}
+@media(max-width:680px){
+  .journey .hand,.journey .hand.size3,.journey .hand.size4,.journey .hand.size5,.journey .hand.size6{flex:0 0 auto;max-height:164px;align-items:stretch}
+  .journey .hand .playCard,.journey .hand.size4 .playCard,.journey .hand.size5 .playCard,.journey .hand.size6 .playCard{
+    height:156px!important;min-height:150px!important;max-height:160px!important;overflow:hidden!important;
+  }
+}
+
+
+/* ===== v3.3.0 — Exilium-style Combat Hand (2x2 no scroll, 3-element face, bottom skill sheet) & Tight Middle ===== */
+.duelLine{display:none!important}
+.journey .enemyInfo .tell{flex-wrap:nowrap!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;padding:4px 9px!important}
+.journey .enemyInfo .tellMain{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;max-width:100%}
+.journey .enemyInfo .tell b{font-size:15px!important}
+.journey .battleHint{font-size:13px!important;line-height:1.35!important;padding:5px 10px!important}
+
+/* Clean 3-element card face (cost top-left, icon, 1-line full name >= 14px) */
+:is(.journey,.battle) .playCard{
+  position:relative;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:4px!important;padding:10px 8px 8px!important;border-radius:12px!important;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease
+}
+:is(.journey,.battle) .playCard .card-top{
+  display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;padding-top:0!important;position:static!important;gap:0!important
+}
+:is(.journey,.battle) .playCard .card-top .energyCost{
+  position:absolute!important;top:6px!important;left:6px!important;min-width:28px;height:22px;padding:0 6px!important;font-size:12px!important;line-height:20px!important;margin:0!important;z-index:2
+}
+:is(.journey,.battle) .playCard .sigil{
+  width:34px!important;height:34px!important;margin:2px auto 0!important;flex:none
+}
+:is(.journey,.battle) .playCard b.cardName{
+  display:block!important;width:100%;text-align:center;font-size:14.5px!important;line-height:1.25!important;
+  white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;color:#fff6e2!important;margin-top:2px;letter-spacing:0;
+  -webkit-line-clamp:unset!important;-webkit-box-orient:unset!important
+}
+:is(.journey,.battle) .playCard.selected{
+  border-color:#ffe082!important;transform:translateY(-2px);
+  box-shadow:0 0 0 2px #ffe082,0 8px 20px rgba(255,215,100,.35)!important
+}
+
+/* Exilium-style bottom skill detail sheet */
+@keyframes sheetSlideUp{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+.cardSheet{
+  position:fixed;left:12px;right:12px;bottom:calc(214px + env(safe-area-inset-bottom,0px));
+  max-width:520px;margin:0 auto;z-index:45;
+  background:linear-gradient(160deg,rgba(15,24,48,.97),rgba(8,13,28,.98));
+  border:1.5px solid rgba(235,198,118,.68);border-radius:16px;padding:12px 14px;
+  box-shadow:0 16px 40px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,240,196,.18);
+  color:#eef3ff;animation:sheetSlideUp .16s ease-out both
+}
+.cardSheet[data-kind="hit"]{border-color:rgba(255,134,114,.75)}
+.cardSheet[data-kind="guard"]{border-color:rgba(117,206,255,.75)}
+.cardSheet[data-kind="boost"]{border-color:rgba(255,212,117,.8)}
+.cardSheet[data-kind="heal"]{border-color:rgba(106,243,186,.75)}
+.cardSheet[data-kind="special"]{border-color:rgba(218,161,255,.75)}
+.cardSheetHead{display:flex;align-items:center;gap:10px}
+.cardSheetIcon{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
+.cardSheetIcon .sigil{width:28px!important;height:28px!important;margin:0!important;border:none!important;background:none!important;box-shadow:none!important}
+.cardSheetTitle{flex:1;min-width:0}
+.cardSheetRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cardSheetRow b{font-size:16px;color:#fff6dc;line-height:1.2}
+.sheetType{font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.12);color:#eef4ff}
+.sheetType[data-kind="hit"]{background:rgba(214,68,68,.35);color:#ffd2ca}
+.sheetType[data-kind="guard"]{background:rgba(37,118,196,.38);color:#c7ecff}
+.sheetType[data-kind="boost"]{background:rgba(196,142,32,.38);color:#ffe9a8}
+.sheetType[data-kind="heal"]{background:rgba(28,158,116,.38);color:#bbf7d0}
+.sheetType[data-kind="special"]{background:rgba(138,76,196,.38);color:#ecd4ff}
+.sheetCost{font-size:12px;font-weight:900;padding:2px 7px;border-radius:999px;background:#143670;border:1px solid #8fd3ff;color:#ffe893}
+.cardSheetMeta{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap}
+.sheetCombo,.sheetEdge{font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:rgba(212,146,24,.28);color:#ffe28a;border:1px solid rgba(255,215,106,.45)}
+.sheetClose{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;border-radius:999px!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important;color:#dce5ff!important;font-size:15px!important;flex:none}
+.cardSheetStats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sheetStat{font-size:12.5px;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.cardSheetDesc{margin:8px 0 10px;font-size:13.5px;line-height:1.45;color:#dbe5f8}
+.kw-num{color:#ffe082;font-weight:900}
+.kw-hit{color:#ff9482;font-weight:800}
+.kw-guard{color:#7dd3fc;font-weight:800}
+.kw-heal{color:#6ee7b7;font-weight:800}
+.kw-boost{color:#ffd978;font-weight:800}
+.kw-debuff{color:#d8b4fe;font-weight:800}
+.cardSheetFoot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheetHint{font-size:12px;color:#aebbd8;line-height:1.3;flex:1}
+.sheetConfirm{width:auto!important;min-width:116px!important;max-width:170px!important;min-height:44px!important;height:44px!important;margin:0!important;padding:0 16px!important;border-radius:11px!important;font-size:14px!important;font-weight:900!important;white-space:nowrap!important;flex:none!important}
+.sheetConfirm:before,.sheetConfirm:after{display:none!important;content:none!important}
+
+@media(max-width:680px){
+  main.journey{
+    height:100dvh;max-height:100dvh;overflow:hidden!important;
+    display:flex;flex-direction:column;justify-content:flex-start!important;gap:8px!important;
+    padding:6px 12px calc(10px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box
+  }
+  .journey .fightTop{flex:0 0 auto;min-height:44px}
+  .journey .enemy{padding:6px 8px;gap:10px;flex:0 0 auto;margin:0!important}
+  .journey .enemy .frame{width:102px!important;height:152px!important;aspect-ratio:2/3!important}
+  .journey .team{flex:0 0 auto;margin:0!important}
+  .journey.solo .unit{padding:6px 8px;gap:10px;margin:0!important}
+  .journey.solo .unit .frame,.journey:has(.size5,.size6,.split) .unit .frame{width:102px!important;height:152px!important;aspect-ratio:2/3!important}
+  .journey.withAlly .unit .frame{width:64px!important;height:96px!important;aspect-ratio:2/3!important}
+  .journey .tipLine{margin:0!important;padding:2px 6px!important;font-size:12px!important;flex:0 0 auto}
+  .journey .command{margin-top:auto!important;padding:2px 0!important;min-height:44px;flex:0 0 auto}
+  .journey .battleHint{font-size:13px!important;padding:5px 9px!important;margin:0!important;flex:0 0 auto}
+  /* 2x2 grid, NO horizontal scroll, 12px side padding (from main.journey), 8px gap => ~179px cards at 390px */
+  :is(.journey,.battle) .hand,
+  :is(.journey,.battle) .hand.size3,
+  :is(.journey,.battle) .hand.size4,
+  :is(.journey,.battle) .hand.size5,
+  :is(.journey,.battle) .hand.size6{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;overflow:visible!important;padding:0!important;margin:0!important;
+    max-height:none!important;flex:0 0 auto;width:100%!important
+  }
+  :is(.journey,.battle) .hand .playCard,
+  :is(.journey,.battle) .hand.size4 .playCard{
+    flex:none!important;min-width:0!important;width:100%!important;max-width:none!important;
+    height:92px!important;min-height:88px!important;max-height:96px!important;
+    padding:8px 8px 6px!important;gap:4px!important;overflow:hidden!important
+  }
+  :is(.journey,.battle) .hand:is(.size5,.size6) .playCard{
+    height:72px!important;min-height:68px!important;max-height:76px!important;padding:6px!important
+  }
+  :is(.journey,.battle) .hand .playCard .sigil{width:30px!important;height:30px!important;margin:2px auto 0!important}
+  :is(.journey,.battle) .hand .playCard b.cardName{font-size:14px!important;line-height:1.2!important}
+  .cardSheet{bottom:calc(206px + env(safe-area-inset-bottom,0px))}
+}
+
+/* Mobile combat: keep toasts / floating messages out of the enemy intent & enemy/player cards.
+   They sit in the free band between the player card and the command row (above the skill sheet). */
+@media(max-width:680px){
+  body:has(main.journey) #toast,
+  body:has(main.battle) #toast{
+    top:auto!important;
+    bottom:calc(366px + env(safe-area-inset-bottom,0px))!important;
+    max-width:min(340px,92vw);
+    font-size:13px;
+    padding:7px 14px;
+  }
+}
+/* Mobile combat: the chapter/stage entrance banner sat over the player card — keep it in the free band below the cards. */
+@media(max-width:680px){
+  .fx-entrance{align-items:end!important;background:none!important}
+  .fx-entrance>div{margin-bottom:calc(322px + env(safe-area-inset-bottom,0px))!important;padding:6px 10px!important}
+  .fx-entrance strong{font-size:26px!important;margin:2px 0 4px!important}
+  .fx-entrance p{font-size:14px!important}
+}
+/* Mobile combat: turn banners & combo burst used to sit over the player card — move to the free band below it. */
+@media(max-width:680px){
+  body:has(main.journey, main.battle) .fx-turn{top:auto!important;bottom:calc(366px + env(safe-area-inset-bottom,0px))!important}
+  body:has(main.journey, main.battle) .fx-combo-burst{top:auto!important;bottom:calc(372px + env(safe-area-inset-bottom,0px))!important}
+}
+/* Mobile combat: 5-6 card hands use 3 rows (top ~602px); lift the skill sheet so it never covers the top row. */
+@media(max-width:680px){
+  body:has(.hand:is(.size5,.size6)) .cardSheet{bottom:calc(248px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(max-width:680px){
+  body:has(.hand:is(.size5,.size6)) #toast{bottom:calc(406px + env(safe-area-inset-bottom,0px))!important}
+}

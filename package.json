@@ -1,0 +1,8 @@
+{
+  "name": "class-duel-v3",
+  "private": true,
+  "description": "Class Duel V3 static playtest. Serves the project root, including index.html and image, script, style, and JSON assets.",
+  "scripts": {
+    "start": "python3 -m http.server \"${PORT:-8080}\" --bind 0.0.0.0"
+  }
+}

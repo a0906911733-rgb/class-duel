@@ -1,0 +1,479 @@
+/* Moonlight QA • Eclipse — only the presentation layer. */
+:root {
+  --brass:#c99553; --ivory:#ffedc3; --night:#0c101e; --rim:#ce9e60a6;
+  --gold-face:linear-gradient(175deg,#fff1b4 0%,#f6ca77 47%,#d79445 100%);
+  --night-face:linear-gradient(168deg,#272437,#10101f 72%);
+  --edge:linear-gradient(105deg,#976536,#fae2a1 31%,#b78046 70%,#ffe4ab);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+body {font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+button {text-rendering:optimizeLegibility}
+body.v3-home-on #root,body #root:has(main:is(.journey,.battle)){padding:0!important;max-width:none;width:100%;margin:0}
+#opening.returningTitle,#opening .fx-land {background:url(eclipse.webp) center 18%/cover}
+#opening.returningTitle :is(.fx-rays,.fx-moon,.fx-fan){display:none}
+#opening.returningTitle.show .fx-title{top:46%;text-shadow:0 2px 4px #10091c,0 2px 14px #080610}
+#opening.returningTitle.show .fx-start{bottom:13%;color:#fff0c5;background:#111020ec;border-block:1px solid var(--brass);padding:14px}
+#v3StoryOverlay {background:#080a14;overflow:auto}
+#v3StoryOverlay .v3StoryTop {padding:calc(12px + var(--safe-t)) 14px 10px;padding-right:120px;background:linear-gradient(100deg,#221928,#0b1022);border-color:var(--rim)}
+#v3StoryOverlay .v3StoryTitleBox {min-width:0;flex:auto}
+#v3StoryOverlay .v3StoryTitleBox b {font:700 19px/1.4 var(--serif);color:var(--ivory)}
+#v3StoryOverlay .v3StoryTitleBox small{font-size:13px;color:#e4d8cc;white-space:normal}
+#v3StoryOverlay .v3StoryCanvas {background:url(moon-court.webp) center/cover}
+#v3StoryOverlay .v3StoryCanvas:is([data-scene=moon_shatter],[data-scene=final_destiny]){background:url(eclipse.webp) center 18%/cover}
+#v3StoryOverlay .v3StoryCanvas[data-scene=moss_glade]{background-image:url(story-forest.webp)}
+#v3StoryOverlay .v3StoryCanvas:is([data-scene=shadow_march],[data-scene=abyss_descent]){background-image:url(story-woods.webp)}
+#v3StoryOverlay .v3StoryCanvas:is([data-scene=chrono_rift],[data-scene=sunken_kingdom]){background-image:url(arena.webp)}
+#v3StoryOverlay .v3StorySubBox {border:1px solid var(--rim);border-radius:4px;box-shadow:inset 0 0 0 3px #151322,inset 0 0 0 4px #c9955338,0 6px 18px #06041080;background:#0d0e1bf5;padding:15px 17px;backdrop-filter:none;max-height:66%;overflow:auto}
+#v3StoryOverlay .v3StorySpeaker {font-size:14px;color:#ffda8f}
+#v3StoryOverlay .v3StorySpeaker:before {content:"✦ ";margin-right:4px}
+#v3StoryOverlay .v3StoryNar {color:#e5e3ec;line-height:1.55}
+#v3StoryOverlay[data-subsize=medium] .v3StoryNar{font-size:15px}
+#v3StoryOverlay[data-subsize=medium] .v3StoryDial{font-size:17px}
+#v3StoryOverlay .v3StoryCtrl{padding-bottom:calc(10px + var(--safe-b));background:#0c0e19}
+#v3StoryOverlay .v3StoryCtrlRow{justify-content:center}
+#v3StoryOverlay .v3StoryProgFill{background:var(--edge)}
+#v3StoryOverlay :is(select,button:not(.gameSkip)){background:#211e2c;border:1px solid var(--rim);color:#fff1d2;min-height:37px;font-size:13px}
+@media(min-aspect-ratio:1/1){
+  #v3StoryOverlay .v3StoryCanvas:is([data-scene=moon_shatter],[data-scene=final_destiny]){background-size:auto 145%;background-position:center 0;background-color:#080f1c;background-repeat:no-repeat}
+  #v3StoryOverlay .v3StoryStage{background:linear-gradient(#060920aa,#080a17bb),url(moon-court.webp) center/cover}
+  #v3StoryOverlay .v3StoryCanvas:is([data-scene=moon_shatter],[data-scene=final_destiny]){background-color:transparent;mask-image:linear-gradient(90deg,transparent calc(50% - 40vh),black calc(50% - 18vh),black calc(50% + 18vh),transparent calc(50% + 40vh))}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #v3StoryOverlay .v3StoryTop{flex-wrap:nowrap;padding-block:calc(5px + var(--safe-t)) 5px;min-height:54px}
+ #v3StoryOverlay .v3StoryTop .gameSkip{top:5px!important}
+ #v3StoryOverlay .v3StoryTitleBox small{display:none}
+ #v3StoryOverlay .v3StorySubBox{padding:9px 13px;bottom:4px}
+ #v3StoryOverlay .v3StoryStage{min-height:165px}
+ #v3StoryOverlay .v3StoryCtrl{padding-top:4px}
+}
+/* Full-bleed hall. Fit each original portrait into the available stage. */
+#v3Home.v3HomeClean {
+ background:linear-gradient(180deg,#07091677,transparent 25%,#150a1920 57%,#0f0a1ccf 84%,#080915 98%),url(eclipse.webp) center 24%/cover!important;
+}
+#v3Home.v3HomeClean .v3Top {height:auto!important;padding:calc(8px + var(--safe-t)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));background:linear-gradient(#090915,#0e0f21e6);border-bottom:1px solid var(--rim);gap:5px}
+#v3Home.v3HomeClean .v3Profile{background:none;border:none;box-shadow:none;overflow:hidden;padding-inline:0;max-width:43%}
+#v3Home.v3HomeClean .v3PName{font-size:15px;color:var(--ivory);max-width:100%!important;text-overflow:ellipsis!important;overflow:hidden!important}
+#v3Home.v3HomeClean .v3PInfo small{font:600 12px/1.5 system-ui;color:#eadaca}
+#v3Home.v3HomeClean .v3Pill{background:#090916;border:1px solid #af8a5b88;border-radius:4px;min-height:33px;font-size:14px;padding:0 7px;gap:6px;color:#fff0d0}
+.crownCoin,.moonGem{display:inline-grid;place-content:center;width:16px;height:16px;font-style:normal}
+.crownCoin{border-radius:50%;border:1px solid #ffdd83;background:var(--gold-face);box-shadow:inset 0 0 0 2px #b86e26;color:#9d5915}
+.crownCoin:after{content:'✦';font-size:11px}
+.moonGem{clip-path:polygon(0 36%,26% 8%,74% 8%,100% 36%,50% 94%);background:conic-gradient(at 50% 38%,#e1faff,#59deff,#3385cf,#9aeaff,#4bbcfb,#fff)}
+#v3Home.v3HomeClean :is(.v3MenuBtn,.v3SoundBtn) {border:none;box-shadow:none;background:none;min-width:36px;width:36px;padding:0;color:var(--ivory)}
+#v3Home.v3HomeClean .v3MenuBtn {font-size:23px}
+#v3Home.v3HomeClean .v3Stage {min-height:0;isolation:isolate;padding-bottom:14px}
+#v3Home.v3HomeClean .v3Hero {padding:8px 0 90px!important}
+#v3Home.v3HomeClean .v3Hero :is(.v3Float,.v3Breath){animation:none!important;transform:none!important}
+#v3Home.v3HomeClean .v3Hero .v3HeroImg {width:100%!important;height:100%!important;max-height:none!important;max-width:100%!important;object-fit:contain!important;object-position:50% 100%!important;animation:none;transform:none;filter:drop-shadow(0 3px 4px #130914ad)!important}
+#v3Home .v3Shadow,#v3Home .v3Shim,#v3Home .v3Aura {display:none}
+#v3Home .v3Stage:after {content:"";position:absolute;inset:auto 0 0;z-index:3;height:32%;background:linear-gradient(transparent,#0a0819d9 65%,#0a0b15);pointer-events:none}
+#v3Home.v3HomeClean .v3HeroTag {background:none;box-shadow:none;border:none;backdrop-filter:none;padding:0;display:flex;flex-direction:column-reverse;gap:3px;color:#fff5d8;text-shadow:0 2px 3px black,0 0 8px #080714;max-width:98%}
+#v3Home.v3HomeClean .v3HeroTag b {font:900 clamp(24px,3.6vh,40px)/1.18 var(--serif);white-space:normal;color:#fff5dc;letter-spacing:.06em;max-width:100%}
+#v3Home.v3HomeClean .v3HeroTag small {font-size:14px;font-weight:600;color:#ffdc98}
+#v3Home .v3HeroTag small:before,#v3Home .v3HeroTag small:after {content:"✧";padding:0 10px}
+#v3Home.v3HomeClean .v3StageCta .v3BattleBig,button.endTurnBtn,#cardDetailSheet .sheetConfirm,dialog .v3Gold {
+ border:1px solid #f9d99c!important;background:var(--gold-face)!important;color:#351c13!important;box-shadow:inset 0 0 0 2px #8f5228,inset 0 0 0 3px #ffedac,0 4px 9px #06031199!important;text-shadow:none!important;border-radius:6px!important;font-weight:800
+}
+#v3Home.v3HomeClean .v3StageCta .v3BattleBig{width:min(84vw,410px)!important;min-height:55px!important;padding:8px 14px;letter-spacing:.035em;font-size:20px}
+#v3Home.v3HomeClean .v3BattleBig .v3CtaStam{font:700 13px/1.5 system-ui;color:#ffefc3;background:#573020}
+#v3Home.v3HomeClean .v3BattleBig:before,#v3Home.v3HomeClean .v3BattleBig:after{content:'';position:absolute;inset:50% auto auto 13px;width:7px;height:7px;background:#693914;transform:translateY(-50%) rotate(45deg);border:1px solid #ffe3a9;box-shadow:0 0 0 1px #b06730;animation:none}
+#v3Home.v3HomeClean .v3BattleBig:after{left:auto;right:13px}
+.moonLinks{position:absolute;top:11%;left:max(10px,env(safe-area-inset-left));display:grid;gap:14px;z-index:9}
+.moonLinks button{background:none;border:0;box-shadow:none;display:grid;justify-items:center;padding:0;gap:3px;width:60px;font-weight:700;font-size:13px;text-shadow:0 1px 2px black,0 0 4px #090816,1px 1px 2px black;color:#fff5db}
+.moonLinks button svg{padding:8px;fill:none;stroke:var(--ivory);stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;width:44px;height:44px;border-radius:50%;border:1px solid #e7bf80;box-shadow:inset 0 0 0 3px #1c1726,inset 0 0 0 4px #a884525c,0 3px 6px #14081899;background:linear-gradient(#393140,#100d1c)}
+.moonLinks .v3Dot{top:2px;right:9px}
+#v3Home.v3HomeClean .v3Bottom.v3Nav4{border-top:1px solid #ae855a;background:linear-gradient(#1d1928,#080b16);padding:0 max(calc((100% - 750px)/2),6px) var(--safe-b);gap:0}
+#v3Home.v3HomeClean .v3Nav4 .v3NavBtn {border:none;border-radius:0;min-height:68px!important;background:none;color:#e0d8ce;box-shadow:none;gap:5px}
+#v3Home.v3HomeClean .v3Nav4 .v3NavBtn .v3Lbl {font-size:14px}
+#v3Home.v3HomeClean .v3Nav4 .v3NavBtn.active{background:linear-gradient(#cb91414f,transparent);box-shadow:inset 0 2px #fbd38f;color:#ffe0a6}
+#v3Home .v3Nav4 svg{height:25px!important;width:25px!important}
+@media (max-width:370px){
+ #v3Home.v3HomeClean .v3Pill {font-size:12px!important;padding:0 4px!important}
+ #v3Home.v3HomeClean .v3Cur{gap:2px!important}
+ #v3Home.v3HomeClean .v3StageCta .v3BattleBig{font-size:17px}
+}
+@media(min-aspect-ratio:1/1){
+ #v3Home.v3HomeClean{background:linear-gradient(0deg,#09091799,transparent 42%),url(moon-court.webp) center/cover!important}
+ #v3Home.v3HomeClean .v3Top{padding-inline:max(22px,calc((100% - 1200px)/2))}
+ .moonLinks{left:max(3%,calc((100% - 1150px)/2));top:18%;gap:20px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #v3Home.v3HomeClean .v3Hero{padding:2px 25% 0 0!important}
+ #v3Home.v3HomeClean .v3Stage{align-items:flex-end!important;padding-right:7%!important;justify-content:center!important}
+ #v3Home.v3HomeClean .v3StageCta,#v3Home.v3HomeClean .v3HeroTag{width:40%!important;margin:4px 0!important}
+ #v3Home.v3HomeClean .v3StageCta .v3BattleBig{width:100%!important;font-size:16px;min-height:46px!important}
+ #v3Home .v3Stage:after{background:linear-gradient(90deg,transparent 46%,#120e1cc2);height:100%}
+ #v3Home.v3HomeClean .v3Nav4 .v3NavBtn{flex-direction:row;min-height:48px!important}
+ #v3Home.v3HomeClean .v3Top{padding-block:var(--safe-t) 0}
+ .moonLinks{top:50%;transform:translateY(-50%);gap:3px}
+ .moonLinks button{display:flex;width:auto}
+}
+
+/* The whole field scales independently of the fixed hand and safe-area controls. */
+#root:has(main:is(.journey,.battle))>header {display:none!important}
+#root main:is(.journey,.battle) {
+ --inset-x:max(10px,env(safe-area-inset-left),env(safe-area-inset-right),calc((100vw - 1100px)/2));
+ --card-h:clamp(128px,20dvh,194px);--hand-h:var(--card-h);--bottom-pad:calc(10px + var(--safe-b));
+ display:flex;flex-direction:column;position:relative;justify-content:flex-start!important;
+ height:100dvh;max-height:none;width:100%;max-width:none;gap:0!important;
+ margin:0;padding:var(--safe-t) var(--inset-x) var(--bottom-pad)!important;
+ background:linear-gradient(#111221,#0a0b15 70%,#231820);overflow:auto!important;
+}
+#root main:is(.journey,.battle)>.fightTop:first-child {
+ margin:0;min-height:50px;flex:none;padding:0 4px;max-width:100%;border-bottom:1px solid var(--rim);color:var(--ivory)
+}
+#root .fightTop .stageTurn{font:700 clamp(15px,2vw,20px)/1.2 var(--serif);letter-spacing:.04em;color:var(--ivory)}
+#root .fightTop .stageTurn:before {content:"✦ ";font-size:16px;color:#ffc970}
+#root .fightTop :is(.ctrlBtn,.logIconBtn){border-radius:50%;background:radial-gradient(#262032,#18141e);box-shadow:inset 0 0 0 1px #f3dca34d;color:#ffe9b5;font-size:15px;border:none}
+#root .moonField,#root main.battle .arena {
+ position:relative;display:flex;align-items:stretch;flex:1 0 240px;min-width:0;
+ background:linear-gradient(180deg,#080a18ef 0%,#090815a1 17%,#190c171f 45%,#0c071944 80%,#0e0913cd),url(moon-court.webp) center/cover;
+ margin:0 calc(-1 * var(--inset-x));padding:0 var(--inset-x);isolation:isolate;gap:0
+}
+#root .moonField:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% 22%,transparent 18%,#0b06142b 64%,#0b061492)}
+#root .moonField :is(.enemy,.team,.unit){
+ display:flex;position:relative;inset:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;
+ flex:1 1 0;min-width:0;max-width:none;width:auto;height:auto;gap:0;
+ padding:0!important;margin:0!important;contain:none;overflow:visible;
+ border:none;background:none;box-shadow:none;backdrop-filter:none;animation:none
+}
+#root .moonField .enemy{order:2}
+#root .moonField .team{order:1;margin-right:clamp(12px,5vw,100px)!important}
+#root .moonField :is(.enemyInfo,.unitText){display:flex;align-items:stretch;flex-direction:column;flex:none;width:100%;margin:0;align-self:auto;gap:2px;padding:10px 0 0;z-index:1;text-shadow:0 1px 3px #050610,0 2px 6px #050511}
+#root .moonField .enemyInfo{text-align:right;align-items:flex-end}
+#root .moonField .enemyInfo>small,#root .moonField .unitText>small{line-height:1.35;color:#fff1cd;font-size:clamp(12px,1.3vw,15px);font-weight:650}
+#root .moonField :is(h2,h3){font-size:clamp(18px,2.1vw,26px);line-height:1.13;margin:0;color:#ffefcd;min-height:1.13em;overflow-wrap:anywhere}
+#root .moonField h2{justify-content:flex-end}
+#root .moonField .elem{flex:none}
+#root .moonField .vitals{--h:21px;--b:26px;--w:26px;min-height:30px;margin:0}
+#root .moonField .meter{height:var(--h);border-width:1px;border-radius:3px;margin:0}
+#root .moonField .meter>span{background:linear-gradient(#b9ffc4,#2aba91 30%,#04705b 80%,#3cb98b);border-radius:2px;box-shadow:none}
+#root .moonField .enemy .meter>span{background:linear-gradient(#ffc2a3,#d94b3c 31%,#a82231 75%,#e05246)}
+#root .moonField .meter>span:after{animation:none;background:none}
+#root .moonField .meter b,#root .moonField .meter b small{font:800 13px/1 system-ui;color:white;text-shadow:0 1px 2px black,0 0 4px black}
+#root .moonField .flask{transform:scale(.83)}
+#root .moonField .enemyInfo .tell{
+ order:2;margin:4px 0 0;align-self:flex-end;animation:none;box-shadow:0 2px 6px #0c071699;
+ border:1px solid #ffb779;border-radius:5px;background:linear-gradient(#862c2d,#50132e);
+ padding:6px 9px!important;font-size:clamp(13px,1.3vw,16px);text-align:center;white-space:normal!important;flex-wrap:wrap!important
+}
+#root .moonField .tell.quiet{background:#132956;border-color:#9cd4f1}
+#root .moonField .tellMain{white-space:normal!important;overflow:visible!important}
+#root .moonField .unit .status:not(:empty){width:fit-content;padding:3px 5px;background:#111324eb;border-radius:4px;font:600 13px/1.4 system-ui;position:relative;z-index:2}
+#root .moonField .unit .frame {
+ position:relative!important;order:2;flex:1 1 0;min-height:0!important;align-self:stretch;
+ width:auto!important;height:auto!important;aspect-ratio:auto!important;
+ border:none;box-shadow:none;border-radius:0;overflow:visible;margin:0;background:none
+}
+#root .moonField .frame:after,#root .moonField .frame:before{display:none}
+#root .moonField .unit img.combatHeroImg{position:absolute;inset:0 0 6%;height:94%!important;width:100%!important;object-position:center bottom;object-fit:contain!important;filter:drop-shadow(0 4px 4px #0e081aa3)}
+#root .moonField .unit .frame:after{content:"";display:block;position:absolute;top:88%;bottom:3%;left:10%;right:10%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse,#1b0c14 12%,#19101ba8 48%,#fec87488 55%,transparent 60%)}
+#root .moonField .enemy .frame{
+ order:2;width:min(81%,24dvh,270px)!important;aspect-ratio:1!important;
+ height:auto!important;min-height:0;flex:0 1 auto;max-height:none;
+ margin:auto;align-self:center;overflow:visible;border:2px solid #ffe2a0;
+ box-shadow:0 0 0 3px #492326,0 0 0 4px #faaf50,0 0 0 8px #300e2377,0 0 0 9px #eeb080aa,0 5px 24px 10px #1f0917d9;
+ background:#301626;border-radius:50%
+}
+#root .moonField .enemy .frame .art{border-radius:50%;overflow:hidden}
+#root .moonField .enemy .frame:after{display:block;content:'';position:absolute;inset:-9%;border:1px dashed #ffcf81ce;border-radius:50%;pointer-events:none}
+#root .moonField .enemy .frame:before{content:'✦';position:absolute;display:grid;place-content:center;inset:auto auto -14px calc(50% - 13px);background:#621618;color:#ffeeb5;border:1px solid #f1bd70;border-radius:50%;width:26px;height:26px;z-index:2;font-size:21px}
+#root .moonField .split {position:absolute;z-index:4;bottom:0;right:var(--inset-x);width:44%;margin:0}
+#root .moonField:has(.split) .enemy{padding-bottom:55px!important}
+#root .withAlly .moonField .team{flex-direction:row;gap:7px}
+#root .withAlly .moonField .unitText>small{font-size:11px}
+#root .withAlly .moonField h3{font-size:15px}
+#root .withAlly .moonField .team .vitals{padding:0;gap:1px}
+#root .withAlly .moonField .team .flask{display:none}
+#root .withAlly .moonField .team .meter b small{display:none}
+#root .withAlly .moonField .team .meter b{font-size:12px}
+#root .journey .tipLine{min-height:20px;margin:0!important;padding:1px 5px!important;background:#13111d;text-align:center}
+#root .journey .tipLine .actionLog{font-size:13px}
+#root .journey .command{flex:none;gap:4px;padding:6px 0!important;margin:0!important;border-block:1px solid #a078485c}
+#root .journey .command :is(.cmdLeft,.cmdRight){display:flex;align-items:center;gap:5px;min-width:0}
+#root .journey .command .energyPill{background:linear-gradient(155deg,#264d78,#152041);border:1px solid #8fb3d4;border-radius:5px;padding:5px 8px;color:#f3ecd9}
+#root .journey .command .comboReadyPill{font:700 12px/1.2 system-ui;white-space:normal;text-align:center}
+#root .journey .command .endTurnBtn{padding-inline:17px;font-size:16px;white-space:nowrap}
+#root .journey .battleHint{font:500 14px/1.5 system-ui!important;color:#f9e9cc;background:none!important;border:none;box-shadow:none;padding:5px 0!important;text-align:center;margin:0!important}
+#root .journey:has(.comboReadyPill) .deckMeta{display:none}
+#root .journey .command .deckMeta{font-size:13px;color:#f3dab0;margin-right:5px}
+#root main.battle .arena{justify-content:center;align-items:center;gap:min(3vw,50px)}
+#root .battle .arena .fighter{width:min(34%,32dvh,290px);min-width:0}
+#root .battle .arena .frame .art.v3SvgArt{inset:0;translate:none;aspect-ratio:auto;width:100%;height:100%;background:none!important}
+#root .battle .arena .frame .v3ArtImg{object-position:center;object-fit:contain}
+#root .battle .arena .frame h2{font-size:clamp(15px,2vw,24px);bottom:2%;line-height:1.15}
+#root .battle .arena .frame span{font-size:clamp(12px,1.5vw,16px);padding:3px 6px}
+#root .battle .arena .fighter .tags:empty{display:none}
+@media (min-height:561px) {
+ #root .battle .arena .frame{height:min(41dvh,420px)}
+ #root .battle .arena .frame .art.v3SvgArt{inset:6% 0 9%;height:85%;min-height:0}
+}
+#root .battle .arena .frame{border:1px solid var(--brass);background:#111122b8}
+#root .battle .centerVs{color:var(--ivory);text-shadow:0 2px 4px black}
+#root .battle .handPanel{flex:none}
+#root .battle .turn{margin:8px auto}
+#root .battle .pile{margin:5px auto 0}
+
+/* Parchment cards and usable detail tray: shared by quest and arena. */
+#root :is(.journey,.battle) .hand {
+ display:flex!important;align-items:stretch!important;justify-content:center!important;flex-flow:row nowrap!important;
+ gap:clamp(5px,1.6vw,14px)!important;margin:0 auto!important;padding:0!important;overflow:visible!important;
+ width:100%!important;max-width:1100px;flex:none!important;height:var(--hand-h)!important;max-height:none!important
+}
+#root :is(.journey,.battle) .hand .playCard {
+ --pigment:#872f24;--foil:#efb977;
+ flex:1 1 0!important;width:auto!important;max-width:151px!important;height:100%!important;
+ min-width:0!important;min-height:0!important;max-height:none!important;
+ display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;gap:0!important;
+ background:radial-gradient(ellipse at 50% 58%,#fff5d8,#f2deb4 62%,#b78749) padding-box,var(--edge) border-box!important;
+ padding:5px 3px 6px!important;overflow:hidden!important;border:2px solid transparent;border-radius:8px!important;
+ box-shadow:0 3px 6px #040714aa,inset 0 0 0 1px #65391f!important;
+ transform:none;transition:transform .15s ease;isolation:isolate
+}
+#root .hand .playCard[data-kind=guard]{--pigment:#154f73;--foil:#71ccfb}
+#root .hand .playCard[data-kind=boost]{--pigment:#81440b;--foil:#ffc946}
+#root .hand .playCard[data-kind=heal]{--pigment:#1b6247;--foil:#79eb99}
+#root .hand .playCard[data-kind=special]{--pigment:#5b2464;--foil:#e794fd}
+#root .hand .playCard:after{border-color:#8b4a2280;border-radius:4px;inset:3px;pointer-events:none}
+#root .hand .playCard:before{content:"";position:absolute;inset:1px 1px auto;height:46%;z-index:-1;background:linear-gradient(155deg,#0002,transparent 60%,#0006),var(--pigment);clip-path:polygon(0 0,100% 0,100% 75%,50% 100%,0 75%)}
+#root .hand .playCard .card-top{order:1;height:56%!important;flex:0 1 auto;min-height:0;container-type:size}
+.arcanaArt{display:block;flex:none;aspect-ratio:1;background:url(arcana.webp) var(--sx) var(--sy)/327% 327%;border-radius:50%;border:2px solid #fff0be;box-shadow:0 0 0 1.5px #925321,0 2px 3px #431d26a8}
+.card-top .arcanaArt{width:min(87cqw,97cqh)}
+#root .hand .playCard .energyCost{
+ position:absolute!important;left:0!important;top:0!important;border-radius:4px 0 10px 0;
+ background:#172545!important;color:#fff4c7;font:800 14px/1 system-ui!important;box-shadow:1px 1px 0 #ffcd71;display:flex;align-items:center!important;
+ padding:1px 4px!important;height:25px!important;border:none
+}
+#root .hand .playCard b.cardName{
+ order:2;display:flex!important;align-items:center;justify-content:center;flex:1 0 auto;min-height:0;max-width:100%;
+ white-space:normal!important;overflow-wrap:anywhere;text-wrap:balance;overflow:visible!important;text-overflow:clip;
+ font:800 clamp(14px,1.6vw,18px)/1.12 system-ui!important;letter-spacing:0;color:#29121b!important;text-shadow:none!important;
+ margin:2px 0!important;padding:0 2px;word-break:normal
+}
+#root .playCard .cardBase{order:3;display:block;font:800 clamp(13px,1.5vw,16px)/1.24 system-ui;color:var(--pigment);text-shadow:none}
+#root .hand .playCard:is(:disabled,.unaffordable){opacity:.76!important;filter:grayscale(.84);cursor:default}
+#root .hand .playCard:is(.selected,.comboReady:not(:disabled)){box-shadow:0 0 0 2px #fccc54,0 0 15px #ffad41bc!important}
+#root .hand .playCard.selected{transform:translateY(-6px)!important}
+#root #cardDetailSheet{
+ position:absolute;inset:auto 8px calc(var(--hand-h) + var(--bottom-pad) + 14px)!important;
+ max-width:520px;max-height:calc(100dvh - var(--hand-h) - var(--bottom-pad) - var(--safe-t) - 68px);
+ overflow:auto;margin:0 auto;padding:12px 14px;background:linear-gradient(130deg,#241c2b,#0d1223 75%);
+ border:1px solid #e4b56e;border-radius:7px;box-shadow:inset 0 0 0 3px #0c0b18,inset 0 0 0 4px #c1965055,0 0 22px #030310b0;animation:none
+}
+#root .battle #cardDetailSheet{bottom:calc(var(--hand-h) + var(--bottom-pad) + 41px)!important}
+#cardDetailSheet .cardSheetIcon{border:none;background:none;overflow:visible}
+#cardDetailSheet .arcanaArt{width:42px}
+#cardDetailSheet .sheetHint{color:#eee3cf;font-size:13px}
+#cardDetailSheet .sheetConfirm{min-height:44px;flex:none}
+#cardDetailSheet .sheetClose{min-width:40px;min-height:40px}
+#cardDetailSheet .cardSheetDesc{font-size:15px}
+#cardDetailSheet .cardSheetRow b {font-size:18px}
+#cardDetailSheet .cardSheetFoot{position:sticky;bottom:0;background:#10111f;padding-top:5px}
+#root .battle .handPanel{position:static}
+body:has(main:is(.journey,.battle)) #toast{pointer-events:none}
+@media(max-width:620px) and (orientation:portrait){
+ #root main:is(.journey,.battle):has(.hand.size5,.hand.size6) {--hand-h:clamp(175px,25dvh,240px)}
+ #root :is(.journey,.battle) .hand:is(.size5,.size6){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important}
+ /* Give the name and value a clear parchment column on short two-row hands. */
+ #root :is(.journey,.battle) .hand:is(.size5,.size6) .playCard{
+   display:grid!important;grid-template-columns:35% minmax(0,1fr);grid-template-rows:1fr 20px;
+   padding:3px 4px 5px 1px!important;column-gap:3px!important
+ }
+ #root .hand:is(.size5,.size6) .playCard:before{height:auto;inset:0 63% 0 0;clip-path:polygon(0 0,90% 0,100% 50%,90% 100%,0 100%)}
+ #root .hand:is(.size5,.size6) .playCard .card-top{grid-area:1/1/3/2;height:100%!important;padding:0!important}
+ #root .hand:is(.size5,.size6) .arcanaArt{margin-top:18px;width:min(86cqw,55cqh)}
+ #root .hand:is(.size5,.size6) .playCard b.cardName{grid-area:1/2;font-size:13px!important;line-height:1.1!important;padding:0}
+ #root .hand:is(.size5,.size6) .playCard .cardBase{grid-area:2/2;font-size:13px;align-self:start}
+ #root .hand:is(.size5,.size6) .playCard .cardBase svg{flex:0 0 14px;width:14px!important;height:14px!important}
+ #root .hand:is(.size5,.size6) .playCard .cardBase:before,#root .hand:is(.size5,.size6) .playCard .cardBase:after{display:none}
+ #root .hand:is(.size5,.size6) .playCard .energyCost{font-size:12px!important;height:20px!important}
+}
+@media(max-height:720px) and (orientation:portrait){
+ #root .moonField{flex-basis:208px}
+ #root .moonField .enemy .frame{width:min(72%,17dvh)!important}
+ #root main.journey .battleHint{font-size:12px!important;line-height:1.25!important}
+ #root .moonField :is(.enemyInfo,.unitText){padding-top:4px}
+ #root .moonField :is(h2,h3){font-size:16px}
+}
+@media(max-width:390px){
+ #root .journey .command .endTurnBtn{font-size:14px;padding-inline:11px}
+ #root .journey .command .cmdLeft,#root .journey .command .cmdRight{gap:3px}
+ #root .journey .command .comboReadyPill{padding:2px}
+ #root .command [data-do=support]{font-size:12px;padding-inline:4px}
+ #root .fightTop .ctrlGroup{gap:1px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #root main:is(.journey,.battle){--card-h:clamp(86px,27dvh,130px);--bottom-pad:max(var(--safe-b),4px);--inset-x:max(env(safe-area-inset-left),env(safe-area-inset-right),12px)}
+ #root main:is(.journey,.battle)>.fightTop:first-child{min-height:38px}
+ #root .fightTop :is(.ctrlBtn,.logIconBtn){min-height:36px!important;height:36px!important;width:38px;min-width:38px!important}
+ #root .moonField,#root main.battle .arena{flex-basis:138px}
+ #root .moonField .unit .frame {position:absolute!important;inset:0 0 0 49%}
+ #root .moonField .enemy .frame{position:absolute;left:0;top:50%;transform:translateY(-50%);width:min(30dvh,40%)!important}
+ #root .moonField :is(.unitText,.enemyInfo){width:52%;align-self:flex-start;padding-top:7px}
+ #root .moonField .enemyInfo{align-self:flex-end}
+ #root .moonField :is(.unitText,.enemyInfo)>small{font-size:11px}
+ #root .moonField :is(h2,h3){font-size:16px}
+ #root .moonField .tell{font-size:12px}
+ #root .journey .command{padding:2px 0!important;min-height:40px;gap:6px}
+ #root .journey .command .endTurnBtn{min-height:38px!important}
+ #root .journey .battleHint{line-height:1.13!important;font-size:12px!important;padding:3px 0!important}
+ #root .journey .tipLine{display:none}
+ #root .hand .playCard .card-top{height:52%!important}
+ #root .hand .playCard .energyCost{font-size:12px!important;height:22px!important}
+ #root .battle .arena .frame{height:calc(100dvh - var(--card-h) - 170px);min-height:78px}
+ #root .battle .turn,#root .battle .pile{margin:2px 0}
+ #root .battle .arena .fighter{min-width:105px;width:min(31%,256px)}
+ #root .battle .arena .centerVs{width:23%}
+ #root .battle .arena .versus{font-size:24px;line-height:1;padding:2px}
+ #root .battle .arena .hiddenHand{display:none}
+ #root .battle .arena .centerVs small{font-size:12px}
+ #root .battle .arena .last{padding:2px}
+ #root .battle .arena .last b{font-size:14px;line-height:1.1;margin-top:1px}
+ #root .battle .arena .frame h2{font-size:14px}
+ #root #cardDetailSheet{padding:7px 12px}
+ #root .withAlly .moonField .unit .frame{display:none}
+ #root .withAlly .moonField .unitText{width:100%}
+}
+
+/* Collection and activity panels */
+dialog::backdrop,dialog.v3Dlg::backdrop{background:#070617b8;backdrop-filter:none}
+dialog .v3Panel,dialog#modal .v3Wide,dialog#v3ShopDlg,#moonGuide .mgCard,dialog#modal:not(:has(.v3Wide)){
+ background:radial-gradient(ellipse at 98% 0,#39263377,transparent 54%),linear-gradient(148deg,#171929,#0c0e1b);
+ border:1px solid var(--rim);border-radius:9px;box-shadow:0 12px 30px #05071491;
+ color:#f9efdb
+}
+dialog :is(.v3PanelHead,.v3PHead,.v3MH),dialog#modal .dhead{
+ border-bottom:1px solid var(--rim);background:linear-gradient(90deg,#211928,#12131de6),url(moon-court.webp) center 16%/cover;
+ padding:9px 14px;min-height:61px
+}
+dialog :is(.v3PanelHead,.v3PHead,.v3MH,.dhead) :is(h2,h3){color:var(--ivory);font-size:20px}
+dialog :is(.v3Close,.v3X){display:grid;place-items:center;border:1px solid #b1885780;width:42px;min-width:42px;padding:0;height:42px;background:#1e1925;color:#ffe7b4;border-radius:50%}
+dialog .v3PanelBody {overscroll-behavior:contain;padding:12px}
+dialog .v3PanelBody .v3CardGrid{gap:10px}
+dialog :is(button.v3HeroCard,.v3WepCard) {background:linear-gradient(135deg,#241926,#10121f);padding:4px;border-radius:6px;box-shadow:0 4px 8px #04061275;border-color:var(--rc,var(--rim));min-width:0}
+dialog .v3HcArt,dialog .v3DetailPort,dialog .v3IntroArt,dialog .summoned .winner{
+ background:linear-gradient(160deg,#15152630,#20182a99),url(moon-court.webp) 60% 20%/cover!important;
+ border-radius:4px;isolation:isolate
+}
+dialog .v3HeroCard .v3HcArt{aspect-ratio:4/5!important}
+dialog .v3HcArt img{object-fit:contain!important;object-position:center bottom!important;filter:none!important}
+dialog .v3HcArt .v3RarTag,dialog .v3DetailPort .v3RarTag{font:800 12px/1.3 system-ui;z-index:2;border-radius:3px;box-shadow:0 1px 3px #0008}
+dialog .v3HcInfo{padding:4px;line-height:1.35}
+dialog .v3HcInfo b.v3HcName{font-size:15px!important;color:var(--ivory);white-space:normal!important;overflow-wrap:anywhere}
+dialog .v3HcInfo small{font-size:12px;white-space:normal;color:#e0dae6}
+dialog .v3FilterPanel .v3Sel{background:#17192a;border-color:#a68a64;font-size:14px;min-height:42px}
+dialog .v3FilterBar :is(button,.v3Chip),dialog .v3ShopTab,dialog .v3GachaTabs .v3TabBtn {font-weight:650;font-size:14px!important;border-color:#b691605e;background:#161829;border-radius:5px;color:#f8e9d4}
+dialog .v3FilterBar button.on,dialog .v3ShopTab.on,dialog .v3GachaTabs .v3TabBtn.on{background:linear-gradient(#553b2b,#301e1c);border-color:#eca94f;color:#ffda90}
+dialog .v3DetailPort{border-radius:6px;max-height:36dvh}
+dialog .v3DetailPort img{object-fit:contain!important}
+dialog .v3IntroArt {height:clamp(125px,38dvh,350px);width:min(100%,340px);border:1px solid var(--brass);margin:0 auto 10px}
+dialog .v3IntroBody .v3Quote{display:block;position:static;transform:none;opacity:1;color:#e4d9d0;font-size:15px;background:none;text-wrap:balance;white-space:normal;margin:6px auto 14px}
+dialog .v3IntroBody h3{font-size:22px;color:var(--ivory)}
+dialog .v3GachaHero{background:none;padding:0;border:none}
+dialog .v3GachaShowcaseBanner{
+ border-radius:6px;border-color:var(--rim);background:linear-gradient(90deg,#0b0919f7,#130d23ac 50%,#1a102123),url(eclipse.webp) 60% 31%/cover;
+ min-height:clamp(225px,34vh,345px)!important;
+}
+dialog .v3BannerArtWrap{width:50%!important;height:100%!important;top:0;right:0;border-radius:0}
+dialog .v3BannerArtWrap img.v3BannerLeadImg{object-fit:cover!important;object-position:top}
+dialog .v3BannerInfo {max-width:56%;text-shadow:0 1px 2px #0b0716}
+dialog .v3BannerTag{text-shadow:none;font-size:12px}
+dialog .v3BannerLeadName{white-space:normal!important;overflow-wrap:anywhere;line-height:1.3;font-size:19px!important}
+dialog .v3BannerSubChip{font-size:12px}
+dialog .v3PityGrid,dialog .v3Note,dialog .v3GachaRateNote{font-size:14px!important;line-height:1.5;color:#e1dcec}
+dialog#v3ShopDlg{width:min(96vw,830px);max-width:96vw;max-height:94dvh;overflow:hidden}
+#v3ShopDlg .v3ShopModal{max-height:93dvh}
+#v3ShopDlg .v3ShopSimBanner{font-size:14px;margin:9px 12px;background:#412f1c;color:#ffedbd;border-radius:4px}
+#v3ShopDlg .v3ShopBody{max-height:none;min-height:0;padding:12px;overscroll-behavior:contain}
+#v3ShopDlg .v3ShopTabs{flex:none;scrollbar-width:thin;padding-inline:10px}
+#v3ShopDlg .v3ShopTab {min-height:42px}
+#v3ShopDlg .v3FirstTopupCard {background:linear-gradient(105deg,#30172e,#100f20);border-color:#dd9f59}
+#v3ShopDlg .v3Row input[type=checkbox]{flex:none;width:24px;height:24px;accent-color:#edb255}
+#v3ShopDlg .v3Row{cursor:pointer}
+dialog .v3PullBtn,.v3ShopBody .v3FtBtn{border-radius:5px}
+@media(max-width:680px) {
+ dialog .v3FilterPanel{grid-template-columns:1fr!important}
+ dialog .v3FilterPanel .v3Sel{font-size:16px}
+ dialog .v3PanelBody .v3CardGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:520px){
+ #v3ShopDlg .v3ShopModal{display:block;overflow:auto}
+ #v3ShopDlg .v3MH{position:sticky;top:0;z-index:8}
+ #v3ShopDlg .v3ShopBody{overflow:visible}
+ #v3ShopDlg .v3ShopTabs{flex-wrap:nowrap;overflow-x:auto}
+ #v3ShopDlg .v3ShopTab{flex:none}
+}
+
+/* Keep targets visible while the upgraded card tray and tutorial are in use. */
+body:has(#cardDetailSheet) #moonGuide{display:none!important}
+#moonGuide .mgDim{opacity:.76}
+#moonGuide .mgText{font-size:14px;line-height:1.55}
+#moonGuide[data-step="3"] .mgCard{left:50%!important;top:44%!important;transform:translate(-50%,-50%)}
+#moonGuide .mgCard{max-height:calc(100dvh - 20px);overflow:auto}
+#root main.journey .battleHint{width:100%;margin:0 auto!important;max-width:880px;text-wrap:balance;line-height:1.4!important}
+#root .hand .playCard .cardBase{display:flex;align-items:center;justify-content:center;gap:3px;font-weight:800}
+#root .hand .playCard .cardBase svg{stroke-width:2.3px}
+#root main.journey:has(#cardDetailSheet) .battleHint{visibility:hidden}
+#root .hand .playCard .cardBase:before,#root .hand .playCard .cardBase:after{content:'';background:#85562b70;height:1px;width:clamp(5px,2vw,19px)}
+#root .moonField .enemyInfo .tellMain{text-wrap:balance}
+#root .fightTop .ctrlBtn.locked{opacity:.85}
+#root .moonField .unit .frame:after{width:min(80%,285px);margin:auto}
+#root .moonField .unit .frame{isolation:isolate}
+#root .moonField .unit .frame .combatHeroImg{z-index:1}
+#root .journey .command .cmdRight{margin-left:auto}
+#root .journey .command .cmdRight button:not(.endTurnBtn){white-space:nowrap;padding:5px}
+#root .journey .command .cmdRight .adBtn:only-of-type{min-width:40px}
+#root .journey .command .cmdRight:has(.adBtn) .deckMeta{display:none}
+#v3Home.v3HomeClean .v3HeroTag b{text-wrap:balance}
+#episode .storyTop{padding-right:122px}
+#episode .storyTop>span{white-space:normal;font-size:14px}
+#episode .storyScript{border-color:#d6ac70;background:linear-gradient(135deg,#21192af7,#0c0e19fa);border-radius:6px}
+dialog .summoned .winner{height:clamp(156px,38dvh,340px);width:min(96%,310px);border-radius:6px}
+dialog .summoned .winner .art.v3SvgArt{inset:0;translate:none;width:100%;height:100%;aspect-ratio:auto}
+dialog .summoned .winner .v3ArtImg{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center}
+dialog .v3IntroBody .v3Quote{border:none;border-radius:0}
+dialog .v3IntroBody button{min-height:45px}
+dialog .v3IntroBody button.v3Gold{min-height:51px}
+dialog .v3IntroBody .v3BtnCol{gap:9px}
+@media(max-height:560px) and (orientation:landscape){
+ #root .hand .playCard {max-width:104px!important}
+ #root .journey .battleHint{font-size:12px!important;line-height:1.15!important}
+ #root .moonField .unit .frame:after{width:65%}
+ #root .moonField .unit .status:not(:empty){max-width:51%;font-size:11px}
+ #root main.battle .arena{min-height:0}
+ #root .fightTop .ctrlBtn,#root .command .logIconBtn{border-radius:6px}
+ #root .withAlly .moonField .unit .frame{display:block;inset:45% 0 0}
+ #root .moonField:has(.split) .enemy{padding-bottom:0!important}
+ #root .moonField .split{width:35%;right:26%;z-index:3}
+ #root .moonField .split button{padding:3px;font-size:12px}
+ #root .hand .playCard .cardBase{font-size:12px}
+ #root .hand .playCard .cardBase svg{width:12px;height:12px}
+}
+@media(max-width:370px){
+ #root .moonField .enemyInfo .tell{padding:5px 4px!important;font-size:12px}
+ #root .journey .command .energyPill{padding:4px}
+ #root .journey .command .cmdLeft{gap:2px}
+ #root .journey .command .comboReadyPill{font-size:11px;max-width:65px}
+}
+@media(min-width:1000px) and (min-height:700px){
+ #root main.journey .hand .playCard,#root main.battle .hand .playCard{max-width:138px!important}
+ #root .journey .command{padding-inline:4px!important}
+ #root .moonField .enemy .frame{width:min(62%,30dvh,290px)!important}
+ #root .moonField .vitals{--h:25px}
+ #root .moonField .meter b,#root .moonField .meter b small{font-size:15px}
+ #root .moonField .team{margin-right:14vw!important}
+ #v3Home.v3HomeClean .v3Profile{gap:11px}
+ #v3Home.v3HomeClean .v3Top{padding-block:14px}
+ #v3Home.v3HomeClean .v3Pill{font-size:16px;min-height:40px;padding:0 14px}
+ #v3Home .moonLinks button svg{width:55px;height:55px;padding:12px}
+ #v3Home .moonLinks button{font-size:15px}
+ #v3Home.v3HomeClean .v3HeroTag b{font-size:34px}
+}
+
+/* Weapon detail only. Use the full panel width for the before/after values. */
+.v3WepDetail .v3DiffRow {display:grid;gap:5px;font-size:14px;line-height:1.45;color:#f4e8d6}
+.v3WepDetail .v3CompareLine {display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.v3CompareLine b {margin-left:auto}
+.v3CompareLine .v3Diff {min-width:52px;text-align:center}
+.v3CompareLine:first-of-type {color:#ffda88}

@@ -4,7 +4,7 @@ Codex 和 Claude 共用。做完一步就打勾，並在底下寫一行：做了
 
 ## 第 0 步：準備
 
-- [ ] 把現在的遊戲原始碼放進這個專案（負責：你或 Codex）
+- [x] 把現在的遊戲原始碼放進這個專案（負責：你或 Codex）
 - [x] 放上交接資料 `codex-handoff/`、`AGENTS.md`、這份待辦清單（Claude）
 
 ## 程式接入（Codex）
@@ -29,3 +29,4 @@ Codex 和 Claude 共用。做完一步就打勾，並在底下寫一行：做了
 ## 紀錄
 
 - Claude：放上交接資料，建立 `AGENTS.md` 與 `TODO.md`。
+- Codex 第 0 步：匯入戰鬥演出接入前的 V3.4.1（來源 `a9ee3d1`），含 `index.html`、JS、CSS、212 張 WebP、遊戲資料與測試。執行 `python3 -m http.server 8765 --bind 127.0.0.1`，開啟 http://127.0.0.1:8765/ 測試載入及進入戰鬥。

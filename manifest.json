@@ -1,0 +1,9 @@
+{
+  "name": "Moonlight · 月光英雄錄",
+  "short_name": "Moonlight",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060b1a",
+  "theme_color": "#090e1d",
+  "orientation": "any"
+}

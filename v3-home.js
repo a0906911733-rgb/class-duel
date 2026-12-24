@@ -1,0 +1,508 @@
+'use strict';
+/* Class Duel V3.0 — Fantasy RPG Home HUD (top bar, left/right docks, bottom dock, center stage) */
+(function () {
+  const V3 = window.ClassDuelV3, I = window.V3I18n;
+  const t = (k, v) => I.t(k, v);
+  const root = document.getElementById('root');
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let view = 'home'; // 'home' | 'legacy'
+  const FULL = new Set(Array.from({ length: 100 }, (_, i) => i));
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const legacyT = (zh, en) => (window.I18n ? I18n.t(zh, en) : zh);
+  const heroName = (id) => (window.V3Heroes ? window.V3Heroes.heroDisplayName(id) : (window.I18n ? I18n.className(id, C[id]?.n) : C[id]?.n)) || ('#' + id);
+  const heroTag = (id) => {
+    const h = window.V3Heroes?.getById?.(id);
+    if (h) return window.V3Heroes.classLabel(h.classKey) + ' · ' + window.V3Heroes.elemLabel(h.element);
+    return (window.I18n ? I18n.classTag(id, C[id]?.tag) : C[id]?.tag) || '';
+  };
+  const heroLv = (id) => (window.V3Heroes ? window.V3Heroes.getProg(id, me()).lv : Math.min(60, 1 + Math.floor(((typeof S !== 'undefined' && S?.me?.xp?.[id]) || 0) / 60)));
+
+  function me() { return V3.me() || (typeof S !== 'undefined' ? S?.me : null) || {}; }
+  function mainHero() {
+    const m = me();
+    const team = Array.isArray(m.v3Team) ? m.v3Team : [];
+    if (team.length && m.owned?.includes(team[0])) return team[0];
+    if (typeof sel !== 'undefined' && m.owned?.includes(sel)) return sel;
+    return m.owned?.[0] ?? 0;
+  }
+  function power() {
+    const m = me();
+    if (window.V3Heroes) return window.V3Heroes.calcTeamPower(m);
+    let p = 0;
+    for (const id of m.owned || []) { const c = C[id] || {}; p += (c.h || 20) * 12 + heroLv(id) * 30 + Object.keys(m.skills || {}).length * 2; }
+    return Math.round(p);
+  }
+  function playerLevel() { return V3.playerLevel(me()); }
+  function stamina() { try { return window.Stamina ? (() => { const s = me().stamina || { cur: 60, max: 60 }; return s; })() : (me().stamina || { cur: 60, max: 60 }); } catch (_) { return { cur: 60, max: 60 }; } }
+
+  // ---------- achievements ----------
+  const ACH = [
+    { id: 'tutorial', goal: (m) => (m.tutorialDone ? 1 : 0), target: 1, stars: 30, gold: 0 },
+    { id: 'first_hero', goal: (m) => (m.owned || []).length, target: 1, stars: 30, gold: 100 },
+    { id: 'collect5', goal: (m) => (m.owned || []).length, target: 5, stars: 80, gold: 200 },
+    { id: 'collect15', goal: (m) => (m.owned || []).length, target: 15, stars: 200, gold: 500 },
+    { id: 'clear1', goal: (m) => Object.keys(m.journey?.score || {}).length, target: 1, stars: 40, gold: 100 },
+    { id: 'clear10', goal: (m) => Object.keys(m.journey?.score || {}).length, target: 10, stars: 150, gold: 400 },
+    { id: 'clear25', goal: (m) => Object.keys(m.journey?.score || {}).length, target: 25, stars: 500, gold: 1000 },
+    { id: 'win10', goal: (m) => m.wins || 0, target: 10, stars: 100, gold: 300 },
+    { id: 'checkin7', goal: (m) => m.checkin?.total || 0, target: 7, stars: 120, gold: 300 }
+  ];
+  const achState = (a, m) => { const p = Math.min(a.target, a.goal(m)); return { p, done: p >= a.target, claimed: !!m.achievements?.[a.id]?.claimed }; };
+  const CHECKIN = [
+    { gold: 200 }, { stars: 30 }, { gold: 400 }, { stars: 50 }, { gold: 600 }, { stars: 80 }, { stars: 150, gold: 1000 }
+  ];
+  const rewardText = (r) => [r.stars ? '💎 ' + r.stars : '', r.gold ? '🪙 ' + r.gold : ''].filter(Boolean).join('  ');
+  function grant(m, r) { if (r.stars) m.stars = (m.stars || 0) + r.stars; if (r.gold) m.coins = (m.coins || 0) + r.gold; }
+
+  function badges() {
+    const m = me();
+    const quests = typeof hasClaimableQuest === 'function' ? hasClaimableQuest() : false;
+    const ach = ACH.some((a) => { const s = achState(a, m); return s.done && !s.claimed; });
+    const mail = (m.mail || []).some((x) => !x.claimed);
+    const checkin = m.checkin?.lastClaim !== today();
+    const events = !m.events?.launchClaimed || (m.daily && !m.claimed);
+    return { quests, ach, mail, checkin, events };
+  }
+
+  // ---------- rendering ----------
+  function artHtml(id) {
+    if (window.V3Heroes) return window.V3Heroes.portraitHtml(id, 'v3HeroImg');
+    if (FULL.has(id)) return '<img class="v3HeroImg" src="bust-' + id + '.webp" alt="' + esc(heroName(id)) + '" draggable="false" decoding="async">';
+    return '<div class="v3HeroFallback">' + pic(id, me().load?.[id]?.skin || 0) + '</div>';
+  }
+  const QUOTES = {
+    'zh-Hant': ['月光會指引你！', '看我的厲害！', '為了重鑄聖月！', '準備好了嗎？', '一起出發吧！'],
+    'zh-Hans': ['月光会指引你！', '看我的厉害！', '为了重铸圣月！', '准备好了吗？', '一起出发吧！'],
+    en: ['The moonlight guides me!', 'Witness my power!', 'For the Pale Moon!', 'Are you ready?', 'Let us set out!'],
+    ja: ['月光が導いてくれる！', '私の力を見よ！', '聖月を取り戻すために！', '準備はいいかい？', '一緒に出発しよう！'],
+    ko: ['달빛이 인도할 거야!', '내 힘을 보아라!', '성월을 되찾기 위해!', '준비됐어?', '함께 떠나자!']
+  };
+  function dockBtn(act, icon, key, dot, extra) {
+    return '<button type="button" class="v3DockBtn" data-v3h="' + act + '" aria-label="' + esc(t(key)) + '"><span class="v3Ico" aria-hidden="true">' + icon + '</span><span class="v3Lbl">' + esc(t(key)) + '</span>' + (dot ? '<i class="v3Dot"></i>' : '') + (extra || '') + '</button>';
+  }
+  const NAV_SVG = {
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/></svg>',
+    heroes: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.1 7.5 9.5 4.4-1.4 7.5-4.9 7.5-9.5V6L12 3z"/><circle cx="12" cy="10" r="2.4"/><path d="M8 16.5c.8-2 2.2-3 4-3s3.2 1 4 3"/></svg>',
+    summon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.3 2.9 6 7 7.2-4.1 1.2-5.8 2.9-7 7.2-1.2-4.3-2.9-6-7-7.2 4.1-1.2 5.8-2.9 7-7.2z"/><path d="M18.5 15.5c.4 1.5 1 2.1 2.5 2.5-1.5.4-2.1 1-2.5 2.5-.4-1.5-1-2.1-2.5-2.5 1.5-.4 2.1-1 2.5-2.5z"/></svg>',
+    shop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5c0 1.4 1.1 2.5 2.5 2.5S9 10.9 9 9.5c0 1.4 1.1 2.5 2.5 2.5S14 10.9 14 9.5c0 1.4 1.1 2.5 2.5 2.5S19 10.9 19 9.5"/><path d="M5.5 12v8h13v-8"/><path d="M10 20v-4.5h4V20"/></svg>'
+  };
+  const SOUND_SVG = {
+    on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>',
+    off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="m16 9 5 6m0-6-5 6"/></svg>'
+  };
+  const MENU_SVG = {
+    offer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
+    checkin: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="m9.5 15 1.8 1.8 3.6-3.8"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>',
+    quests: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 18 20H6a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 6 4z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4.5"/></svg>',
+    achievements: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4.5a2 2 0 0 0 0 4H7M17 6h2.5a2 2 0 0 1 0 4H17"/><path d="M12 14v5M8.5 19h7"/></svg>',
+    events: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.5 9l6 .5-4.6 3.9 1.4 5.9L12 16.2 6.7 19.3l1.4-5.9L3.5 9.5 9.5 9 12 3z"/></svg>',
+    story: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5A2.5 2.5 0 0 1 7 3h12.5v16H7a2.5 2.5 0 0 0-2.5 2.5V5.5z"/><path d="M4.5 18.5A2.5 2.5 0 0 1 7 16h12.5"/></svg>',
+    hunt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M14 5h5v5M5 5l5 5M14 14l5 5"/></svg>',
+    arena: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6.5V12c0 4.6 3.1 7.8 7.5 9 4.4-1.2 7.5-4.4 7.5-9V6.5L12 3z"/><path d="M9 12h6M12 9v6"/></svg>',
+    boss: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17 3.5 8l4.5 3.5L12 5l4 6.5L20.5 8 19 17H5z"/><path d="M6 20h12"/></svg>',
+    dungeon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.5" cy="9.5" r="4"/><path d="m12.5 12.5 7 7M16.5 16.5l2-2"/></svg>',
+    team: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M3.5 19c.7-3 2.8-4.5 5.5-4.5s4.8 1.5 5.5 4.5"/><path d="M14.5 15c2.2.3 3.9 1.6 4.5 4"/></svg>',
+    weapons: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.5 3.5 20.5 5.5 9.5 16.5l-3.5 1 1-3.5 11.5-10.5z"/><path d="m13 6 5 5M4 20l2-2"/></svg>',
+    bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h13l1 12.5h-15L5.5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+    codex: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4" width="15" height="16" rx="2"/><path d="M8.5 4v16M11.5 9h5M11.5 13h5"/></svg>',
+    fullart: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.5"/><path d="m4.5 17 5-5 4 4 3-3 3 4"/></svg>',
+    stamina: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 14.5A7 7 0 0 1 9.5 6a7 7 0 1 0 8.5 8.5z"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M4.6 7.5l2.1 1.2M17.3 15.3l2.1 1.2M4.6 16.5l2.1-1.2M17.3 8.7l2.1-1.2"/></svg>'
+  };
+  function soundOn() { const a = window.DuelFXControl?.getAudio?.(); return !a || (a.sfx !== false || a.music !== false); }
+  function soundBtnHtml() {
+    const on = soundOn();
+    const lbl = on ? (isEn() ? 'Mute sound' : '關閉聲音') : (isEn() ? 'Unmute sound' : '開啟聲音');
+    return '<button type="button" class="v3SoundBtn' + (on ? '' : ' muted') + '" data-v3h="sound" aria-pressed="' + (!on) + '" aria-label="' + esc(lbl) + '" title="' + esc(lbl) + '">' + (on ? SOUND_SVG.on : SOUND_SVG.off) + '</button>';
+  }
+  function isEn() { return I.lang === 'en' || window.I18n?.isEn?.(); }
+  function homeHtml() {
+    const m = me(), b = badges(), st = stamina(), id = mainHero();
+    const free = !m.starter;
+    const stIdx = Math.min(24, m.journey?.open || 0);
+    const name = m.player?.name || t('playerDefault');
+    const eqAvaSvg = m.shop?.equippedAvatar && window.V3Shop ? window.V3Shop.getAvatarSvg(m.shop.equippedAvatar) : null;
+    const eqBg = m.shop?.equippedBackground && window.V3Shop ? window.V3Shop.getBgStyle(m.shop.equippedBackground) : null;
+    const profStyle = eqBg ? ' style="background:' + eqBg.background + ';border-color:' + eqBg.borderColor + '"' : '';
+    const eqSkin = m.shop?.equippedSkins?.[id] && window.V3Shop ? window.V3Shop.getSkinStyle(m.shop.equippedSkins[id]) : null;
+    const heroSkinStyle = eqSkin ? ' style="filter:' + eqSkin.filter + '"' : '';
+    const anyBadge = b.quests || b.ach || b.mail || b.checkin || b.events;
+    const stageStr = (Math.floor(stIdx / 5) + 1) + '-' + (stIdx % 5 + 1);
+    const shortcuts = ['team', 'weapons', 'checkin'].map(key =>
+      '<button type="button" data-v3h="' + key + '">' + MENU_SVG[key] +
+      '<span>' + esc(t(key)) + '</span>' + (key==='checkin' && b.checkin ? '<i class="v3Dot"></i>' : '') + '</button>'
+    ).join('');
+    const battleLbl = isEn() ? 'Battle' : '開始戰鬥';
+    return '<div class="v3Home v3HomeClean" id="v3Home">' +
+      '<header class="v3Top">' +
+        '<button type="button" class="v3Profile' + (eqBg ? ' hasCustomBg' : '') + '"' + profStyle + ' data-v3h="profile" aria-label="' + esc(name) + '">' +
+          '<span class="v3Avatar">' + (eqAvaSvg || (window.V3Heroes ? window.V3Heroes.bustHtml(id, 'v3AvaBust') : pic(id, m.load?.[id]?.skin || 0))) + '</span>' +
+          '<span class="v3PInfo"><b class="v3PName">' + esc(name) + '</b><small>' + t('lv') + ' ' + playerLevel() + ' · ⚔ ' + power().toLocaleString() + '</small></span>' +
+        '</button>' +
+        '<div class="v3Cur">' +
+          '<span class="v3Pill" title="' + esc(t('gold')) + '" aria-label="' + esc(t('gold')) + ' ' + (m.coins || 0) + '"><i class="crownCoin" aria-hidden="true"></i><b>' + (m.coins || 0).toLocaleString() + '</b></span>' +
+          '<button type="button" class="v3Pill v3StarPill" data-v3h="summon" title="' + esc(t('stars')) + '" aria-label="' + esc(t('stars')) + ' ' + (m.stars || 0) + '"><i class="moonGem" aria-hidden="true"></i><b class="v3Stars">' + (m.stars || 0).toLocaleString() + '</b></button>' +
+          soundBtnHtml() +
+          '<button type="button" class="v3MenuBtn" data-v3h="menu" aria-label="' + esc(isEn() ? 'Menu' : '選單') + '" title="' + esc(isEn() ? 'Menu' : '選單') + '">☰' + (anyBadge ? '<i class="v3Dot"></i>' : '') + '</button>' +
+        '</div>' +
+      '</header>' +
+      '<section class="v3Stage" aria-label="' + esc(t('mainHero')) + '">' +
+        '<aside class="moonLinks">' + shortcuts + '</aside>' +
+        '<div class="v3Aura" aria-hidden="true"></div>' +
+        '<div class="v3Hero' + (eqSkin ? ' hasSkin' : '') + '" data-v3h="taphero" role="img" aria-label="' + esc(heroName(id)) + '"><span class="v3Float"><span class="v3Breath"' + heroSkinStyle + '>' + artHtml(id) + '<i class="v3Shim" aria-hidden="true"></i></span></span><span class="v3Shadow" aria-hidden="true"></span></div>' +
+        '<div class="v3Sparks" aria-hidden="true">' + Array.from({ length: 8 }, (_, i) => '<i style="--i:' + i + '"></i>').join('') + '</div>' +
+        '<div class="v3Quote" role="status" aria-live="polite"></div>' +
+        '<div class="v3HeroTag"><small>' + esc(heroTag(id)) + (m.owned?.includes(id) ? ' · ' + t('lv') + ' ' + heroLv(id) : '') + '</small><b>' + esc(heroName(id)) + '</b></div>' +
+        '<div class="v3StageCta">' +
+          (free
+            ? '<button type="button" class="v3Cta gold v3BattleBig" data-do="first">✦ ' + esc(t('freeFirst')) + '</button>'
+            : '<button type="button" class="v3Cta gold v3BattleBig continueAdv" data-do="continueAdv">✦ ' + esc(battleLbl) + ' · ' + stageStr + ' <span class="v3CtaStam">🌙 ' + st.cur + '/' + st.max + '</span></button>') +
+        '</div>' +
+      '</section>' +
+      '<nav class="v3Bottom v3Nav4" aria-label="bottom">' +
+        [['gohome', NAV_SVG.home, 'home', true], ['heroes', NAV_SVG.heroes, 'heroes', false], ['summon', NAV_SVG.summon, 'summon', false], ['shop', NAV_SVG.shop, 'shop', false]].map(([a, ic, k, on]) =>
+          '<button type="button" class="v3NavBtn' + (on ? ' active' : '') + '" data-v3h="' + a + '"><span class="v3Ico" aria-hidden="true">' + ic + '</span><span class="v3Lbl">' + esc(t(k)) + '</span></button>'
+        ).join('') +
+      '</nav>' +
+    '</div>';
+  }
+
+  function isHomeEligible() { return typeof S !== 'undefined' && S && !S.room; }
+  function mount() {
+    if (!isHomeEligible()) { document.body.classList.remove('v3-home-on'); if (view === 'legacy' && S?.room) view = 'home'; return; }
+    if (view !== 'home') {
+      document.body.classList.remove('v3-home-on');
+      if (!root.querySelector('.v3BackHome') && root.querySelector('main.pick')) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'v3BackHome'; b.dataset.v3h = 'gohome'; b.textContent = '⌂ ' + t('home');
+        root.prepend(b);
+      }
+      return;
+    }
+    const html = homeHtml();
+    const curHome = root.querySelector('#v3Home');
+    const curHeroId = curHome?.dataset?.heroId;
+    const nextHeroId = String(mainHero());
+    if (!curHome) {
+      root.innerHTML = html;
+    } else if (curHeroId !== nextHeroId) {
+      root.innerHTML = html;
+    } else {
+      // Patch top/docks/tag/cta without tearing down the live hero <img>
+      const tmp = document.createElement('template'); tmp.innerHTML = html;
+      const n = tmp.content.firstElementChild;
+      for (const selQ of ['.v3Top', '.moonLinks', '.v3Left', '.v3Right', '.v3HeroTag', '.v3StageCta', '.v3Bottom']) {
+        const a = curHome.querySelector(selQ), b = n.querySelector(selQ);
+        if (a && b && a.outerHTML !== b.outerHTML) a.replaceWith(b);
+      }
+      // Ensure hero portrait img is always present & loaded
+      const heroImg = curHome.querySelector('.v3HeroImg');
+      if (!heroImg || !heroImg.getAttribute('src')) {
+        const a = curHome.querySelector('.v3Hero'), b = n.querySelector('.v3Hero');
+        if (a && b) a.replaceWith(b);
+      }
+    }
+    const mountedHome = root.querySelector('#v3Home');
+    if (mountedHome) mountedHome.dataset.heroId = nextHeroId;
+    document.body.classList.add('v3-home-on');
+    window.V3Shop?.applyCosmeticsToDocument?.();
+    root.classList.add('pick-host');
+    if (!root.querySelector('main.pick')) { const m = document.createElement('main'); m.className = 'pick v3PickMarker'; m.hidden = true; root.append(m); }
+  }
+
+  const _render = render;
+  render = function () { const r = _render.apply(this, arguments); try { mount(); } catch (e) { console.error('v3 home', e); } return r; };
+  const _sync = syncHeaderUi;
+  syncHeaderUi = function () { const r = _sync.apply(this, arguments); try { if (document.body.classList.contains('v3-home-on')) refreshTop(); } catch (_) {} return r; };
+  function refreshTop() {
+    const h = root.querySelector('#v3Home'); if (!h) return;
+    const tmp = document.createElement('template'); tmp.innerHTML = homeHtml();
+    const n = tmp.content.firstElementChild;
+    const a = h.querySelector('.v3Top'), b = n.querySelector('.v3Top'); if (a && b && !a.isEqualNode(b)) a.replaceWith(b);
+    for (const side of ['.v3Left', '.v3Right']) { const x = h.querySelector(side), y = n.querySelector(side); if (x && y && !x.isEqualNode(y)) x.replaceWith(y); }
+  }
+  I.onChange(() => { if (typeof S !== 'undefined' && S) { try { render(); } catch (_) {} } homeDlg && homeDlg.open && repaintDlg(); });
+
+  // ---------- modal ----------
+  let homeDlg = null, dlgRender = null;
+  function ensureDlg() {
+    if (homeDlg) return homeDlg;
+    homeDlg = document.createElement('dialog'); homeDlg.id = 'v3HomeDlg'; homeDlg.className = 'v3Dlg';
+    homeDlg.addEventListener('click', (e) => { if (e.target === homeDlg) homeDlg.close(); });
+    homeDlg.addEventListener('close', () => { dlgRender = null; refreshTop(); });
+    document.body.append(homeDlg);
+    return homeDlg;
+  }
+  function showPanel(title, body, foot) {
+    const d = ensureDlg();
+    const footHtml = foot ? '<footer class="v3PFoot">' + foot + '</footer>' : '';
+    d.innerHTML = '<div class="v3Panel" role="document"><header class="v3PHead"><h2>' + title + '</h2><button type="button" class="v3X" data-v3hclose aria-label="' + esc(t('close')) + '">✕</button></header><div class="v3PBody">' + body + '</div>' + footHtml + '</div>';
+    if (!d.open) d.showModal();
+  }
+  function repaintDlg() { if (dlgRender) dlgRender(); }
+  function panel(fn) { dlgRender = fn; fn(); }
+  const legacyClick = (a) => { homeDlg?.close(); if (typeof handle === 'function') handle(...String(a).split(':')); };
+
+  function achievementsPanel() {
+    panel(() => {
+      const m = me();
+      const rows = ACH.map((a) => {
+        const s = achState(a, m);
+        return '<div class="v3Item ' + (s.claimed ? 'claimed' : s.done ? 'ready' : '') + '"><div class="v3ItemMain"><b>' + esc(t('ach_' + a.id)) + '</b><small>' + t('progress') + ' ' + s.p + ' / ' + a.target + ' · ' + rewardText(a) + '</small><div class="v3Bar"><span style="width:' + Math.round(s.p / a.target * 100) + '%"></span></div></div>' +
+          (s.claimed ? '<span class="v3Tag">' + t('claimed') + '</span>' : s.done ? '<button type="button" class="v3Gold" data-v3ach="' + a.id + '">' + t('claim') + '</button>' : '<span class="v3Tag dim">' + t('locked') + '</span>') + '</div>';
+      }).join('');
+      showPanel('🏆 ' + t('achievements'), '<div class="v3List">' + rows + '</div>');
+    });
+  }
+  function mailPanel() {
+    panel(() => {
+      const m = me();
+      const rows = (m.mail || []).map((x) => '<div class="v3Item ' + (x.claimed ? 'claimed' : 'ready') + '"><div class="v3ItemMain"><b>' + esc(t('welcomeMail')) + '</b><small>' + esc(t('welcomeMailBody')) + '</small><small>' + rewardText(x.rewards || {}) + '</small></div>' + (x.claimed ? '<span class="v3Tag">' + t('claimed') + '</span>' : '<button type="button" class="v3Gold" data-v3mail="' + esc(x.id) + '">' + t('claim') + '</button>') + '</div>').join('');
+      showPanel('✉️ ' + t('mail'), '<div class="v3List">' + rows + '</div>');
+    });
+  }
+  function checkinPanel() {
+    panel(() => {
+      const m = me(), c = m.checkin || { day: 0, lastClaim: null };
+      const can = c.lastClaim !== today();
+      const nextIdx = (c.day || 0) % 7;
+      const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const mo = new Date().getMonth();
+      const monthLabel = isEn() ? EN_MONTHS[mo] : (mo + 1) + '月';
+      const cells = CHECKIN.map((r, i) => '<div class="v3Day ' + (i < nextIdx || (!can && i === (nextIdx + 6) % 7 && c.lastClaim) ? 'got' : '') + (can && i === nextIdx ? ' today' : '') + '"><small>' + t('day', { n: i + 1 }) + '</small><b>' + rewardText(r).replace('  ', '<br>') + '</b></div>').join('');
+      showPanel('✦ ' + t('checkin') + ' · ' + monthLabel, '<div class="v3Days">' + cells + '</div><p class="v3Note">' + (can ? '' : t('checkinDone')) + '</p>', can ? '<button type="button" class="v3Gold" data-v3checkin>' + t('checkinToday') + '</button>' : '', 'checkin');
+    });
+  }
+  function eventsPanel() {
+    panel(() => {
+      const m = me();
+      const launch = '<div class="v3Item ' + (m.events?.launchClaimed ? 'claimed' : 'ready') + '"><div class="v3ItemMain"><b>' + esc(t('launchEvent')) + '</b><small>' + esc(t('launchEventBody')) + '</small></div>' + (m.events?.launchClaimed ? '<span class="v3Tag">' + t('claimed') + '</span>' : '<button type="button" class="v3Gold" data-v3event="launch">' + t('claim') + '</button>') + '</div>';
+      const daily = '<div class="v3Item"><div class="v3ItemMain"><b>' + esc(t('dailyLogin')) + '</b><small>💎 50</small></div>' + (m.claimed ? '<span class="v3Tag">' + t('claimed') + '</span>' : m.daily ? '<button type="button" class="v3Gold" data-v3legacy="claim">' + t('claim') + '</button>' : '<span class="v3Tag dim">' + esc(legacyT('先完成一場對戰', 'Play 1 battle first')) + '</span>') + '</div>';
+      showPanel('🎉 ' + t('events'), '<div class="v3List">' + launch + daily + '</div>');
+    });
+  }
+  let teamDraft = null;
+  function teamPanel() {
+    panel(() => {
+      const m = me();
+      if (!teamDraft) teamDraft = (m.v3Team || []).filter((id) => m.owned?.includes(id)).slice(0, 3);
+      if (!teamDraft.length && m.owned?.length) teamDraft = [mainHero()];
+      const slots = [0, 1, 2].map((i) => '<div class="v3Slot ' + (i === 0 ? 'leader' : '') + '">' + (teamDraft[i] != null ? pic(teamDraft[i]) + '<small>' + esc(heroName(teamDraft[i])) + '</small>' : '<span class="v3Empty">' + t('empty') + '</span>') + (i === 0 ? '<em>' + t('leader') + '</em>' : '') + '</div>').join('');
+      const list = (m.owned || []).map((id) => '<button type="button" class="v3Pick ' + (teamDraft.includes(id) ? 'in' : '') + '" data-v3team="' + id + '" aria-pressed="' + teamDraft.includes(id) + '">' + pic(id) + '<small>' + esc(heroName(id)) + '</small>' + (teamDraft.includes(id) ? '<i>' + (teamDraft.indexOf(id) + 1) + '</i>' : '') + '</button>').join('');
+      showPanel('🛡️ ' + t('teamTitle'), '<div class="v3Slots">' + slots + '</div><p class="v3Note">' + t('teamHint') + '</p><div class="v3Grid">' + list + '</div>', '<button type="button" class="v3Gold" data-v3teamsave>' + t('save') + '</button>');
+    });
+  }
+  function weaponsPanel() {
+    panel(() => {
+      const m = me(), ws = m.v3Weapons || [];
+      const body = ws.length ? '<div class="v3List">' + ws.map((w) => '<div class="v3Item"><div class="v3ItemMain"><b>' + esc(w.name || w.id) + '</b><small>' + esc(w.rarity || '') + '</small></div></div>').join('') + '</div>'
+        : '<p>' + t('weaponsEmpty') + '</p>';
+      showPanel('🗡️ ' + t('weaponsTitle'), body, '<button type="button" data-v3legacy="equip">⚙ ' + t('openLegacyGear') + '</button>');
+    });
+  }
+  function bagPanel() {
+    panel(() => {
+      const m = me(), c = m.currencies || {};
+      const HIDDEN_MAT_KEYS = new Set(['starterWeaponsGranted', 'migrated', 'version', 'v3Init']);
+      const matLabel = (k) => {
+        if (k === 'weaponOre') return '⛏️ ' + t('weaponOre');
+        if (k === 'weaponCore') return '💠 ' + t('weaponCore');
+        if (k.startsWith('shard_')) {
+          const hid = Number(k.slice(6));
+          return '✨ ' + esc(heroName(hid)) + ' ' + (window.I18n?.isEn?.() ? 'Shards' : '碎片');
+        }
+        return '📦 ' + esc(t(k));
+      };
+      const mats = Object.entries(m.materials || {}).filter(([k, v]) => !HIDDEN_MAT_KEYS.has(k) && !k.endsWith('Granted') && Number(v) > 0);
+      const row = (ic, k, v) => '<div class="v3Item"><div class="v3ItemMain"><b>' + ic + ' ' + t(k) + '</b></div><span class="v3Tag">× ' + v + '</span></div>';
+      const matRow = (k, v) => '<div class="v3Item"><div class="v3ItemMain"><b>' + matLabel(k) + '</b></div><span class="v3Tag">× ' + v + '</span></div>';
+      showPanel('🎒 ' + t('bagTitle'), '<div class="v3List">' + row('🪙', 'gold', m.coins || 0) + row('💎', 'stars', m.stars || 0) + row('💠', 'diamonds', c.paidDiamonds || 0) + row('🎫', 'heroTickets', c.heroTickets || 0) + row('🎟️', 'weaponTickets', c.weaponTickets || 0) + row('🌙', 'stamina', stamina().cur + '/' + stamina().max) + '</div><h3>' + t('materialsTitle') + '</h3>' + (mats.length ? '<div class="v3List">' + mats.map(([k, v]) => matRow(k, v)).join('') + '</div>' : '<p class="v3Note">' + t('noMaterials') + '</p>') + '<p class="v3Note">' + t('freePaidNote') + '</p>');
+    });
+  }
+  function shopPanel() {
+    panel(() => {
+      showPanel('🛒 ' + t('shopTitle'), '<p class="v3Note warn">✨ ' + t('shopTestNote') + '</p><h3>' + t('shopFreeTitle') + '</h3><div class="v3BtnCol"><button type="button" data-v3legacy="stamina">🌙 ' + t('shopBuyStamina') + '</button><button type="button" data-v3legacy="vault">💎 ' + t('goSummon') + '</button></div><p class="v3Note">' + t('shopPaidSoon') + '</p>');
+    });
+  }
+  function codexPanel() {
+    panel(() => {
+      const m = me(); const all = [...Duel.roster];
+      const owned = all.filter((id) => m.owned?.includes(id)).length;
+      const grid = all.map((id) => { const has = m.owned?.includes(id); return '<button type="button" class="v3Pick codex ' + (has ? '' : 'locked') + '" ' + (has && FULL.has(id) ? 'data-v3codex="' + id + '"' : 'disabled') + ' aria-label="' + esc(heroName(id)) + '">' + (FULL.has(id) ? '<img loading="eager" decoding="async" src="full-' + id + '.webp" alt="">' : pic(id)) + '<small>' + esc(has ? heroName(id) : '？？？') + '</small></button>'; }).join('');
+      const petIds = Object.keys(m.pets || {}).map(Number);
+      showPanel('📚 ' + t('codexTitle'), '<p class="v3Note">' + t('codexOwned', { a: owned, b: all.length }) + ' · ' + t('codexHint') + '</p><div class="v3Grid codexGrid">' + grid + '</div><h3>' + t('petsTitle') + ' ' + petIds.length + '</h3><div class="v3Grid">' + petIds.map((p) => '<div class="v3Pick">' + (typeof petArt === 'function' ? petArt(p, m.pets[p]) : '') + '<small>' + esc(window.I18n ? I18n.petName(p, pets[p]?.[0]) : pets[p]?.[0]) + '</small></div>').join('') + '</div>');
+    });
+  }
+  function menuDrawer() {
+    panel(() => {
+      const b = badges(), st = stamina(), en = isEn();
+      const row = (act, ic, label, opts = {}) => {
+        const locked = !!opts.locked;
+        return '<button type="button" class="v3MenuRow' + (locked ? ' locked' : '') + '" ' +
+          (locked ? 'data-v3locked="' + esc(opts.lockMsg || '') + '"' : 'data-v3h="' + act + '"') + '>' +
+          '<span class="v3MrIco">' + ic + '</span>' +
+          '<span class="v3MrText"><b>' + esc(label) + '</b>' + (opts.sub ? '<small>' + esc(opts.sub) + '</small>' : '') + '</span>' +
+          (locked ? '<span class="v3Tag dim">🔒</span>' : (opts.dot ? '<i class="v3Dot inline"></i>' : '<span class="v3MrArr">›</span>')) +
+        '</button>';
+      };
+      const m = me();
+      const firstTopupDone = !!m.shop?.firstTopupClaimed;
+      const arenaOk = V3.isModeUnlocked('arena');
+      const bossOk = V3.isModeUnlocked('boss');
+      const dungOk = V3.isModeUnlocked('dungeon');
+      const body =
+        '<div class="v3MenuSec"><h4>' + esc(en ? 'Daily & Rewards' : '每日與獎勵') + '</h4>' +
+          (!firstTopupDone ? row('starterOffer', MENU_SVG.offer, en ? '48h 800% Starter · $0.99' : '新手 48h 800% 超值 · $0.99', { sub: en ? 'SSR Hero + Weapon Pack' : 'SSR 英雄＋專屬武器禮包' }) : '') +
+          row('checkin', MENU_SVG.checkin, t('checkin'), { dot: b.checkin }) +
+          row('mail', MENU_SVG.mail, t('mail'), { dot: b.mail }) +
+          row('quests', MENU_SVG.quests, t('dailyQuests'), { dot: b.quests }) +
+          row('achievements', MENU_SVG.achievements, t('achievements'), { dot: b.ach }) +
+          row('events', MENU_SVG.events, t('events'), { dot: b.events }) +
+        '</div>' +
+        '<div class="v3MenuSec"><h4>' + esc(en ? 'Modes & Story' : '玩法與劇情') + '</h4>' +
+          row('story', MENU_SVG.story, t('mainStory')) +
+          row('hunt', MENU_SVG.hunt, t('hunt')) +
+          row('arena', MENU_SVG.arena, t('arena'), { locked: !arenaOk, lockMsg: V3.modeUnlockLabel('arena', en), sub: arenaOk ? '' : V3.modeUnlockLabel('arena', en) }) +
+          row('boss', MENU_SVG.boss, t('worldBoss'), { locked: !bossOk, lockMsg: V3.modeUnlockLabel('boss', en), sub: bossOk ? '' : V3.modeUnlockLabel('boss', en) }) +
+          row('dungeon', MENU_SVG.dungeon, t('dungeon'), { locked: !dungOk, lockMsg: V3.modeUnlockLabel('dungeon', en), sub: dungOk ? '' : V3.modeUnlockLabel('dungeon', en) }) +
+        '</div>' +
+        '<div class="v3MenuSec"><h4>' + esc(en ? 'Roster & Gear' : '隊伍與收藏') + '</h4>' +
+          row('team', MENU_SVG.team, t('team')) +
+          row('weapons', MENU_SVG.weapons, t('weapons')) +
+          row('bag', MENU_SVG.bag, t('bag')) +
+          row('codex', MENU_SVG.codex, t('codex')) +
+          row('fullart', MENU_SVG.fullart, t('fullArt')) +
+        '</div>' +
+        '<div class="v3MenuSec"><h4>' + esc(en ? 'System' : '系統') + '</h4>' +
+          row('stamina', MENU_SVG.stamina, t('stamina') + ' (' + st.cur + '/' + st.max + ')') +
+          row('settings', MENU_SVG.settings, t('settings')) +
+        '</div>';
+      showPanel(esc(en ? 'Menu' : '功能選單'), '<div class="v3MenuDrawer">' + body + '</div>');
+    });
+  }
+  function lockedModePanel(title, modeKey) {
+    const en = isEn();
+    const msg = V3.modeUnlockLabel(modeKey, en);
+    panel(() => {
+      showPanel(title, '<div class="v3LockBox"><div class="v3LockIco">🔒</div><b>' + esc(msg) + '</b><p class="v3Note">' + esc(en ? 'Progress through Main Story stages to unlock new game modes!' : '推進主線關卡即可解鎖更多玩法！') + '</p><button type="button" class="v3Gold" data-v3h="hunt">⚔️ ' + esc(en ? 'Go to Main Story' : '前往主線關卡') + '</button></div>');
+    });
+  }
+  function arenaPanel() {
+    if (!V3.isModeUnlocked('arena')) { lockedModePanel('🏟️ ' + t('arenaTitle'), 'arena'); return; }
+    panel(() => {
+      showPanel('🏟️ ' + t('arenaTitle'), '<p class="v3Note">' + t('arenaHint') + '</p><div class="v3BtnCol"><button type="button" data-v3arena="bot">🤖 ' + t('arenaBot') + '</button><button type="button" data-v3arena="local">👥 ' + t('arenaLocal') + '</button></div>');
+    });
+  }
+  function bossPanel() {
+    if (!V3.isModeUnlocked('boss')) { lockedModePanel('🐲 ' + t('worldBoss'), 'boss'); return; }
+    panel(() => {
+      const m = me(), open = m.journey?.open || 0;
+      const rows = [4, 9, 14, 19, 24].map((idx, ch) => {
+        const s = Duel.stages[idx], unlocked = idx <= open, cleared = !!m.journey?.score?.[idx];
+        return '<div class="v3Item ' + (cleared ? 'claimed' : '') + '"><div class="v3ItemMain"><b>' + t('chapterN', { n: ch + 1 }) + ' · ' + esc(window.I18n ? I18n.stageName(idx, s.name) : s.name) + '</b><small>Lv.' + s.lv + (cleared ? ' · ' + t('cleared') : '') + '</small></div>' + (unlocked ? '<button type="button" class="v3Gold" data-v3legacy="mission:' + idx + '">⚔️ ' + t('worldBoss') + '</button>' : '<span class="v3Tag dim">🔒 ' + t('bossLocked') + '</span>') + '</div>';
+      }).join('');
+      showPanel('🐲 ' + t('bossTitle'), '<p class="v3Note">' + t('bossHint') + '</p><div class="v3List">' + rows + '</div>');
+    });
+  }
+  function dungeonPanel() {
+    if (!V3.isModeUnlocked('dungeon')) { lockedModePanel('🗝️ ' + t('dungeon'), 'dungeon'); return; }
+    panel(() => {
+      showPanel('🗝️ ' + t('dungeonTitle'), '<p>' + t('dungeonHint') + '</p><div class="v3BtnCol"><button type="button" class="v3Gold" data-v3legacy="classic">🗝️ ' + t('classicHunt') + ' ' + (me().firstClears?.length || 0) + '/5</button></div>');
+    });
+  }
+  function openStoryArchive() {
+    if (window.V3StoryPlayer) { window.V3StoryPlayer.openArchive(); return; }
+    panel(() => {
+      const m = me();
+      const rows = [0, 1, 2, 3, 4].map((ch) => {
+        const id = ch * 5;
+        const canStart = !!window.StoryPlayer?.has?.(id, 'before');
+        const won = !!m.journey?.score?.[ch * 5 + 4];
+        const canEnd = won && !!window.StoryPlayer?.has?.(ch * 5 + 4, 'after');
+        return '<div class="v3Item"><div class="v3ItemMain"><b>' + t('chapterN', { n: ch + 1 }) + ' · ' + esc(window.I18n ? I18n.areaName(ch, Duel.stages[id]?.area) : Duel.stages[id]?.area) + '</b></div>' +
+          (canStart ? '<button type="button" data-v3legacy="prologue:' + id + '">' + esc(legacyT('出發前', 'Prologue')) + '</button>' : '') +
+          (canEnd ? '<button type="button" data-v3legacy="epilogue:' + (ch * 5 + 4) + '">' + esc(legacyT('勝利後', 'Epilogue')) + '</button>' : '<span class="v3Tag dim">🔒</span>') + '</div>';
+      }).join('');
+      showPanel('📖 ' + t('storyArchive'), '<div class="v3List">' + rows + '</div>', '<button type="button" data-v3legacy="journal">📔 ' + esc(legacyT('王都手記', 'Lore')) + '</button>');
+    });
+  }
+  function profilePanel() {
+    panel(() => {
+      const m = me();
+      showPanel('👤 ' + esc(m.player?.name || t('playerDefault')), '<p>' + t('lv') + ' ' + playerLevel() + ' · ' + t('power') + ' ' + power().toLocaleString() + '</p><label class="v3Row"><span>' + t('rename') + '</span><input class="v3NameInput" maxlength="16" value="' + esc(m.player?.name || '') + '" placeholder="' + esc(t('playerDefault')) + '"></label>', '<button type="button" class="v3Gold" data-v3rename>' + t('save') + '</button>');
+    });
+  }
+
+  function toast(msg) { try { notify(msg); } catch (_) {} }
+  function tapHero() {
+    const el = root.querySelector('.v3Hero'); if (!el) return;
+    const pool = QUOTES[I.lang] || QUOTES.en;
+    const line = pool[Math.floor(Math.random() * pool.length)];
+    el.classList.remove('acting'); void el.offsetWidth; el.classList.add('acting');
+    const q = root.querySelector('.v3Quote'); if (q) { q.textContent = '「' + line + '」'; q.classList.remove('show'); void q.offsetWidth; q.classList.add('show'); }
+    const sp = root.querySelector('.v3Sparks'); if (sp) { sp.classList.remove('burst'); void sp.offsetWidth; sp.classList.add('burst'); }
+    window.V3Settings?.speak(line);
+    setTimeout(() => el.classList.remove('acting'), 900);
+  }
+
+  document.addEventListener('click', async (e) => {
+    const x = e.target.closest?.('[data-v3hclose],[data-v3locked],[data-v3h],[data-v3ach],[data-v3mail],[data-v3checkin],[data-v3event],[data-v3legacy],[data-v3team],[data-v3teamsave],[data-v3codex],[data-v3arena],[data-v3rename]');
+    if (!x) return;
+    const ds = x.dataset;
+    if ('v3hclose' in ds) { homeDlg?.close(); return; }
+    if (ds.v3locked) { toast('🔒 ' + ds.v3locked); return; }
+    if (ds.v3legacy) { legacyClick(ds.v3legacy); return; }
+    if (ds.v3ach) { const a = ACH.find((z) => z.id === ds.v3ach); await V3.mutate((m) => { const s = achState(a, m); if (s.done && !m.achievements?.[a.id]?.claimed) { grant(m, a); m.achievements[a.id] = { claimed: true, at: Date.now() }; } }); repaintDlg(); refreshTop(); return; }
+    if (ds.v3mail) { await V3.mutate((m) => { const it = (m.mail || []).find((z) => z.id === ds.v3mail); if (it && !it.claimed) { grant(m, it.rewards || {}); it.claimed = true; } }); repaintDlg(); refreshTop(); return; }
+    if ('v3checkin' in ds) { await V3.mutate((m) => { const c = m.checkin; if (c.lastClaim !== today()) { grant(m, CHECKIN[(c.day || 0) % 7]); c.day = ((c.day || 0) + 1) % 7; c.total = (c.total || 0) + 1; c.lastClaim = today(); } }); repaintDlg(); refreshTop(); return; }
+    if (ds.v3event) { await V3.mutate((m) => { if (!m.events.launchClaimed) { grant(m, { stars: 150, gold: 300 }); m.events.launchClaimed = true; } }); repaintDlg(); refreshTop(); return; }
+    if (ds.v3team) { const id = Number(ds.v3team); if (teamDraft.includes(id)) teamDraft = teamDraft.filter((z) => z !== id); else if (teamDraft.length >= 3) { toast(t('teamFull')); return; } else teamDraft.push(id); repaintDlg(); return; }
+    if ('v3teamsave' in ds) { const d = [...(teamDraft || [])]; await V3.mutate((m) => { m.v3Team = d; }); if (d.length && typeof sel !== 'undefined') { sel = d[0]; try { save('cd-hero', sel); } catch (_) {} } teamDraft = null; homeDlg.close(); render(); return; }
+    if (ds.v3codex) { homeDlg.close(); window.HeroShowcase?.open(Number(ds.v3codex)); return; }
+    if (ds.v3arena) { homeDlg.close(); mode = ds.v3arena; view = 'legacy'; render(); return; }
+    if ('v3rename' in ds) { const v = (homeDlg.querySelector('.v3NameInput')?.value || '').trim().slice(0, 16); await V3.mutate((m) => { m.player.name = v; }); homeDlg.close(); refreshTop(); return; }
+    const a = ds.v3h;
+    if (!a) return;
+    try { window.DuelFXControl?.play('tap'); } catch (_) {}
+    switch (a) {
+      case 'menu': menuDrawer(); break;
+      case 'sound': {
+        const C = window.DuelFXControl; const a = C?.getAudio?.() || { sfx: true, music: true };
+        const turnOn = !(a.sfx !== false || a.music !== false);
+        C?.setAudio?.({ sfx: turnOn, music: turnOn });
+        try { window.__moonAudio?.unlock?.(); } catch (_) {}
+        refreshTop();
+        break;
+      }
+      case 'starterOffer': homeDlg?.close(); if (window.V3Shop) window.V3Shop.open('featured'); else shopPanel(); break;
+      case 'settings': homeDlg?.close(); window.V3Settings.open(); break;
+      case 'stamina': homeDlg?.close(); window.Stamina?.openRefill(null); break;
+      case 'quests': homeDlg?.close(); if (typeof handle === 'function') handle('quests'); break;
+      case 'achievements': achievementsPanel(); break;
+      case 'events': eventsPanel(); break;
+      case 'mail': mailPanel(); break;
+      case 'checkin': checkinPanel(); break;
+      case 'story': homeDlg?.close(); if (window.V3StoryPlayer) window.V3StoryPlayer.openArchive(); else if (typeof handle === 'function') handle('stages'); break;
+      case 'hunt': homeDlg?.close(); if (typeof handle === 'function') handle('stages'); break;
+      case 'arena': arenaPanel(); break;
+      case 'boss': bossPanel(); break;
+      case 'dungeon': dungeonPanel(); break;
+      case 'heroes': homeDlg?.close(); if (window.V3Heroes) window.V3Heroes.openRosterModal(); else { view = 'legacy'; render(); } break;
+      case 'gohome': view = 'home'; render(); break;
+      case 'team': homeDlg?.close(); if (window.V3Heroes) window.V3Heroes.openTeamModal(); else { teamDraft = null; teamPanel(); } break;
+      case 'weapons': homeDlg?.close(); if (window.V3Weapons) window.V3Weapons.openWeaponsModal(); else weaponsPanel(); break;
+      case 'bag': bagPanel(); break;
+      case 'summon': homeDlg?.close(); if (window.V3Gacha) window.V3Gacha.open(); else if (typeof handle === 'function') handle('vault'); break;
+      case 'shop': homeDlg?.close(); if (window.V3Shop) window.V3Shop.open(); else shopPanel(); break;
+      case 'codex': homeDlg?.close(); if (window.V3Heroes) window.V3Heroes.openCodexModal('heroes'); else codexPanel(); break;
+      case 'fullart': homeDlg?.close(); window.HeroShowcase?.open(mainHero()); break;
+      case 'taphero': tapHero(); break;
+      case 'profile': profilePanel(); break;
+    }
+  });
+
+  window.V3Home = { mount, toast, openStoryArchive, show: () => { view = 'home'; render(); }, legacy: () => { view = 'legacy'; render(); }, get view() { return view; }, power, mainHero };
+  const _origMount = mount;
+  mount = function () { _origMount(); try { if (typeof S !== 'undefined' && S && S.me && !S.room) window.V3StoryPlayer?.checkFirstTimeOpening?.(); } catch (_) {} };
+  setTimeout(() => { try { if (typeof S !== 'undefined' && S) render(); } catch (_) {} }, 0);
+})();

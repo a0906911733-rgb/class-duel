@@ -1,0 +1,237 @@
+/* Native top-layer story reader. The normal battle UI stays untouched beneath it. */
+body.readingStory{overflow:hidden}
+#episode{
+ --parch:#ffdc91;--brass:#b48a4d;--ink:#091427;--inset:clamp(12px,3vw,44px);
+ width:100%;height:100%;height:100dvh;max-width:none;max-height:none;
+ padding:0;margin:0;position:fixed;inset:0;background:#061227;color:#fff2d9;
+ border:none;border-radius:0;overflow-y:auto;overscroll-behavior:contain;isolation:isolate;
+ touch-action:manipulation;user-select:none;-webkit-user-select:none
+}
+#episode::backdrop{background:#030a17}
+#episode .storySet{position:relative;display:flex;min-height:100%;flex-direction:column;isolation:isolate;
+ cursor:pointer;overflow:hidden;padding:max(12px,env(safe-area-inset-top)) var(--inset) max(16px,env(safe-area-inset-bottom))}
+.storySky{position:absolute;inset:0;z-index:-2;background:#052239 url(story-woods.webp) center 53%/cover no-repeat}
+.storySky:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#02071399,#07142703 38%,#021c270a 56%,#010716cb 88%,#05091b),radial-gradient(ellipse closest-side at center 52%,transparent 66%,#00051317 100%,#0208194d 160%)}
+.storyTop{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 auto}
+.storyTop>span,.storySkip{font-size:15px;display:inline-flex;gap:8px;align-items:center;color:#fff0c9;letter-spacing:.06em;text-shadow:0 2px 3px #050721}
+.storyTop>span svg{color:#ffd991}
+#episode .storySkip{background:#071329de;border:1px solid #ffe4a992;border-radius:8px;height:43px;min-width:84px;padding:6px 10px;gap:5px}
+.storyTitle{text-align:center;align-self:center;margin:clamp(16px,4.2svh,64px) 0 22px;
+ color:#ffedc6;text-shadow:0 2px 2px #040c20,0 0 9px #040c20,0 0 24px #051428;font-family:var(--serif)}
+.storyTitle small{color:#ffedae;font-size:clamp(15px,1.5vw,19px);font-weight:900;letter-spacing:.4em;padding-left:.4em}
+#episode .storyTitle h2{color:#fff8df;font-size:clamp(30px,min(4.4vw,6.4vh),58px);font-weight:900;letter-spacing:.13em;line-height:1.3;margin:6px 0 2px;padding-left:.13em}
+.storyTitle>div{display:flex;align-items:center;justify-content:center;gap:11px;color:#ffe2a1}
+.storyTitle i{width:41%;height:1px;background:linear-gradient(90deg,transparent,#ffeabd)}
+.storyTitle i:last-child{transform:rotate(180deg)}
+.storyStage{position:relative;width:min(100%,880px);margin:auto auto clamp(0px,2.4vh,30px);padding-top:16px}
+.storyCast{position:absolute;display:flex;align-items:flex-end;justify-content:space-between;bottom:calc(100% - 18px);inset-inline:0;padding:0 1.5%;pointer-events:none}
+#episode [hidden]{display:none!important}
+.storyPortrait{--rim:#ffdb89;width:clamp(110px,min(23vh,21vw),218px);aspect-ratio:1;min-width:0;flex:none;
+ position:relative;padding:3px;background:linear-gradient(150deg,#fff5b9,#b47a3f,#fffac4 65%,#9f5a24);
+ border-radius:42% 42% 10px 10px;box-shadow:0 6px 18px #03091cc7;transform-origin:bottom center;
+ transform:scale(.86);filter:saturate(.62) brightness(.58);opacity:.92}
+.storyPortrait[data-position=right]{margin-left:auto}
+.storyPortrait[data-face=king]{--rim:#ffe3ac}
+.storyPortrait[data-face=mage]{--rim:#b7bfff}
+.storyPortrait[data-face=knight]{--rim:#89ebff}
+.storyPortrait[data-face=macaw]{--rim:#ffa76d}
+.storyPortrait.talking{transform:translateY(-5px);opacity:1;filter:none;box-shadow:0 0 0 2px #2b1934,0 0 0 3px var(--rim),0 0 26px #ffc97685,0 10px 24px #000a}
+.storyPortrait.talking:after{content:"✦";position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:22px;line-height:1;text-shadow:0 1px 3px #09081b,0 0 10px #ffac45;color:#fff5cb}
+.portraitArt{display:block;position:relative;overflow:hidden;width:100%;height:100%;border-radius:inherit;
+ background:#1d2249 url(story-cast.webp) no-repeat 0 0/200% 200%;box-shadow:inset 0 0 0 1px #241629,inset 0 -17px 15px #080b1a50}
+.storyPortrait[data-face=king] .portraitArt{background-position:100% 0}
+.storyPortrait[data-face=knight] .portraitArt{background-position:0 100%}
+.storyPortrait[data-face=macaw] .portraitArt{background-position:100% 100%}
+.storyPortrait b{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);color:#fff2ce;
+ white-space:nowrap;padding:3px 8px;background:#071328e8;border:1px solid #d6be86aa;font:700 14px/1.4 var(--serif);border-radius:5px}
+.storyScript{isolation:isolate;position:relative;display:flex;flex-direction:column;padding:19px 33px 16px;
+ background:radial-gradient(ellipse at bottom right,#1639558c,transparent 68%),linear-gradient(154deg,#121b34fa,#0a152cf7 62%,#0a0c24fa);
+ border:1.6px solid #f7cd7c;border-radius:14px;box-shadow:0 2px 0 3px #100f1b,0 0 0 4px #b1945b7d,0 10px 34px #000b}
+.storyScript:before{content:"";pointer-events:none;position:absolute;inset:5px;border:1px solid #f6d38754;border-radius:10px}
+.storyRail,.storyFoot{display:flex;justify-content:space-between;align-items:center;gap:9px}
+.storyRail{color:var(--parch);font:900 21px/1.45 var(--serif);letter-spacing:.06em;position:relative}
+.speaker{display:flex;align-items:center;gap:9px}
+.speaker svg{color:#ffe29b}
+.sceneDots{display:flex;gap:9px;margin-right:4px}
+.sceneDots i{width:7px;height:7px;transform:rotate(45deg);border:1px solid #968365}
+.sceneDots .past{background:#b28f5a;border-color:#d1b67e}
+.sceneDots .current{background:#ffeaa9;border-color:#fff2ca;box-shadow:0 0 8px #ffc463}
+#episode .sceneWords{font-size:clamp(19px,1.65vw,24px);color:#fffbef;letter-spacing:.035em;line-height:1.8;min-height:3.6em;margin:10px 0 6px;overflow-wrap:anywhere;text-shadow:0 1px 2px #020618}
+.sceneRead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.storyFoot{color:#b9c6dd;font:700 15px/1.35 Georgia,serif;letter-spacing:.1em}
+.storyFoot:before{content:"";order:1;flex:1;height:1px;margin:0 6px 0 10px;background:linear-gradient(90deg,#c3a87877,transparent)}
+#episode .storyNext{display:flex;gap:6px;order:2;min-height:43px;color:#ffdf99;font:800 17px/1.2 var(--serif);
+ letter-spacing:.06em;padding:8px 0 8px 12px;background:none;box-shadow:none;border:0}
+#episode button:focus:not(:focus-visible){outline:none}
+#episode button:focus-visible{outline:2px solid var(--parch);outline-offset:2px}
+#episode .storyNext:focus{outline:none}
+#episode .storyNext:focus-visible span{text-decoration:underline;text-underline-offset:6px}
+#episode .storyNext .fx-wave,#episode .storySkip .fx-wave{display:none}
+.storyIndex{display:flex;align-items:center;gap:12px;padding:9px 11px;margin:0 0 10px;background:#122039;border:1px solid #c6a66287;border-radius:8px}
+.storyIndex>span:first-child{background:#0d2137 url(story-woods.webp) 50% 50%/cover;border-radius:6px;display:block;flex:none;width:63px;aspect-ratio:1.15;border:1px solid #f3d79191}
+.storyIndex b{color:#ffe6a7;font:900 17px/1.4 var(--serif)}
+.storyIndex small{display:block;font-size:13px;color:#bdccdf}
+.storyIndex button{margin-left:auto;font-size:14px;min-width:81px;flex:none;padding:8px}
+.storyIndex .ic{color:#ffd388}
+.storyReplay button{min-height:46px}
+.storyCoda{display:flex;width:100%;align-items:center;color:#ffe5a8}
+@media(prefers-reduced-motion:no-preference){
+ body:is([data-power="2"],[data-power="3"]) .storyPortrait{transition:filter .25s,opacity .25s,transform .29s ease}
+ body:is([data-power="2"],[data-power="3"]) .storyNext svg{animation:storyHint 1.3s ease-in-out infinite}
+ body:is([data-power="2"],[data-power="3"]) .storyScript{animation:storyRaise .33s ease-out both}
+ body:is([data-power="2"],[data-power="3"]) .storyTitle{animation:storyRaise .54s ease-out both}
+}
+@keyframes storyHint{50%{transform:translateX(4px);opacity:.57}}
+@keyframes storyRaise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media(max-aspect-ratio:1/1){
+ .storySky{bottom:12%;background-position:50% 50%}
+ .storySky:after{background:linear-gradient(180deg,#03102991,#0314262e 31%,transparent 48%,#030c1940 70%,#061227)}
+ .storyStage{width:100%;margin-bottom:6px}
+ .storyPortrait{width:min(30vw,15.8svh,150px);padding:2px}
+ .storyPortrait b{font-size:13px;bottom:7px;padding:2px 5px}
+ .storyTitle{margin-top:5.6svh}
+ #episode .storyTitle h2{font-size:clamp(26px,8vw,42px)}
+ .storyScript{padding:17px 20px 10px}
+ .storyRail{font-size:19px}
+ #episode .sceneWords{font-size:clamp(17px,4.7vw,22px);min-height:5.25em;line-height:1.75;margin:9px 0}
+ #episode .storyNext{font-size:16px}
+ .storyTop>span{font-size:14px}
+}
+@media(max-width:365px){
+ .storyIndex>span:first-child{display:none}
+ .storyScript{padding:14px 16px 8px}
+ #episode .sceneWords{font-size:16px}
+}
+@media(max-height:675px){
+ .storyTitle{margin-top:4px}
+ .storyPortrait{width:min(16svh,26vw)}
+ .storyPortrait b{display:none}
+ #episode .storyTitle h2{margin-top:1px}
+ .storyScript{padding-block:12px 8px}
+ #episode .sceneWords{line-height:1.52;min-height:4.56em;margin:5px 0}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #episode .storySet{padding:6px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+ #episode .storyTitle{position:absolute;top:12px;left:0;width:100%;margin:0;pointer-events:none}
+ #episode .storyTitle h2{font-size:22px} .storyTitle small,.storyTitle div{display:none}
+ #episode .storySkip{height:38px}
+ .storyScript{padding:8px 18px 6px;margin-inline:14.5%}
+ #episode .sceneWords{font-size:16px;line-height:1.48;min-height:2.96em;margin:2px 0}
+ .storyRail{font-size:16px}.storyFoot{font-size:13px}
+ #episode .storyNext{font-size:15px;min-height:33px;padding-block:4px}
+ .storyPortrait{width:13.2%;max-width:116px}
+ .storyCast{padding:0;bottom:49%;z-index:1;pointer-events:none}
+ .storyPortrait b{display:none}.storySky{background-position:center 55%}
+}
+
+/* Keep the original launch actions reachable on compact phones. */
+@media(max-height:730px){
+ #modal:has(.storyIndex) .mapHero{min-height:107px;padding-block:7px}
+ #modal:has(.storyIndex) .dbody>p{margin:6px 0;font-size:14px;line-height:1.45}
+ #modal:has(.storyIndex) .loadInfo{font-size:14px;padding-block:6px}
+ #modal:has(.storyIndex) .dbody>button{margin-top:4px}
+ #modal:has(.storyIndex) .storyIndex{margin-block:6px;padding:6px 8px}
+ #modal:has(.storyIndex) .storyIndex>span:first-child{width:51px}
+}
+@media(max-width:360px) and (max-height:620px){
+ #episode .storyTop>span{font-size:13px}
+ #episode .storyTitle h2{font-size:25px;margin-bottom:0}
+ .storySky{bottom:15%}
+ .storyPortrait{width:23vw}
+}
+@media(orientation:landscape) and (max-width:665px) and (max-height:540px){
+ #episode .storyTitle h2{font-size:19px;letter-spacing:.03em}
+ #episode .storyTop>span{font-size:13px}
+ #episode .sceneWords{font-size:15px}
+ .storySky{background-position:center 70%}
+}
+
+/* The second sheet contains four independent backgrounds. Frame the focal point within the visible area. */
+[data-scene="bell"]{--land-x:0%;--land-y:0%;--focus:19.35%;--wash:#113342}
+[data-scene="lake"]{--land-x:100%;--land-y:0%;--focus:80.65%;--wash:#0b2345}
+[data-scene="hollow"]{--land-x:0%;--land-y:100%;--focus:19.35%;--wash:#381d19}
+[data-scene="king"]{--land-x:100%;--land-y:100%;--focus:80.65%;--wash:#0b3650}
+#episode[data-scene] .storySky{overflow:hidden;background:radial-gradient(ellipse at 50% 38%,var(--wash),#030e1c 85%)}
+#episode[data-scene] .storySky:before{
+ content:'';position:absolute;width:max(100%,min(232vw,150svh));aspect-ratio:16/9;
+ left:50%;top:48.5%;transform:translate(-50%,-50%);
+ background:url(story-forest.webp) var(--land-x) var(--land-y)/200% 200% no-repeat;
+ -webkit-mask-image:linear-gradient(transparent,black 12%,black 83%,transparent);
+ mask-image:linear-gradient(transparent,black 12%,black 83%,transparent)
+}
+#episode[data-scene="lake"] .storySky:before{
+ -webkit-mask-image:linear-gradient(transparent 15%,black 25%,black 83%,transparent);
+ mask-image:linear-gradient(transparent 15%,black 25%,black 83%,transparent)
+}
+#episode[data-scene] .storySky:after{background:linear-gradient(180deg,#04081975,#05162e33 27%,transparent 40% 68%,#04112475)}
+#episode[data-scene] .storyTitle{margin-top:clamp(3px,2.7svh,45px)}
+#episode[data-scene] .storyTitle h2{font-size:clamp(25px,min(7.9vw,5.4vh),49px)}
+.storyIndex[data-scene]>span:first-child{background-image:url(story-forest.webp);background-size:537% auto;background-position:var(--focus) var(--pos,16%)}
+.storyIndex:is([data-scene=hollow],[data-scene=king]){--pos:84%}
+#episode .storyPortrait:is([data-face=vine],[data-face=little],[data-face=bear],[data-face=slime]) .portraitArt{
+ background-image:url(story-forest.webp);background-size:540% auto
+}
+.storyPortrait[data-face=vine] .portraitArt{background-position:19.35% 12%}
+.storyPortrait[data-face=little] .portraitArt{background-position:80.65% 16%}
+.storyPortrait[data-face=bear] .portraitArt{background-position:20% 86%}
+.storyPortrait[data-face=slime] .portraitArt{background-position:80.65% 83%}
+.storyPortrait[data-face=slime] b{font-size:clamp(11px,2.87vw,14px);padding-inline:4px}
+#episode .sceneWords{line-break:strict;text-wrap:pretty}
+@media(max-width:370px){
+ .storyIndex b{font-size:15px}
+ #episode[data-scene] .storyTitle h2{font-size:24px}
+}
+@media(max-height:680px){
+ #episode[data-scene] .storyTitle{margin-top:0}
+ #episode[data-scene] .storySky:before{top:46%}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #episode[data-scene] .storyTitle h2{font-size:clamp(17px,3vw,22px)}
+ #episode[data-scene] .storySky:before{top:38%;width:100%}
+ .storyTitle{max-width:100%}
+}
+@media(max-width:470px) and (min-height:750px){
+ #episode[data-scene] .storyTitle{margin-top:4svh}
+}
+.moonPrologue{display:none}
+@media(prefers-reduced-motion:no-preference){
+ body:is([data-power="2"],[data-power="3"]) #opening.show .moonPrologue{display:grid;place-items:center;position:absolute;inset:0;font-family:var(--serif);text-align:center;font-weight:900;color:#fff5d6;pointer-events:none}
+ .moonPrologue>div{grid-area:1/1;opacity:0;transform:translateY(-4svh);width:100%;padding:4vh 16px;text-shadow:0 3px 6px #031831;background:linear-gradient(90deg,transparent,#041630bc 18% 82%,transparent);animation:royalSubtitle 1.96s ease-in-out both}
+ .moonPrologue>div+div{animation-delay:1.85s;animation-duration:2.3s}
+ .moonPrologue small{display:block;font-size:clamp(14px,2vh,20px);letter-spacing:.29em;color:#ffe2a6}
+ .moonPrologue p{font-family:var(--serif);font-size:clamp(18px,min(5.3vw,5.1svh),49px);letter-spacing:.05em;line-height:1.5;margin:7px 0;color:#fff6de}
+ .moonPrologue strong{display:block;opacity:0;font-size:clamp(17px,min(4.3vw,3.5svh),31px);color:#ffda84;animation:fx-up .28s 2.7s both}
+ #opening.show .fx-title{animation-delay:3.94s}
+ #opening.show .fx-title em{animation-delay:4.61s}
+ #opening.show .fx-showcard{animation-delay:calc(4.79s + var(--step)*.09s)}
+ #opening.show .fx-start{animation-delay:5.57s,6.13s}
+}
+body:is([data-power="0"],[data-power="1"]) #opening.show *{animation:none!important}
+@keyframes royalSubtitle{0%,100%{opacity:0}10%,91%{opacity:1}}
+
+/* Screen the still-intact moon in the older forest illustration. */
+#episode:not([data-scene]) .storySky:before{content:"";position:absolute;inset:0;background:linear-gradient(#06192a 0%,#072034fe 15%,transparent 30%);pointer-events:none}
+
+/* Chapter one book and landing strip */
+button.chapterShelf,.volumeCover{
+ background:linear-gradient(90deg,#0b1b32f7 5%,#0c233ed6 42%,#0a193744 64%,#08192bda 88%),url(story-woods.webp) center 46%/cover;
+ border:1px solid #9d8158;border-radius:12px;box-shadow:inset 0 0 1px #f9d88491,0 5px 15px #020b1944;
+}
+button.chapterShelf{width:100%;max-width:920px;margin:14px auto 0;padding:10px 14px;display:flex;flex-direction:row;gap:12px;align-items:center;text-align:left;color:#ffe6a3;text-shadow:0 2px 3px #020818}
+.chapterShelf strong,.volumeCover h2{color:#ffecbc;font:900 19px/1.4 var(--serif);letter-spacing:1px}
+.chapterShelf small,.volumeCover small{color:#a6def9;font-size:12px;display:block;letter-spacing:.5px}
+.chapterShelf .leaf{display:grid;place-content:center;border:1px solid #ccb0709a;border-radius:50%;width:37px;height:37px}
+.chapterShelf span:last-child{margin-left:auto;display:flex;gap:4px;align-items:center;font-size:14px}
+.volumeCover{padding:17px 14px;min-height:85px}.volumeCover h2{margin:4px 0 0;font-size:23px}
+#modal .journalItem{margin:10px 0 6px;padding-block:6px}
+.journalNav button{margin:0;font-size:14px}.tactic{line-height:1.5}
+@media(max-width:370px){button.chapterShelf{padding:8px;gap:6px}.chapterShelf .leaf{display:none}.chapterShelf strong{font-size:17px}}
+
+
+/* Fragmented-suspense prologue: keep each authored line whole on narrow phones. */
+@media(prefers-reduced-motion:no-preference) and (max-width:470px){
+ .moonPrologue p{font-size:clamp(13px,3.6vw,17px);letter-spacing:.02em;text-wrap:balance}
+ .moonPrologue strong{font-size:clamp(13px,3.6vw,17px)}
+ .moonPrologue small{letter-spacing:.14em;font-size:13px}
+ .moonPrologue>div{padding-inline:10px}
+}

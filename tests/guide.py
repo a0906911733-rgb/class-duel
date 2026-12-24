@@ -1,0 +1,60 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import sys
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from threading import Thread
+class Serve(SimpleHTTPRequestHandler):
+ def log_message(self,*args):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),Serve)
+Thread(target=server.serve_forever,daemon=True).start()
+out=Path(sys.argv[1]).resolve()
+out.mkdir(exist_ok=True)
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ p=b.new_page(viewport=dict(width=390,height=844),has_touch=True,service_workers='block',locale='zh-TW')
+ p.set_default_timeout(12000)
+ p.on('pageerror',lambda e:print('error',e))
+ e=p.evaluate
+ wait=p.wait_for_timeout
+ p.goto('http://127.0.0.1:'+str(server.server_port))
+ e('V3I18n.setLang("zh-Hant")')
+ def shot(s):
+  wait(300)
+  p.screenshot(path=out/f'{s}.jpg',quality=93)
+  print(s,e("document.body.innerText.slice(-135)"))
+ def tap(s):
+  l=p.locator(s).first
+  l.tap(timeout=14000)
+  wait(480)
+ def maybe(s):
+  if p.locator(s).first.is_visible():tap(s)
+ tap('[data-v3sskip]')
+ tap('[data-v3iact=tut]')
+ wait(700)
+ maybe('.storySkip')
+ wait(2300)
+ shot('tutorial')
+ maybe('#moonGuide .mgNext')
+ shot('play')
+ tap(".playCard.mgLift" if p.locator(".playCard.mgLift").count() else ".playCard:not([disabled])")
+ shot('details')
+ tap('.sheetConfirm')
+ wait(1000)
+ shot('played')
+ assert not p.locator('.cardSheet').count()
+ if e('MoonGuide.step')==5 and p.locator('.playCard.mgLift').count():
+  tap(".playCard.mgLift")
+  tap('.sheetConfirm')
+  wait(500)
+ print('step before end',e('MoonGuide.step'))
+ tap('.endTurnBtn')
+ wait(800)
+ shot('6-guide')
+ print(e('[S.room.phase,MoonGuide.step,MoonGuide.reward,document.querySelector("#moonGuide").innerText]'))
+ assert e("S.room.phase==='play' && MoonGuide.step===7 && MoonGuide.reward===300")
+ if '--baseline' not in sys.argv:
+  assert '繼續戰鬥' in p.locator('#moonGuide').inner_text()
+  tap('#moonGuide .mgNext')
+  assert e('S.room.phase==="play" && !MoonGuide.active')
+  assert e("LocalEngine.dispatch({op:'guidedDone'}).then(r=>!r.tutorialBonus)")
+ print('PASS')

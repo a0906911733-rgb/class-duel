@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090e1d"><title>Moonlight · 月光英雄錄</title>
+<link rel="manifest" href="manifest.json?v=3.4.1-qa1">
+<style>body{margin:0;background:#060b1a;color:#ffecbb}#opening{position:fixed;inset:0;z-index:16;background:#060b1a}</style>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=3.4.1-qa1"><link rel="stylesheet" href="fx.css?v=3.4.1-qa1">
+<link rel="stylesheet" href="v4.css?v=3.4.1-qa1"><link rel="stylesheet" href="battle.css?v=3.4.1-qa1"><link rel="stylesheet" href="story.css?v=3.4.1-qa1"><link rel="stylesheet" href="moon-v3.css?v=3.4.1-qa1"><link rel="stylesheet" href="v3-ui.css?v=3.4.1-qa1">
+<link rel="stylesheet" href="moonlight.css?v=3.4.1-qa1">
+<link rel="preload" href="eclipse.webp" as="image">
+<!-- Portal SDK (uncomment ONE when uploading to the portal; leave both commented for local / itch.io) -->
+<!-- CrazyGames SDK v3: <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script> -->
+<!-- Poki SDK v2: <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script> -->
+<script src="platform-sdk.js?v=3.4.1-qa1"></script>
+</head><body><div class="back"></div><section id="opening" aria-label="Moonlight Opening">
+  <div class="fx-land"></div><div class="fx-rays"></div>
+  <div class="fx-moon" aria-hidden="true">
+    <svg viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff6d6" stop-opacity=".42"/>
+          <stop offset="55%" stop-color="#f3cf7a" stop-opacity=".16"/>
+          <stop offset="100%" stop-color="#f3cf7a" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="moonOrb" cx="38%" cy="32%" r="68%">
+          <stop offset="0%" stop-color="#fffdf2"/>
+          <stop offset="48%" stop-color="#f6e3b4"/>
+          <stop offset="85%" stop-color="#d4b374"/>
+          <stop offset="100%" stop-color="#9e7f4a"/>
+        </radialGradient>
+        <filter id="crackGlow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2.2" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <circle cx="130" cy="130" r="126" fill="url(#moonGlow)"/>
+      <circle cx="130" cy="130" r="76" fill="url(#moonOrb)" opacity=".92"/>
+      <circle cx="102" cy="108" r="13" fill="#c7a568" opacity=".28"/>
+      <circle cx="152" cy="154" r="17" fill="#b48f54" opacity=".22"/>
+      <circle cx="158" cy="104" r="8" fill="#c7a568" opacity=".24"/>
+      <g filter="url(#crackGlow)" stroke="#fff7d6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M138 56 L128 88 L142 114 L123 144 L136 176 L126 204" stroke-width="2.4" opacity=".95"/>
+        <path d="M128 88 L104 98 L89 116" stroke-width="1.6" opacity=".82"/>
+        <path d="M142 114 L168 122 L192 114" stroke-width="1.7" opacity=".85"/>
+        <path d="M123 144 L96 154 L76 146" stroke-width="1.5" opacity=".78"/>
+        <path d="M136 176 L160 184 L178 175" stroke-width="1.4" opacity=".75"/>
+      </g>
+      <g stroke="#2a1d12" stroke-linecap="round" stroke-linejoin="round" opacity=".55">
+        <path d="M138 56 L128 88 L142 114 L123 144 L136 176 L126 204" stroke-width="1.1"/>
+        <path d="M142 114 L168 122 L192 114" stroke-width=".9"/>
+        <path d="M128 88 L104 98 L89 116" stroke-width=".9"/>
+      </g>
+      <g fill="#fff6d4" opacity=".85">
+        <polygon points="184,78 190,82 185,87 180,83"/>
+        <polygon points="78,94 83,97 79,102 75,98"/>
+        <polygon points="196,158 201,161 197,166 193,162"/>
+      </g>
+    </svg>
+  </div>
+  <div class="moonPrologue"><div><small>SHARDS OF THE SILENT MOON</small><p>For a thousand years, the Pale Moon sealed the Abyss.</p></div><div><p>Until a beam tore upward from the royal spire—<br>shattering the sky and erasing<br>ten seconds from every mind.</p><strong>"Recover the five Mooncores. Piece together what was buried."</strong></div></div>
+  <div class="fx-title"><small>✦  MOONLIGHT JOURNEY  ✦</small><b>Moonlight</b><span class="fx-sub">月光英雄錄</span><em>Summon Heroes · Slay Monsters · Tactical Duels</em></div>
+  <div class="fx-fan"></div><div class="fx-start">TAP TO START</div>
+  <div class="fx-load"><b>✦</b>Moonlight<span><i></i></span><small>0%</small></div>
+  <button type="button" class="fx-skip gameSkip">Skip</button>
+</section>
+<canvas id="particles" aria-hidden="true"></canvas><div id="root"></div>
+<dialog id="modal"></dialog><div id="toast" role="status"></div><div id="fx" aria-hidden="true"></div>
+<script src="v3-core.js?v=3.4.1-qa1"></script><script src="i18n.js?v=3.4.1-qa1"></script><script src="v3-i18n.js?v=3.4.1-qa1"></script><script src="rules.js?v=3.4.1-qa1"></script><script src="v3-heroes-data.js?v=3.4.1-qa1"></script><script src="v3-weapons-data.js?v=3.4.1-qa1"></script><script src="v3-heroes.js?v=3.4.1-qa1"></script><script src="v3-weapons.js?v=3.4.1-qa1"></script><script src="meta-data.js?v=3.4.1-qa1"></script><script src="v3-shop.js?v=3.4.1-qa1"></script><script src="local-engine.js?v=3.4.1-qa1"></script><script src="sound.js?v=3.4.1-qa1"></script><script src="audio.js?v=3.4.1-qa1"></script><script src="fx.js?v=3.4.1-qa1"></script><script src="battle.js?v=3.4.1-qa1"></script><script src="story.js?v=3.4.1-qa1"></script><script src="story-view.js?v=3.4.1-qa1"></script><script src="adventure.js?v=3.4.1-qa1"></script><script src="ui.js?v=3.4.1-qa1"></script><script src="moon-v3.js?v=3.4.1-qa1"></script><script src="v3-settings.js?v=3.4.1-qa1"></script><script src="v3-story-data.js?v=3.4.1-qa1"></script><script src="v3-story-player.js?v=3.4.1-qa1"></script><script src="v3-gacha.js?v=3.4.1-qa1"></script><script src="v3-home.js?v=3.4.1-qa1"></script><script>/* v3.2.0 cache-busting: register network-first SW; unregister any stale legacy worker */
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=3.4.1-qa1',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})})}
+if(window.caches&&caches.keys){caches.keys().then(function(ks){ks.forEach(function(k){if(k!=='moonlight-341-qa1')caches.delete(k)})}).catch(function(){})}
+</script></body></html>
