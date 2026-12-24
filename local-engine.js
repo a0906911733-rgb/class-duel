@@ -380,7 +380,7 @@ window.LocalEngine = (() => {
     spendStamina(questIdx);
   }
 
-  function applyQuestCard(g, s, unitIdx, cardIdx, allySupport, partIdx) {
+  function applyQuestCard(g, s, unitIdx, cardIdx, allySupport, partIdx, visuals) {
     const p = g.p[unitIdx];
     const ally = g.p[1 - unitIdx];
     const e = g.enemy;
@@ -394,6 +394,8 @@ window.LocalEngine = (() => {
     if (p.web > cardIdx) p.web--; else if (p.web === cardIdx) p.web = -1;
     if (!p.turnSetups) p.turnSetups = { buff: false, shield: false, debuff: false };
     const cue = Duel.visualCue();
+    const shownHits = [];
+    const previousStatus = { ps: e.ps, wk: e.wk };
     let dmgTotal = 0, healedTotal = 0, edgeHit = false;
     const lvAtk = Math.floor(p.lv / 3);
     const rec = (allySupport && ally && ally.hp > 0) ? ally : p;
@@ -452,6 +454,7 @@ window.LocalEngine = (() => {
         }
         const hits = f.hits || 1;
         for (let h = 0; h < hits; h++) {
+          const hpBeforeHit = e.hp;
           let raw = Math.max(0, f.d + (h === 0 ? bonus : 0));
           if (h === 0 && v3Crit) raw = Math.max(raw + 1, Math.round(raw * (v3c.critMult || 1.35)));
           if (window.V3Heroes) { const em = window.V3Heroes.elemMultiplier(C[p.cl]?.v3El || C[p.cl]?.el, e.el); if (em > 1) { edgeHit = true; raw = Math.max(raw + 1, Math.round(raw * (em + (v3c?.elemExtra || 0)))); } else if (em < 1) raw = Math.max(1, Math.round(raw * em)); } else if (h === 0 && edgeHit) raw += 1;
@@ -467,6 +470,8 @@ window.LocalEngine = (() => {
           } else {
             e.hp = Math.max(0, e.hp - dealt);
           }
+          shownHits.push({ amount: hpBeforeHit - e.hp, hp: e.hp, ar: e.ar,
+            block: blocked, crit: h === 0 && v3Crit, edge: h === 0 && edgeHit });
           dmgTotal += dealt;
           bleed += dealt;
         }
@@ -508,13 +513,18 @@ window.LocalEngine = (() => {
       if (s.index === 24) e.el = '暗';
     }
 
+    // UI only. The final snapshot alone loses earlier companion plays.
+    visuals?.push({ key, i: unitIdx, to: g.p.indexOf(rec), cue, hits: shownHits,
+      poison: e.ps > previousStatus.ps, weak: e.wk > previousStatus.wk,
+      units: g.p.map(u => ({ hp: u.hp, ar: u.ar })) });
     g.last = { i: unitIdx, key, delta: [0, 0], t: g.t, cue };
     g.log.unshift([g.t, C[p.cl].n + ' · ' + f.name + (combo ? ' ' + (window.I18n?.isEn() ? combo.en : combo.zh) : '') + (dmgTotal ? ' −' + dmgTotal : '')]);
     g.log.length = Math.min(24, g.log.length);
   }
 
-  function runEnemyTurn(g, s) {
+  function runEnemyTurn(g, s, visuals) {
     const e = g.enemy;
+    const beforePoison = e.hp;
     // Poison tick on enemy
     if (e.ps > 0 && e.hp > 0) {
       if (e.parts) {
@@ -526,8 +536,11 @@ window.LocalEngine = (() => {
       }
       e.ps--;
     }
+    if (e.hp < beforePoison) visuals?.push({ tick: beforePoison - e.hp, hp: e.hp });
     if (e.hp <= 0) return;
 
+    const hpBeforeAction = e.hp;
+    const impacts = [];
     // Execute exact shown intent (shield, heal, attack, debuff)
     const intent = g.next;
     if (intent.heal > 0) e.hp = Math.min(e.max, e.hp + intent.heal);
@@ -538,6 +551,8 @@ window.LocalEngine = (() => {
     let playerHurt = 0;
     for (const u of targets) {
       const isP0 = (u === g.p[0]);
+      const impact = { i: g.p.indexOf(u), hp: u.hp, ar: u.ar, dodge: u.dg > 0 || u.evades > 0 };
+      impacts.push(impact);
       if (u.dg > 0) { u.dg--; if (isP0) playerBlocked += totalRaw; continue; }
       if (u.evades > 0) { u.evades--; if (isP0) playerBlocked += totalRaw; continue; }
       let dmg = intent.aoe ? Math.round(totalRaw * 0.7) : totalRaw;
@@ -546,6 +561,7 @@ window.LocalEngine = (() => {
       u.ar -= blocked;
       const hurt = Math.max(0, dmg - blocked);
       u.hp = Math.max(0, u.hp - hurt);
+      Object.assign(impact, { amount: impact.hp - u.hp, hp: u.hp, ar: u.ar, block: blocked });
       if (isP0) { playerBlocked += blocked; playerHurt += hurt; }
       // Drain gimmicks
       if (hurt > 0 && ((s.index === 1 && g.t % 2 === 0) || s.index === 6)) {
@@ -572,6 +588,7 @@ window.LocalEngine = (() => {
       g.log.length = Math.min(24, g.log.length);
     }
 
+    visuals?.push({ intent, impacts, heal: e.hp - hpBeforeAction, hp: e.hp, ar: e.ar });
     // Next round setup
     g.t++;
     for (let uIdx = 0; uIdx < g.p.length; uIdx++) {
@@ -817,7 +834,7 @@ window.LocalEngine = (() => {
   }
 
   // ---------- MAIN DISPATCH ----------
-  async function dispatch(body) {
+  async function dispatch(body, visuals) {
     const op = body.op;
     const dailyNote = checkDaily();
 
@@ -961,7 +978,7 @@ window.LocalEngine = (() => {
             if ((p0.energy ?? 3) < cost) {
               return { error: window.I18n?.t('能量不足，請點「結束回合」', 'Not enough Energy — tap End Turn') || 'Not enough Energy' };
             }
-            applyQuestCard(g, s, 0, idx, !!body.ally, Number(body.part) || 0);
+            applyQuestCard(g, s, 0, idx, !!body.ally, Number(body.part) || 0, visuals);
           }
         }
         // Immediate victory if enemy dies mid-turn
@@ -1119,7 +1136,7 @@ window.LocalEngine = (() => {
           const fallbackIdx = g.p[1].h.findIndex((k, j) => j !== g.p[1].frozen && cardCost(K[k]) <= (g.p[1].energy ?? 3));
           const pick = allyIdx >= 0 ? allyIdx : fallbackIdx;
           if (pick < 0) break;
-          applyQuestCard(g, s, 1, pick, false, Number(body.part) || 0);
+          applyQuestCard(g, s, 1, pick, false, Number(body.part) || 0, visuals);
         }
         if (g.enemy.hp <= 0) {
           finishQuest(true, '討伐成功');
@@ -1127,7 +1144,7 @@ window.LocalEngine = (() => {
           return snapshot();
         }
       }
-      runEnemyTurn(g, s);
+      runEnemyTurn(g, s, visuals);
       if (g.enemy.hp <= 0) finishQuest(true, '討伐成功');
       else if (g.p.every((u) => u.hp <= 0)) finishQuest(false, '全隊倒下');
       g.seq++; g.events = [];

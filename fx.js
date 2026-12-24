@@ -642,7 +642,7 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
     const T=(zh,en)=>window.I18n?I18n.t(zh,en):zh;
     const g=r.game,who=g.cur===r.mine?T('你的回合','Your Turn'):g.enemy?T('隊友回合','Ally Turn'):r.mode==='hunt'?T('魔物回合','Boss Turn'):r.mode==='bot'?T('電腦回合','AI Turn'):T('對手回合','Rival Turn');
     const key=[r.id,r.round,g.t,g.cur,r.mine].join('-');if(key===lastTurn)return;lastTurn=key;
-    banner(who,g.cur!==r.mine);
+    if(!window.BattleShow?.turn(who,g.cur!==r.mine))banner(who,g.cur!==r.mine);
     if(g.cur===r.mine)sound('turn')
   }
   function blood(i,before,now,delay){
@@ -860,7 +860,7 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
     }else later(frameOf(g.cur),()=>onTurnStart(r),delay+(!thin&&enemyTurn?288:65))
   }
 
-  function transition(old,state,op){
+  function transition(old,state,op,presented){
     const r=state.room,g=r?.game,from=source;source=null;
     syncDanger(r);
     region(g?.enemy?Duel.stages[r.quest]:null);
@@ -869,6 +869,18 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
       screen.querySelectorAll('.fx-turn,.fx-label,.fx-casting,.fx-ghost,.fx-breath').forEach(n=>n.remove())
     }
     if(!level||!g){hiddenRound=null;return}
+    if(presented){
+      serial++;intro?.remove();intro=null;hiddenRound=null;
+      if(r.phase==='over'){
+        lastEnd=r.id+'-'+r.round;
+        syncDanger(null);
+        if(g.enemy?g.won:r.mine===g.winner||r.mode==='local')onVictory(state,old,90);
+        else onDefeat(state,old,90);
+        return 90;
+      }
+      if(!r.shield)onTurnStart(r);
+      return;
+    }
     if(g.enemy)return expedition(old,state,from);
     if(r.shield){if(op==='play')hiddenRound={old,from};return}
     const replay=op==='reveal'&&hiddenRound;
@@ -929,6 +941,7 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
       saveAudio(); if(!sdkMuted)mixer?.configure(audioOn,musicOn,sfxVol,musicVol);
     },
     getAudio:()=>({sfx:audioOn,music:musicOn,sfxVol,musicVol}),
+    beginCast(){serial++;intro?.remove();intro=null;},
     play:(k)=>sound(k),
     level:()=>level
   };

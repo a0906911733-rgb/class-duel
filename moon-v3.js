@@ -432,6 +432,7 @@ document.addEventListener('click',()=>setTimeout(schedule,80),true);
 /* ---------------- ACTION HOOKS ---------------- */
 const _handle=handle;
 handle=async function(a,n){
+ if(window.BattleShow?.playing)return;
  if(a==='stamina'){ refillModal(null); return; }
  if(a==='stAd'){
    const sdk=window.PlatformSDK; if(!sdk)return;

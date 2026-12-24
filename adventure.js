@@ -322,6 +322,7 @@ function questEnd(r,s){
  <div class="two">${btn('log',T('戰報','Log'))}${btn('leave',T('返回選角','Lobby'))}</div></div></div>`
 }
 function adventureAction(a,n){
+ if(window.BattleShow?.playing)return true;
  switch(a){
   case 'bio':biography(n);break;
   case 'world':world();break;
@@ -360,8 +361,7 @@ function adventureAction(a,n){
       const key=S.room.game.p[0]?.h?.[n],f=K[key];
       if(tutStep===0||(tutStep===1&&f?.d)||tutStep===2||tutStep===3)tutStep=Math.min(4,tutStep+1);
     }
-    act('play',{index:n,ally:support,part});
-    break;
+    return act('play',{index:n,ally:support,part});
   }
   case 'castCancel':{
     window._lastCardPlayed=false;
@@ -373,11 +373,10 @@ function adventureAction(a,n){
     selectedCardIdx=-1;
     if(tutActive(S?.room)&&tutStep===4){
       tutDismissed=true;
-      act('completeTutorial',{skip:false}).then(()=>act('endTurn',{part}));
+      return act('completeTutorial',{skip:false}).then(()=>act('endTurn',{part}));
     }else{
-      act('endTurn',{part});
+      return act('endTurn',{part});
     }
-    break;
   }
   case 'tutNext':{
     if(tutStep<4){tutStep++;render();syncTutorialHighlight();}
