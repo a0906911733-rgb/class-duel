@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>職業對決 · Class Duel</title>
+<!--
+  開場頁面（標題畫面）
+  - 有裂痕的月亮會呼吸發光，星石碎片緩緩落下，畫面會隨手指／滑鼠或手機傾斜微微移動
+  - 「點擊開始」→ 月亮閃光轉場，呼叫 window.onTitleStart()（接到開場影片或主選單）
+  - 「觀看開場」→ 呼叫 window.onPlayIntro()
+  - 右上角可開關音效；背景偶爾傳來遠方鐘聲
+  換成遊戲原本的背景圖：把 .bg-art 的 background 改成 url('圖片網址')
+-->
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-serif;color:#f3ecd6}
+#t{position:fixed;inset:0;max-width:520px;margin:auto;overflow:hidden;cursor:pointer;user-select:none}
+.layer{position:absolute;inset:-6%;transition:transform .25s ease-out;will-change:transform}
+.bg-art{background:radial-gradient(ellipse at 50% 22%,#1f5a7a 0%,#123063 30%,#0a1532 62%,#04060e 100%)}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+
+/* 月亮 */
+.moon-wrap{position:absolute;left:50%;top:13%;width:200px;height:200px;margin-left:-100px}
+.moon-wrap{filter:drop-shadow(0 0 26px rgba(140,230,220,.55)) drop-shadow(0 0 70px rgba(90,170,220,.3));animation:breathe 5s ease-in-out infinite}
+.moon{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 38%,#f8fffb,#c8f2ea 52%,#6cc3c4 100%);
+  -webkit-mask:radial-gradient(circle at 84% 28%,transparent 43%,#000 44%);mask:radial-gradient(circle at 84% 28%,transparent 43%,#000 44%)}
+@keyframes breathe{50%{filter:drop-shadow(0 0 36px rgba(160,240,230,.7)) drop-shadow(0 0 90px rgba(90,170,220,.4))}}
+.crack{position:absolute;inset:0;overflow:visible}
+.crack path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;filter:drop-shadow(0 0 4px #bff6ff) drop-shadow(0 0 10px #8fd8ff);
+  stroke-dasharray:300;stroke-dashoffset:300;animation:draw 2.2s .6s ease-out forwards,pulse 3s 2.8s ease-in-out infinite}
+.crack path.b{stroke-width:1.2;animation-delay:1.2s,3.2s}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pulse{50%{opacity:.45}}
+
+/* 城與鐘樓 */
+.city{position:absolute;left:0;right:0;bottom:0;height:46%}
+.city svg{width:100%;height:100%}
+.bell-light{animation:bl 7s ease-in-out infinite}
+@keyframes bl{0%,85%,100%{opacity:.25}90%{opacity:1}}
+.fog{position:absolute;left:-20%;right:-20%;bottom:8%;height:26%;background:radial-gradient(ellipse at center,rgba(170,180,230,.28),transparent 65%);animation:drift 16s linear infinite}
+.fog.f2{bottom:22%;opacity:.6;animation-duration:22s;animation-direction:reverse}
+@keyframes drift{50%{transform:translateX(7%)}}
+
+/* 落下的碎片 */
+.shard{position:absolute;top:-4%;width:5px;height:12px;background:linear-gradient(180deg,#fff,#9fd8ff);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  box-shadow:0 0 6px #9fd8ff;opacity:0;animation:fall linear infinite}
+@keyframes fall{0%{opacity:0;transform:translateY(0) rotate(0)}8%{opacity:.9}85%{opacity:.7}100%{opacity:0;transform:translate(var(--dx),110vh) rotate(540deg)}}
+
+/* 文字 */
+.ui{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;z-index:10;pointer-events:none}
+.logo{margin-top:52%;text-align:center}
+.logo .en{font-size:12px;letter-spacing:8px;color:#c9a556;opacity:0;animation:fade 1.2s 1.6s forwards}
+.logo h1{font-family:"Noto Serif TC","Songti TC",serif;font-size:60px;letter-spacing:12px;margin:6px 0 0 12px;color:#fff3cf;
+  text-shadow:0 0 24px rgba(255,200,110,.75),0 4px 12px #000;opacity:0;animation:title 1.8s 1s ease-out forwards}
+.logo .line{width:0;height:1px;margin:14px auto 0;background:linear-gradient(90deg,transparent,#c9a556,transparent);animation:line 1.2s 2.2s ease-out forwards}
+.tag{margin-top:14px;font-family:"Noto Serif TC",serif;font-size:16px;letter-spacing:4px;color:#e8d8a8;text-shadow:0 2px 6px #000;opacity:0;animation:fade 1.2s 2.6s forwards}
+.tag em{font-style:normal;color:#bfefff;text-shadow:0 0 10px #4fb6ff}
+@keyframes title{0%{opacity:0;letter-spacing:34px;filter:blur(10px)}100%{opacity:1;letter-spacing:12px;filter:none}}
+@keyframes line{to{width:220px}}
+@keyframes fade{to{opacity:1}}
+
+.start{margin-top:auto;margin-bottom:34%;font-size:15px;letter-spacing:6px;color:#fff;text-shadow:0 0 10px rgba(255,220,150,.8);opacity:0;animation:fade 1s 3.4s forwards,blink 2s 4.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.menu{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 6%);left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:12;opacity:0;animation:fade 1s 3.8s forwards}
+.menu button{pointer-events:auto;padding:8px 16px;border-radius:18px;border:1px solid rgba(201,165,86,.7);background:rgba(8,12,28,.55);color:#f3e3b0;font:inherit;font-size:13px;letter-spacing:2px;cursor:pointer;backdrop-filter:blur(4px)}
+.menu button:hover{background:rgba(201,165,86,.2)}
+.snd{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:12;pointer-events:auto;padding:6px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.4);
+  background:rgba(0,0,0,.4);color:#fff;font:inherit;font-size:12px;cursor:pointer}
+.ver{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 10px);left:0;right:0;text-align:center;font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.35);z-index:12}
+
+#flash{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 23%,#fff 0%,#dff8ff 35%,rgba(150,220,255,.9) 70%,#000 100%)}
+#flash.go{animation:boom 1.4s ease-in forwards}
+@keyframes boom{0%{opacity:0}30%{opacity:1}100%{opacity:1;background:#000}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}.crack path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div id="t" role="button" tabindex="0" aria-label="職業對決，點擊開始">
+  <div class="layer bg-art" data-d="6"><div class="stars" id="stars"></div></div>
+  <div class="layer" data-d="12">
+    <div class="moon-wrap"><div class="moon"></div>
+      <svg class="crack" viewBox="0 0 200 200"><path d="M38 34 L54 78 L42 96 L68 128 L58 146 L86 180"/><path class="b" d="M54 78 L82 92 M68 128 L36 136 M58 146 L44 170"/></svg>
+    </div>
+  </div>
+  <div class="layer" data-d="4" id="shards"></div>
+  <div class="layer" data-d="20">
+    <div class="fog f2"></div>
+    <div class="city"><svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice">
+      <path fill="#07102a" d="M0 220V172l26-8 18 16 26-26 34 8 18-34 10 10 10-58 10 58 12-12 8-60 6-40 6 40 8 60 12 12 10-58 10 58 10-10 18 34 34-8 26 26 18-16 26 8v48z"/>
+      <path fill="#0a1636" d="M0 220v-24l40-6 30 12 40-8 50 10 60-12 60 10 50-8 40 8 30-6v24z"/>
+      <rect x="196" y="98" width="8" height="10" fill="#ffd77a" class="bell-light"/>
+      <g fill="#ffd77a"><rect x="170" y="150" width="3" height="5" opacity=".6"/><rect x="226" y="146" width="3" height="5" opacity=".5"/><rect x="146" y="166" width="3" height="4" opacity=".5"/><rect x="250" y="164" width="3" height="4" opacity=".6"/></g>
+    </svg></div>
+    <div class="fog"></div>
+  </div>
+  <div class="ui">
+    <div class="logo"><div class="en">✦ CLASS DUEL ✦</div><h1>職業對決</h1><div class="line"></div></div>
+    <div class="tag">碎月之夜，<em>月亮看見了一切</em></div>
+    <div class="start">— 點擊開始 —</div>
+  </div>
+  <button class="snd" id="snd" aria-pressed="false">♪ 音效：關</button>
+  <div class="menu"><button id="intro">觀看開場</button><button id="cont">繼續調查</button></div>
+  <div class="ver">v3.4 · 第一卷 苔光林地</div>
+  <div id="flash"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),root=$('t');
+// 星星
+for(let i=0;i<80;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.top=Math.random()*60+'%';s.style.opacity=.3+Math.random()*.7;s.style.animationDelay=Math.random()*3+'s';$('stars').appendChild(s)}
+// 落下的碎片
+for(let i=0;i<16;i++){const d=document.createElement('div');d.className='shard';d.style.left=30+Math.random()*45+'%';d.style.setProperty('--dx',(Math.random()*160-80)+'px');
+  d.style.animationDuration=7+Math.random()*7+'s';d.style.animationDelay=Math.random()*10+'s';d.style.transform=`scale(${.5+Math.random()})`;$('shards').appendChild(d)}
+
+// 視差：滑鼠 / 手指 / 手機傾斜
+const layers=[...document.querySelectorAll('.layer')];
+function tilt(x,y){layers.forEach(l=>{const d=+l.dataset.d;l.style.transform=`translate(${x*d}px,${y*d}px)`})}
+root.addEventListener('pointermove',e=>{const r=root.getBoundingClientRect();tilt((e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5)});
+addEventListener('deviceorientation',e=>{if(e.gamma==null)return;tilt(Math.max(-1,Math.min(1,e.gamma/30))*.5,Math.max(-1,Math.min(1,(e.beta-45)/30))*.5)});
+
+// 音效（程式合成）
+let ac,soundOn=false,bellTimer;
+function tone(f,t,d,v,type='sine'){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,ac.currentTime+t);
+  g.gain.linearRampToValueAtTime(v,ac.currentTime+t+.01);g.gain.exponentialRampToValueAtTime(.0005,ac.currentTime+t+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+d+.1)}
+function bell(){if(!soundOn)return;[[196,.16],[396,.06],[541,.035],[797,.02]].forEach(([f,v])=>tone(f,0,3.5,v))}
+let pad;
+function startPad(){const g=ac.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.05,ac.currentTime+3);g.connect(ac.destination);
+  [55,82.4,110,164.8].forEach(f=>{const o=ac.createOscillator();o.frequency.value=f;const lg=ac.createGain();lg.gain.value=.25;o.connect(lg).connect(g);o.start()});pad=g}
+$('snd').onclick=e=>{e.stopPropagation();soundOn=!soundOn;e.target.textContent='♪ 音效：'+(soundOn?'開':'關');e.target.setAttribute('aria-pressed',soundOn);
+  if(soundOn){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();if(!pad)startPad();else pad.gain.linearRampToValueAtTime(.05,ac.currentTime+1);bell();bellTimer=setInterval(bell,7000)}
+  else{clearInterval(bellTimer);pad&&pad.gain.linearRampToValueAtTime(0,ac.currentTime+.5)}};
+
+// 開始
+let started=false;
+function start(){if(started)return;started=true;
+  if(soundOn){tone(98,0,3,.2);tone(196,0,3,.12);tone(1568,.05,1.5,.04)}
+  $('flash').classList.add('go');
+  setTimeout(()=>{if(typeof window.onTitleStart==='function')window.onTitleStart();else{started=false;$('flash').classList.remove('go')}},1500)}
+root.addEventListener('click',e=>{if(e.target.closest('button'))return;start()});
+root.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();start()}});
+$('intro').onclick=e=>{e.stopPropagation();if(typeof window.onPlayIntro==='function')window.onPlayIntro();else start()};
+$('cont').onclick=e=>{e.stopPropagation();if(typeof window.onContinue==='function')window.onContinue();else start()};
+</script>
+</body>
+</html>

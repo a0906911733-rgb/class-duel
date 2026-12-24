@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cd-fx 招式展示</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:flex;justify-content:center;background:#060a18;font-family:"Noto Sans TC",system-ui,sans-serif;color:#cfd8f5}
+.wrap{width:100%;max-width:420px;padding:12px}
+#battle{position:relative;height:430px;border-radius:14px;overflow:hidden;border:1px solid #2a3558;background:radial-gradient(ellipse at 50% 0%,#1b2a55,#0b1024 60%,#060a18)}
+.por{position:absolute;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+#foe{left:50%;top:40px;width:140px;height:140px;margin-left:-70px;font-size:40px;border:2px solid #c9a556;background:radial-gradient(circle at 40% 35%,#8fd06a,#2f5a1e)}
+#me{left:24px;bottom:30px;width:90px;height:120px;font-size:28px;border:2px solid #7fa8ff;background:radial-gradient(circle at 40% 30%,#5b6fb5,#1c2550)}
+#hp{position:absolute;left:50%;top:190px;transform:translateX(-50%);font-size:13px;color:#f3e3b0}
+h3{font-size:13px;color:#f3e3b0;margin:14px 0 6px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button{padding:7px 10px;border-radius:8px;border:1px solid #33406a;background:#121a36;color:#cfd8f5;font:inherit;font-size:13px;cursor:pointer}
+button[aria-pressed="true"]{border-color:#e0b450;color:#ffe08a;background:#2a2410}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="battle">
+    <div class="por" id="foe">菇</div>
+    <div id="hp">苔蘑菇 HP <span id="hpv">99</span></div>
+    <div class="por" id="me">我</div>
+  </div>
+  <h3>元素</h3><div class="row" id="els"></div>
+  <h3>招式類型</h3><div class="row" id="kinds"></div>
+  <h3>怪物招式</h3><div class="row" id="mons"></div>
+</div>
+<script src="cd-fx.js"></script>
+<script>
+const battle=document.getElementById('battle'),me=document.getElementById('me'),foe=document.getElementById('foe');
+CDFX.mount(battle);
+let el='風',hp=99,busy=false;
+const els=document.getElementById('els');
+els.innerHTML=CDFX.ELEMENTS.map(e=>`<button aria-pressed="${e===el}">${e}</button>`).join('');
+els.onclick=e=>{if(e.target.tagName!=='BUTTON')return;el=e.target.textContent;[...els.children].forEach(b=>b.setAttribute('aria-pressed',b===e.target))};
+const KINDS={attack:'單發',multi:'多段',heavy:'重擊',guard:'防禦',buff:'增益',ult:'奧義'};
+document.getElementById('kinds').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button data-k="${k}">${v}</button>`).join('');
+document.getElementById('kinds').onclick=async e=>{const k=e.target.dataset.k;if(!k||busy)return;busy=true;
+  await CDFX.skill({from:me,to:foe,element:el,kind:k,name:el+'之奧義',face:'我',
+    onHit:async i=>{
+      if(k==='guard'){CDFX.damage(me,0,{blocked:0});return}
+      if(k==='buff')return;
+      const d=k==='heavy'?9:k==='ult'?4:3,weak=el==='風',crit=Math.random()<.15;
+      hp=Math.max(0,hp-d);document.getElementById('hpv').textContent=hp;
+      await CDFX.damage(foe,d,{weak,crit,from:me,heavy:k==='heavy'});
+      if(el==='火'&&i===0)CDFX.status(foe,'burn');
+    }});
+  busy=false};
+const MONS={bite:'撲咬',spit:'吐射',spore:'孢子',charge:'蓄力',slam:'猛撞',roar:'咆哮'};
+document.getElementById('mons').innerHTML=Object.entries(MONS).map(([k,v])=>`<button data-k="${k}">${v}</button>`).join('');
+document.getElementById('mons').onclick=async e=>{const k=e.target.dataset.k;if(!k||busy)return;busy=true;
+  await CDFX.banner('敵方回合',true);
+  await CDFX.monster(k,{from:foe,to:me,onHit:async()=>{
+    if(k==='spore')return CDFX.status(me,'poison');
+    if(k==='roar')return;
+    await CDFX.damage(me,k==='slam'?12:5,{isPlayer:true,from:foe})}});
+  busy=false};
+</script>
+</body>
+</html>

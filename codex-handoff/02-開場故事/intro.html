@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>職業對決 · 開場故事</title>
+<!--
+  開場故事 v2：電影感畫面 + 旁白朗讀
+  - 六幕：千年新月 → 十三聲鐘響與月碎 → 星石墜落、魔物睜眼 → 王宮召喚 → 月亮看見了一切 → 標題
+  - 旁白：用裝置內建中文語音朗讀，字幕與語音同步；每幕等旁白講完才換下一幕
+          有真人或 AI 配音檔時，在 SCENES 加 audio:'檔案網址' 就改播錄音
+  - 換成自己的插圖：在 SCENES 加 img:'圖片網址'，該幕背景會換成圖片（保留特效與字幕）
+  - 點畫面：跳到下一幕；右上角「跳過」直接到標題；播完呼叫 window.onIntroEnd()
+-->
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-serif;color:#f3ecd6}
+#film{position:fixed;inset:0;max-width:520px;margin:auto;overflow:hidden;background:#02040a;user-select:none;cursor:pointer}
+#cam{position:absolute;inset:0;will-change:transform}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
+.scene.on{opacity:1}
+.img-bg{position:absolute;inset:-5%;background-size:cover;background-position:center;display:none}
+.scene.on .img-bg{animation:kb 12s ease-out forwards}
+@keyframes kb{from{transform:scale(1.12)}to{transform:scale(1)}}
+.par{position:absolute;inset:-8%;will-change:transform}
+.scene.on .par.slow{animation:pan 14s ease-out forwards}
+.scene.on .par.mid{animation:pan2 14s ease-out forwards}
+.scene.on .par.fast{animation:pan3 14s ease-out forwards}
+@keyframes pan{from{transform:translateY(2%) scale(1.06)}to{transform:none}}
+@keyframes pan2{from{transform:translateY(5%) scale(1.1)}to{transform:none}}
+@keyframes pan3{from{transform:translateY(9%) scale(1.16)}to{transform:none}}
+svg{display:block;width:100%;height:100%}
+.rays{position:absolute;left:50%;top:-30%;width:180%;height:120%;margin-left:-90%;opacity:.35;mix-blend-mode:screen;
+  background:repeating-conic-gradient(from 0deg at 50% 0%,rgba(190,240,255,.0) 0deg 6deg,rgba(190,240,255,.22) 7deg 9deg,rgba(190,240,255,0) 10deg 18deg);
+  -webkit-mask:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 70%);mask:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 70%);animation:rays 30s linear infinite}
+@keyframes rays{to{transform:rotate(8deg)}}
+.cloud{position:absolute;border-radius:50%;filter:blur(18px);background:rgba(150,160,220,.35);animation:cl linear infinite}
+@keyframes cl{from{transform:translateX(-30%)}to{transform:translateX(130%)}}
+.glowmoon{filter:drop-shadow(0 0 30px rgba(150,235,225,.7)) drop-shadow(0 0 90px rgba(90,170,230,.45))}
+.waterfall{animation:wf 1.2s linear infinite}
+@keyframes wf{to{stroke-dashoffset:-40}}
+.win{animation:wn 4s ease-in-out infinite}
+@keyframes wn{50%{opacity:.35}}
+
+/* 第二幕：鐘 */
+.bell{transform-origin:200px 120px}
+.scene.on .bell.swing{animation:swing 1.2s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+.count{position:absolute;top:13%;left:0;right:0;text-align:center;font-family:"Noto Serif TC",serif;font-size:64px;letter-spacing:6px;color:#fff3cf;opacity:0;
+  text-shadow:0 0 24px rgba(255,210,120,.9)}
+.count.pop{animation:cpop .5s ease-out forwards}
+@keyframes cpop{0%{opacity:0;transform:scale(1.6)}30%{opacity:1;transform:scale(1)}100%{opacity:.85}}
+.count.red{color:#ff9a9a;text-shadow:0 0 30px rgba(255,60,60,1)}
+
+/* 第三幕 */
+.eye{position:absolute;display:flex;gap:12px;opacity:0}
+.eye b{width:12px;height:5px;border-radius:50%;background:#ff3a3a;box-shadow:0 0 12px 4px #ff1a1a}
+.scene.on .eye{animation:eye 6s ease-in-out forwards}
+@keyframes eye{0%{opacity:0;transform:scaleY(.1)}15%{opacity:1;transform:scaleY(1)}40%{opacity:1}43%{transform:scaleY(.1)}46%{transform:scaleY(1)}100%{opacity:1}}
+
+/* 第四幕：法陣 */
+.circle path,.circle circle{stroke-dasharray:1400;stroke-dashoffset:1400}
+.scene.on .circle path,.scene.on .circle circle{animation:drawc 3s ease-out forwards}
+.scene.on .circle .d2{animation-delay:.6s}.scene.on .circle .d3{animation-delay:1.2s}
+@keyframes drawc{to{stroke-dashoffset:0}}
+.circle{filter:drop-shadow(0 0 8px #8fd8ff);transform-origin:200px 360px}
+.scene.on .circle{animation:spin 30s linear infinite 2s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.beam{position:absolute;left:50%;top:0;width:90px;margin-left:-45px;height:66%;background:linear-gradient(180deg,rgba(190,235,255,0),rgba(210,240,255,.85));filter:blur(6px);opacity:0;transform-origin:bottom}
+.scene.on .beam{animation:beam 1.5s 2.4s ease-out forwards}
+@keyframes beam{0%{opacity:0;transform:scaleX(.1)}100%{opacity:1;transform:none}}
+.hero{position:absolute;bottom:31%;width:60px;opacity:0;filter:drop-shadow(0 0 10px var(--c))}
+.scene.on .hero{animation:heroin 1s ease-out forwards}
+@keyframes heroin{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.hero span{display:block;text-align:center;font-size:12px;letter-spacing:2px;margin-top:4px;color:#fff;text-shadow:0 0 6px var(--c)}
+
+/* 第五幕：碎片裡的記憶 */
+.frag{position:absolute;width:110px;height:84px;clip-path:polygon(12% 0,100% 8%,88% 100%,0 86%);border:1px solid rgba(190,240,255,.7);opacity:0;
+  background:linear-gradient(135deg,#0b2a4a,#123c66);box-shadow:inset 0 0 20px rgba(150,220,255,.6)}
+.frag svg{filter:grayscale(.3) sepia(.2) hue-rotate(170deg) saturate(1.8)}
+.scene.on .frag{animation:fragin 1.2s ease-out forwards,float 5s ease-in-out infinite}
+@keyframes fragin{from{opacity:0;transform:scale(.6) rotate(-10deg)}to{opacity:1;transform:none}}
+@keyframes float{50%{translate:0 -6px}}
+.frag::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px 3px)}
+.bigeye{position:absolute;left:50%;top:40%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;
+  background:radial-gradient(circle,#e8fbff 0 18%,#5ab6ff 19% 34%,#0b2a4a 35% 60%,transparent 61%);opacity:0;filter:drop-shadow(0 0 30px #6cc8ff)}
+.scene.on .bigeye{animation:eyeopen 2.5s 3s ease-out forwards}
+@keyframes eyeopen{0%{opacity:0;transform:scaleY(.05)}60%{opacity:.9;transform:scaleY(1)}100%{opacity:.55}}
+
+/* 標題 */
+.title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:5}
+.title .en{font-size:12px;letter-spacing:8px;color:#c9a556}
+.title h1{font-family:"Noto Serif TC",serif;font-size:58px;letter-spacing:12px;color:#fff3cf;text-shadow:0 0 24px rgba(255,200,110,.8),0 4px 12px #000;opacity:0}
+.title p{font-family:"Noto Serif TC",serif;font-size:16px;letter-spacing:4px;color:#e8d8a8;opacity:0}
+.title .go{margin-top:34px;font-size:14px;letter-spacing:5px;opacity:0}
+.scene.on .title h1{animation:ttl 1.8s .3s ease-out forwards}
+.scene.on .title p{animation:fd 1s 1.6s forwards}
+.scene.on .title .go{animation:fd 1s 2.4s forwards,bk 2s 3.4s infinite}
+@keyframes ttl{0%{opacity:0;letter-spacing:34px;filter:blur(10px)}100%{opacity:1;letter-spacing:12px;filter:none}}
+@keyframes fd{to{opacity:1}}@keyframes bk{50%{opacity:.35}}
+
+#fx{position:absolute;inset:0;pointer-events:none;z-index:6}
+.bar{position:absolute;left:0;right:0;height:8%;background:#000;z-index:20}.bar.t{top:0}.bar.b{bottom:0}
+.cap{position:absolute;left:7%;right:7%;bottom:12%;z-index:21;text-align:center;font-family:"Noto Serif TC","Songti TC",serif;font-size:19px;line-height:1.9;letter-spacing:2px;
+  text-shadow:0 2px 6px #000,0 0 18px rgba(0,0,0,.95);min-height:4em}
+.cap .c{display:inline-block;opacity:0;animation:ch .5s forwards}
+@keyframes ch{from{opacity:0;filter:blur(4px);transform:translateY(4px)}to{opacity:1;filter:none;transform:none}}
+.cap em{font-style:normal;color:#ffd77a;text-shadow:0 0 10px rgba(255,190,80,.8),0 2px 6px #000}
+#skip{position:absolute;top:calc(8% + 12px);right:14px;z-index:30;padding:6px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.45);color:#fff;font:13px system-ui,sans-serif;cursor:pointer}
+#voice{position:absolute;top:calc(8% + 12px);left:14px;z-index:30;padding:6px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.45);color:#fff;font:13px system-ui,sans-serif;cursor:pointer}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15}
+#fade{position:absolute;inset:0;background:#000;z-index:40;opacity:1;transition:opacity 1.2s;pointer-events:none}
+.gate{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#02040a}
+.gate p{font-size:13px;color:#8d97b8;letter-spacing:2px;text-align:center;line-height:1.9}
+.gate button{padding:12px 34px;border-radius:10px;border:1px solid #c9a556;background:linear-gradient(180deg,#ffe8a8,#e0b450);color:#3b2206;font:inherit;font-weight:800;font-size:16px;letter-spacing:3px;cursor:pointer}
+.gate.hide{display:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div id="film">
+<div id="cam">
+
+  <!-- 一：千年新月 -->
+  <section class="scene" data-i="0">
+    <div class="img-bg"></div>
+    <div class="par slow"><svg viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice">
+      <defs><radialGradient id="sky1" cx="50%" cy="18%" r="90%"><stop offset="0" stop-color="#2a7a9a"/><stop offset=".35" stop-color="#16407a"/><stop offset=".7" stop-color="#0b1838"/><stop offset="1" stop-color="#03050d"/></radialGradient>
+      <radialGradient id="mn" cx="38%" cy="38%"><stop offset="0" stop-color="#fbfffd"/><stop offset=".55" stop-color="#c8f2ea"/><stop offset="1" stop-color="#6cc3c4"/></radialGradient>
+      <mask id="cres"><rect width="400" height="720" fill="#fff"/><circle cx="238" cy="118" r="82" fill="#000"/></mask></defs>
+      <rect width="400" height="720" fill="url(#sky1)"/>
+      <g class="glowmoon"><circle cx="200" cy="150" r="88" fill="url(#mn)" mask="url(#cres)"/></g>
+    </svg><div class="rays"></div></div>
+    <div class="par mid">
+      <div class="cloud" style="width:260px;height:60px;top:34%;animation-duration:60s"></div>
+      <div class="cloud" style="width:200px;height:50px;top:44%;animation-duration:80s;animation-delay:-30s"></div>
+    </div>
+    <div class="par fast"><svg viewBox="0 0 400 720" preserveAspectRatio="xMidYMax slice">
+      <defs><linearGradient id="isl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2a5a"/><stop offset="1" stop-color="#070b1e"/></linearGradient>
+      <linearGradient id="cst" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a78"/><stop offset="1" stop-color="#0c1330"/></linearGradient></defs>
+      <!-- 浮島與城 -->
+      <path d="M70 470 Q200 440 330 470 L300 520 Q260 600 200 640 Q140 600 100 520 Z" fill="url(#isl)"/>
+      <path fill="url(#cst)" d="M110 470V420l12-10 12 10v-30l10-30 10 30v20l14-8v-40l8-50 8 50v40l12-10 6-80 6-60 6 60 6 80 12 10v-40l8-50 8 50v40l14 8v-20l10-30 10 30v30l12-10 12 10v50z"/>
+      <g fill="#ffd77a"><rect class="win" x="196" y="330" width="8" height="12"/><rect class="win" x="168" y="390" width="4" height="7" style="animation-delay:1s"/><rect class="win" x="228" y="390" width="4" height="7" style="animation-delay:2s"/><rect class="win" x="144" y="430" width="4" height="6" style="animation-delay:.5s"/><rect class="win" x="252" y="430" width="4" height="6" style="animation-delay:1.5s"/></g>
+      <g stroke="#bfe6ff" stroke-width="3" stroke-dasharray="8 12" opacity=".7" fill="none"><path class="waterfall" d="M130 500 V700"/><path class="waterfall" d="M270 500 V700" style="animation-delay:-.4s"/><path class="waterfall" d="M200 630 V720" style="animation-delay:-.8s"/></g>
+      <ellipse cx="200" cy="700" rx="320" ry="60" fill="rgba(150,160,220,.35)" filter="blur(10px)"/>
+    </svg></div>
+  </section>
+
+  <!-- 二：十三聲鐘響、月碎 -->
+  <section class="scene" data-i="1">
+    <div class="img-bg"></div>
+    <div class="par slow"><svg viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice">
+      <defs><radialGradient id="sky2" cx="50%" cy="20%" r="90%"><stop offset="0" stop-color="#3a2a6a"/><stop offset=".6" stop-color="#140c33"/><stop offset="1" stop-color="#03020a"/></radialGradient></defs>
+      <rect width="400" height="720" fill="url(#sky2)"/>
+      <g class="glowmoon" id="moon2"><circle cx="300" cy="215" r="58" fill="url(#mn)"/></g>
+    </svg></div>
+    <div class="par fast"><svg viewBox="0 0 400 720" preserveAspectRatio="xMidYMax slice">
+      <!-- 鐘樓近景 -->
+      <path fill="#0a0820" d="M120 720V300l20-30h120l20 30v420z"/>
+      <path fill="#0d0a2a" d="M130 270 L200 150 L270 270 Z"/>
+      <rect x="150" y="300" width="100" height="120" fill="#05040f"/>
+      <g class="bell swing" id="bell"><line x1="200" y1="300" x2="200" y2="320" stroke="#c9a556" stroke-width="4"/>
+        <path d="M168 380 Q168 320 200 318 Q232 320 232 380 L240 392 H160 Z" fill="#c9a556"/><circle cx="200" cy="398" r="7" fill="#8a6a2c"/></g>
+      <path fill="#07061a" d="M0 720V560l60-20 40 30 20-10v140zM400 720V560l-60-20-40 30-20-10v140z"/>
+    </svg></div>
+    <div class="count" id="count"></div>
+  </section>
+
+  <!-- 三：星石墜落、魔物睜眼 -->
+  <section class="scene" data-i="2">
+    <div class="img-bg"></div>
+    <div class="par slow"><svg viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0f26"/><stop offset=".55" stop-color="#11203a"/><stop offset="1" stop-color="#1a0a0e"/></linearGradient></defs>
+      <rect width="400" height="720" fill="url(#sky3)"/>
+      <path d="M150 40 L188 82 L176 90 L214 122 L204 128 L240 160" stroke="#cfefff" stroke-width="2" fill="none" opacity=".8" style="filter:drop-shadow(0 0 6px #8fd8ff)"/>
+    </svg></div>
+    <div class="par mid"><svg viewBox="0 0 400 720" preserveAspectRatio="xMidYMax slice">
+      <path fill="#0a1a12" d="M0 720V430l40 40 20-50 30 40 30-70 30 60 40-30 40 50 30-60 40 40 30-30 40 50 30-20v300z"/>
+      <ellipse cx="200" cy="640" rx="260" ry="120" fill="rgba(160,20,40,.25)" filter="blur(20px)"/>
+    </svg></div>
+    <div class="par fast"><svg viewBox="0 0 400 720" preserveAspectRatio="xMidYMax slice"><g fill="#020604">
+      <path d="M0 720V420l22 50 12-70 16 60 10-110 14 120 18-40 6 270z"/><path d="M400 720V410l-22 60-12-80-16 70-10-110-14 130-16-40-4 250z"/>
+      <path d="M110 720l18-150 12 40 14-90 12 100 20-50 10 150z" opacity=".85"/><path d="M230 720l15-120 15 50 10-90 15 110 15-40 8 90z" opacity=".85"/></g></svg></div>
+    <div class="eye" style="left:20%;top:63%"><b></b><b></b></div>
+    <div class="eye" style="left:64%;top:58%;animation-delay:.7s"><b></b><b></b></div>
+    <div class="eye" style="left:44%;top:72%;animation-delay:1.3s;transform:scale(1.5)"><b></b><b></b></div>
+    <div class="eye" style="left:8%;top:76%;animation-delay:1.9s"><b></b><b></b></div>
+    <div class="eye" style="left:80%;top:74%;animation-delay:2.4s"><b></b><b></b></div>
+  </section>
+
+  <!-- 四：王宮召喚 -->
+  <section class="scene" data-i="3">
+    <div class="img-bg"></div>
+    <div class="par slow"><svg viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice">
+      <defs><radialGradient id="hall" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#2b2f6e"/><stop offset=".6" stop-color="#0e1233"/><stop offset="1" stop-color="#03040c"/></radialGradient></defs>
+      <rect width="400" height="720" fill="url(#hall)"/>
+      <g fill="#0a0d2a"><rect x="20" y="0" width="34" height="720"/><rect x="346" y="0" width="34" height="720"/><rect x="80" y="60" width="22" height="660" opacity=".7"/><rect x="298" y="60" width="22" height="660" opacity=".7"/></g>
+      <path d="M0 0 H400 V60 Q200 10 0 60Z" fill="#05061a"/>
+    </svg></div>
+    <div class="beam"></div>
+    <div class="par mid"><svg viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice">
+      <g class="circle" fill="none" stroke="#bfe6ff" stroke-width="1.6">
+        <circle cx="200" cy="360" r="150"/><circle class="d2" cx="200" cy="360" r="128" stroke-dasharray="4 6"/><circle class="d3" cx="200" cy="360" r="70"/>
+        <path class="d2" d="M200 210 L330 435 L70 435 Z M200 510 L70 285 L330 285 Z"/>
+      </g></svg></div>
+    <div class="hero" style="left:8%;--c:#a07bff"><svg viewBox="0 0 60 90"><path d="M30 6a10 10 0 1 1 0 20 10 10 0 1 1 0-20zM14 90l6-52 10-6 10 6 6 52z M8 40 L22 34 M52 40 L38 34" fill="#a07bff" stroke="#a07bff" stroke-width="3"/></svg><span>盜賊</span></div>
+    <div class="hero" style="left:26%;--c:#5fe0a0;animation-delay:.4s"><svg viewBox="0 0 60 90"><path d="M30 6a10 10 0 1 1 0 20 10 10 0 1 1 0-20zM16 90l6-54 8-4 8 4 6 54z" fill="#5fe0a0"/><path d="M50 20 Q62 45 50 70" stroke="#5fe0a0" stroke-width="3" fill="none"/></svg><span>弓箭手</span></div>
+    <div class="hero" style="left:43%;--c:#ff8a5a;animation-delay:.8s"><svg viewBox="0 0 60 90"><path d="M30 4a11 11 0 1 1 0 22 11 11 0 1 1 0-22zM10 90l6-56 14-6 14 6 6 56z" fill="#ff8a5a"/><rect x="48" y="20" width="5" height="50" fill="#ff8a5a"/></svg><span>鬥士</span></div>
+    <div class="hero" style="left:60%;--c:#ff5a7a;animation-delay:1.2s"><svg viewBox="0 0 60 90"><path d="M30 0 L42 22 H18Z M30 14a9 9 0 1 1 0 18 9 9 0 1 1 0-18zM12 90 L22 38 H38 L48 90z" fill="#ff5a7a"/><line x1="52" y1="14" x2="52" y2="84" stroke="#ff5a7a" stroke-width="3"/><circle cx="52" cy="12" r="5" fill="#fff"/></svg><span>魔法師</span></div>
+    <div class="hero" style="left:77%;--c:#ffe08a;animation-delay:1.6s"><svg viewBox="0 0 60 90"><path d="M30 6a10 10 0 1 1 0 20 10 10 0 1 1 0-20zM14 90 L20 36 H40 L46 90z" fill="#ffe08a"/><circle cx="30" cy="16" r="16" fill="none" stroke="#ffe08a" stroke-width="1.5"/></svg><span>牧師</span></div>
+  </section>
+
+  <!-- 五：月亮看見了一切 -->
+  <section class="scene" data-i="4">
+    <div class="img-bg"></div>
+    <div class="par slow"><svg viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice">
+      <defs><radialGradient id="sky5" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#123a5a"/><stop offset=".6" stop-color="#081830"/><stop offset="1" stop-color="#02040a"/></radialGradient></defs>
+      <rect width="400" height="720" fill="url(#sky5)"/></svg></div>
+    <div class="bigeye"></div>
+    <div class="frag" style="left:6%;top:18%"><svg viewBox="0 0 110 84"><path d="M45 84V40l10-20 10 20v44z" fill="#cfefff"/><circle cx="55" cy="18" r="4" fill="#fff"/><path d="M52 10 h6 v-8 h-6z" fill="#0b2a4a"/></svg></div>
+    <div class="frag" style="right:6%;top:24%;animation-delay:.6s,0s"><svg viewBox="0 0 110 84"><path d="M55 12a10 10 0 1 1 0 20 10 10 0 1 1 0-20zM38 84 L44 36 Q55 30 66 36 L72 84z" fill="#cfefff"/><path d="M44 36 Q55 20 66 36" fill="#9fc8e8"/></svg></div>
+    <div class="frag" style="left:10%;top:60%;animation-delay:1.2s,0s"><svg viewBox="0 0 110 84"><circle cx="40" cy="42" r="14" fill="none" stroke="#cfefff" stroke-width="4"/><path d="M54 42 H90 M80 42 v10 M88 42 v8" stroke="#cfefff" stroke-width="4"/></svg></div>
+    <div class="frag" style="right:9%;top:64%;animation-delay:1.8s,0s"><svg viewBox="0 0 110 84"><path d="M20 70 Q55 10 90 70" fill="none" stroke="#cfefff" stroke-width="3"/><text x="55" y="58" text-anchor="middle" font-size="22" fill="#cfefff" font-family="serif">XIII</text></svg></div>
+  </section>
+
+  <!-- 六：標題 -->
+  <section class="scene" data-i="5">
+    <div class="img-bg"></div>
+    <div class="par slow"><svg viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice">
+      <rect width="400" height="720" fill="url(#sky1)"/>
+      <g class="glowmoon"><circle cx="200" cy="130" r="62" fill="url(#mn)" mask="url(#cres)" transform="translate(0,-10)"/></g>
+      <path d="M170 90 L182 120 L174 130 L192 152" stroke="#fff" stroke-width="1.6" fill="none" style="filter:drop-shadow(0 0 5px #8fd8ff)"/>
+    </svg></div>
+    <div class="title"><div class="en">✦ CLASS DUEL ✦</div><h1>職業對決</h1><p>碎月之夜，月亮看見了一切</p><div class="go">— 點擊開始 —</div></div>
+  </section>
+
+  <canvas id="fx"></canvas>
+</div>
+  <div class="bar t"></div><div class="bar b"></div>
+  <div class="cap" id="cap" aria-live="polite"></div>
+  <button id="voice" aria-pressed="true">旁白：開</button>
+  <button id="skip">跳過</button>
+  <div id="flash"></div>
+  <div id="fade"></div>
+  <div class="gate" id="gate"><p>建議開啟聲音<br>旁白會用裝置內建的語音朗讀</p><button id="go">開始觀看</button></div>
+</div>
+
+<script>
+// ═════════ 劇本：text 字幕（〈〉內發金光）、say 旁白（不填就讀字幕）、img 換插圖、audio 換配音檔 ═════════
+const SCENES=[
+  {text:'一千年來，月輝大陸的夜空，\n掛著一輪從不落下的〈新月〉。', minHold:5200},
+  {text:'直到那一夜，王城的鐘樓，\n敲了〈十三下〉。', minHold:9000, fx:'bells'},
+  {text:'月亮碎了。碎片化作〈星石〉，散落大地。\n沉睡的魔物，在黑暗中睜開了眼睛。', minHold:6500, fx:'meteors'},
+  {text:'王宮宣布，這是〈蝕之王〉的復仇，\n並用星石，從異界召喚英雄。', minHold:6500},
+  {text:'但是月亮在碎掉的那一刻，〈看見了一切〉。\n真相，就藏在每一片碎片裡。', minHold:7000},
+  {text:'', minHold:0},
+];
+const NARRATOR={rate:.86,pitch:.9};
+
+// ═════════ 基本 ═════════
+const $=id=>document.getElementById(id),scenes=[...document.querySelectorAll('.scene')];
+const film=$('film'),cam=$('cam'),cap=$('cap');
+let idx=-1,timer=null,voiceOn=true,done=false,speaking=false,typed=false,holdDone=false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+// 換插圖
+SCENES.forEach((s,i)=>{if(s.img){const b=scenes[i].querySelector('.img-bg');b.style.backgroundImage=`url('${s.img}')`;b.style.display='block';scenes[i].querySelectorAll('.par').forEach(p=>p.style.opacity=.0)}});
+
+// ═════════ 粒子（canvas） ═════════
+const cv=$('fx'),cx=cv.getContext('2d');let P=[],shakeT=0,shakeA=0,last=performance.now();
+function fit(){cv.width=film.clientWidth*devicePixelRatio;cv.height=film.clientHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener('resize',fit);fit();
+const W=()=>film.clientWidth,H=()=>film.clientHeight,rnd=(a,b)=>a+Math.random()*(b-a);
+function stars(){for(let i=0;i<90;i++)P.push({t:'star',x:rnd(0,W()),y:rnd(0,H()*.6),s:rnd(.6,1.8),ph:rnd(0,7),life:0,max:1e9})}
+function loop(t){const dt=Math.min(40,t-last);last=t;cx.clearRect(0,0,W(),H());
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.life+=dt;if(p.life>p.max){P.splice(i,1);continue}const k=1-p.life/p.max;
+    if(p.t==='star'){cx.globalAlpha=.4+.6*Math.abs(Math.sin(p.ph+t/900));cx.fillStyle='#fff';cx.fillRect(p.x,p.y,p.s,p.s);continue}
+    p.vx*=p.dr||1;p.vy=(p.vy*(p.dr||1))+(p.g||0);p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;cx.globalAlpha=Math.max(0,k);
+    if(p.t==='shard'){p.r+=p.vr*dt/16;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.shadowColor='#bff0ff';cx.shadowBlur=14;
+      cx.beginPath();p.pts.forEach((q,j)=>j?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.closePath();cx.fill();cx.restore();cx.shadowBlur=0}
+    else if(p.t==='meteor'){cx.strokeStyle=p.c;cx.lineWidth=p.s;cx.shadowColor='#9fe0ff';cx.shadowBlur=12;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.vx*9,p.y-p.vy*9);cx.stroke();cx.shadowBlur=0;
+      if(p.y>p.ground){burst(p.x,p.ground,8,'#bfefff');P.splice(i,1)}}
+    else if(p.t==='ring'){cx.strokeStyle=p.c;cx.lineWidth=3*k;cx.beginPath();cx.arc(p.x,p.y,p.R*(1-k)+5,0,7);cx.stroke()}
+    else{cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.s*(.4+.6*k),0,7);cx.fill()}}
+  cx.globalAlpha=1;
+  if(shakeT>0){shakeT-=dt;const a=shakeA*Math.max(0,shakeT)/400;cam.style.transform=`translate(${rnd(-a,a)}px,${rnd(-a,a)}px)`;if(shakeT<=0)cam.style.transform=''}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+function burst(x,y,n,c){for(let i=0;i<n;i++){const a=rnd(0,7),s=rnd(1,5);P.push({t:'dot',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,g:.08,dr:.97,s:rnd(1,3),c,life:0,max:rnd(400,900)})}}
+function ring(x,y,R,c){P.push({t:'ring',x,y,R,c,life:0,max:900})}
+function shake(a,ms){shakeA=a;shakeT=ms}
+function flash(a=.9,ms=600){$('flash').animate([{opacity:a},{opacity:0}],{duration:ms,easing:'ease-out'})}
+function shatter(cx0,cy0,r){for(let i=0;i<40;i++){const a=rnd(0,7),s=rnd(1.5,7),sz=rnd(4,14);
+  P.push({t:'shard',x:cx0+Math.cos(a)*rnd(0,r),y:cy0+Math.sin(a)*rnd(0,r),vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,g:.06,dr:.99,r:rnd(0,7),vr:rnd(-.1,.1),
+    pts:[[0,-sz],[sz*.6,0],[0,sz*.7],[-sz*.5,0]],c:['#f8fffb','#c8f2ea','#9fe0ff'][i%3],life:0,max:rnd(2200,3800)})}}
+function meteors(n=24){for(let i=0;i<n;i++)setTimeout(()=>{if(idx!==2)return;P.push({t:'meteor',x:rnd(-40,W()*.8),y:rnd(-60,-10),vx:rnd(2,4),vy:rnd(5,8),s:rnd(1.5,3),c:'#e8fbff',ground:rnd(H()*.6,H()*.8),life:0,max:4000})},i*220)}
+
+// ═════════ 音效 ═════════
+let ac;function A(){if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();return ac}
+function tone(f,t,d,v,type='sine'){const a=A(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t);g.gain.linearRampToValueAtTime(v,a.currentTime+t+.01);g.gain.exponentialRampToValueAtTime(.0005,a.currentTime+t+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+d+.1)}
+function noise(t,d,v,f=800){const a=A(),b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();fl.type='lowpass';fl.frequency.value=f;g.gain.value=v;s.buffer=b;s.connect(fl).connect(g).connect(a.destination);s.start(a.currentTime+t)}
+let pad;function startPad(){const a=A(),g=a.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.045,a.currentTime+4);g.connect(a.destination);[55,82.4,110,164.8,220].forEach((f,i)=>{const o=a.createOscillator();o.frequency.value=f;o.detune.value=i*3;const lg=a.createGain();lg.gain.value=.22;o.connect(lg).connect(g);o.start()});pad=g}
+function bellSound(v=.16){[[196,v],[396,v*.4],[541,v*.25],[797,v*.12]].forEach(([f,a])=>tone(f,0,3.2,a))}
+
+// ═════════ 旁白 ═════════
+const synth=window.speechSynthesis;let voices=[];
+function lv(){voices=(synth?synth.getVoices():[]).filter(v=>/zh|cmn/i.test(v.lang))}if(synth){lv();synth.onvoiceschanged=lv}
+function pickVoice(){const tw=voices.filter(v=>/TW|Hant/i.test(v.lang+v.name));const pool=tw.length?tw:voices;return pool.find(v=>/Mei|Meijia|HsiaoChen|Yating|Hanhan|Female|女/i.test(v.name))||pool[0]||null}
+function narrate(s){speaking=false;if(!voiceOn||!s.text)return Promise.resolve();
+  if(s.audio){return new Promise(r=>{const a=new Audio(s.audio);speaking=true;a.onended=a.onerror=()=>{speaking=false;r()};a.play().catch(()=>{speaking=false;r()})})}
+  if(!synth)return Promise.resolve();
+  return new Promise(r=>{synth.cancel();const u=new SpeechSynthesisUtterance((s.say||s.text).replace(/[〈〉\n]/g,''));const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='zh-TW';
+    u.rate=NARRATOR.rate;u.pitch=NARRATOR.pitch;speaking=true;let ok=false;const end=()=>{if(ok)return;ok=true;speaking=false;r()};u.onend=u.onerror=end;
+    setTimeout(end,(s.text.length*420)+4000);synth.speak(u)})}
+
+// ═════════ 字幕 ═════════
+function typeCaption(text){cap.innerHTML='';const html=text.replace(/\n/g,'<br>');const tmp=document.createElement('div');tmp.innerHTML=html.replace(/〈(.+?)〉/g,'<em>$1</em>');let n=0;
+  const walk=(src,dst)=>src.childNodes.forEach(nd=>{if(nd.nodeType===3)[...nd.textContent].forEach(ch=>{const s=document.createElement('span');s.className='c';s.textContent=ch;s.style.animationDelay=(n++*75)+'ms';dst.appendChild(s)});
+    else if(nd.nodeName==='BR')dst.appendChild(document.createElement('br'));else{const c=nd.cloneNode(false);dst.appendChild(c);walk(nd,c)}});walk(tmp,cap);return n*75+500}
+
+// ═════════ 特效腳本 ═════════
+async function bells(){const c=$('count');const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII'];
+  await wait(1800);
+  for(let i=0;i<13;i++){if(idx!==1)return;c.textContent=roman[i];c.className='count pop'+(i===12?' red':'');void c.offsetWidth;
+    bellSound(i===12?.24:.14);const b=$('bell').getBoundingClientRect(),f=film.getBoundingClientRect();ring(b.left-f.left+b.width/2,b.top-f.top+b.height/2,i===12?220:120,i===12?'#ff9a9a':'#ffe08a');
+    if(i===12)shake(6,500);await wait(i===12?900:380)}
+  c.style.opacity=0;await wait(300);
+  // 月碎
+  const m=document.querySelector('#moon2').getBoundingClientRect(),f=film.getBoundingClientRect();
+  flash(1,900);noise(0,1.4,.5,1200);tone(45,0,2.4,.4);shake(16,700);document.querySelector('#moon2').style.opacity=0;
+  shatter(m.left-f.left+m.width/2,m.top-f.top+m.height/2,m.width/3);for(let k=0;k<14;k++)tone(rnd(1800,3200),.3+k*.12,.6,.03)}
+const FX={bells,meteors:()=>{meteors();tone(70,.5,3,.08,'sawtooth')}};
+
+// ═════════ 進行 ═════════
+async function go(i){
+  clearTimeout(timer);if(i>=SCENES.length)return finish();
+  idx=i;scenes.forEach((s,k)=>s.classList.toggle('on',k===i));
+  if(i===1){document.querySelector('#moon2').style.opacity=1;$('count').style.opacity=0}
+  const s=SCENES[i];
+  if(i===SCENES.length-1){cap.innerHTML='';$('skip').style.display='none';tone(130.8,.2,6,.05);tone(196,.2,6,.04);bellSound(.12);return}
+  if(s.fx&&FX[s.fx])FX[s.fx]();
+  const tType=typeCaption(s.text);
+  const t0=performance.now();
+  await Promise.all([narrate(s),wait(tType)]);
+  if(idx!==i)return;
+  const rest=Math.max(1200,s.minHold-(performance.now()-t0));
+  timer=setTimeout(()=>{if(idx===i)go(i+1)},rest);
+}
+function finish(){if(done)return;done=true;synth&&synth.cancel();$('fade').style.opacity=1;
+  setTimeout(()=>{if(typeof window.onIntroEnd==='function')window.onIntroEnd();else{done=false;$('fade').style.opacity=0;$('skip').style.display='';go(0)}},1300)}
+
+film.addEventListener('click',e=>{if(e.target.closest('button,.gate'))return;if(idx===SCENES.length-1)return finish();synth&&synth.cancel();go(idx+1)});
+$('skip').onclick=e=>{e.stopPropagation();synth&&synth.cancel();go(SCENES.length-1)};
+$('voice').onclick=e=>{e.stopPropagation();voiceOn=!voiceOn;e.target.textContent='旁白：'+(voiceOn?'開':'關');e.target.setAttribute('aria-pressed',voiceOn);if(!voiceOn&&synth)synth.cancel()};
+$('go').onclick=e=>{e.stopPropagation();A().resume();startPad();if(synth){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}
+  $('gate').classList.add('hide');stars();$('fade').style.opacity=0;setTimeout(()=>go(0),400)};
+</script>
+</body>
+</html>

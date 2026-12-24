@@ -1,0 +1,189 @@
+<!--
+  Class Duel 戰鬥特效包：玻璃藥水管血條 + 傷害數字 + 受擊閃光 + 護甲盾牌
+  用法：
+    1. 把 <style> 加進遊戲 CSS
+    2. 戰鬥畫面中怪物、玩家各用一份 .cd-unit 結構（頭像 <img> 換成原本的角色圖）
+    3. 把 <script> 裡的函式加進遊戲，在扣血 / 補血 / 加護甲的地方呼叫：
+         cdHit(unit, 傷害, { crit: 是否剋制 })   // 會自動先扣護甲
+         cdHeal(unit, 補血量)
+         cdAddArmor(unit, 護甲量)
+         cdInit(unit, 目前血量, 最大血量, 護甲)   // 開場或重設時
+       其中 unit = document.getElementById('cd-player') 或 'cd-monster'
+    4. 如果遊戲本身已經在算血量，也可以只呼叫 cdRender(unit) 和 cdPop(...) 做畫面
+-->
+<style>
+/* ── 頭像與受擊 ── */
+.cd-por{position:relative;flex:none;border-radius:12px}
+.cd-por img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.cd-por::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;pointer-events:none}
+.cd-por.cd-flash::after{animation:cd-flash .25s ease-out}
+.cd-por.cd-shake{animation:cd-shake .3s}
+@keyframes cd-flash{0%{opacity:.85}100%{opacity:0}}
+@keyframes cd-shake{20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+
+/* ── 玻璃藥水管血條 ── */
+.cd-row{display:flex;align-items:center;gap:8px}
+.cd-hp{position:relative;flex:1;height:26px;border-radius:13px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));
+  border:1px solid rgba(200,220,255,.35);box-shadow:inset 0 0 8px rgba(0,0,0,.6);
+  transition:border-color .2s,box-shadow .2s}
+.cd-hp.cd-guard{border-color:#8fd0ff;box-shadow:inset 0 0 8px rgba(0,0,0,.6),0 0 8px rgba(120,190,255,.7)}
+.cd-hp .cd-lag{position:absolute;inset:0 auto 0 0;width:100%;background:rgba(255,180,190,.35);transition:width .5s ease .3s}
+.cd-hp .cd-fill{position:absolute;inset:0 auto 0 0;width:100%;transition:width .3s;
+  background:radial-gradient(circle at 30% 30%,#ff7a8c,#c3123a 60%,#6d0820)}
+.cd-hp .cd-fill::before{content:"";position:absolute;right:-8px;top:-4px;bottom:-4px;width:16px;
+  border-radius:50%;background:inherit;animation:cd-wave 1.4s ease-in-out infinite}
+.cd-hp .cd-bub{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;
+  background:rgba(255,220,225,.7);animation:cd-bubble 2.4s linear infinite}
+.cd-hp .cd-bub:nth-child(1){left:20%}
+.cd-hp .cd-bub:nth-child(2){left:55%;animation-delay:.8s}
+.cd-hp .cd-bub:nth-child(3){left:80%;animation-delay:1.6s}
+.cd-hp .cd-glass{position:absolute;left:10px;right:10px;top:3px;height:6px;border-radius:3px;background:rgba(255,255,255,.35);pointer-events:none}
+.cd-hp .cd-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.7)}
+@keyframes cd-wave{50%{transform:translateY(2px) scaleY(.9)}}
+@keyframes cd-bubble{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-18px);opacity:0}}
+
+/* ── 護甲盾牌 ── */
+.cd-shield{position:relative;width:30px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;transition:transform .2s,opacity .2s}
+.cd-shield svg{position:absolute;inset:0}
+.cd-shield span{position:relative;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 2px #0a2a55}
+.cd-shield.cd-zero{opacity:.25;transform:scale(.85)}
+.cd-shield.cd-pop{animation:cd-pop .3s}
+.cd-shield.cd-crack{animation:cd-crack .35s}
+@keyframes cd-pop{50%{transform:scale(1.35)}}
+@keyframes cd-crack{30%{transform:rotate(-12deg) scale(1.1)}60%{transform:rotate(10deg)}}
+
+/* ── 跳出的數字 ── */
+.cd-float{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-weight:700;pointer-events:none;
+  white-space:nowrap;text-shadow:0 2px 0 #000,0 0 6px #000;animation:cd-up .9s ease-out forwards;z-index:20}
+.cd-float.cd-n{color:#fff;font-size:24px}                 /* 普通傷害 */
+.cd-float.cd-c{color:#ffb02e;font-size:32px}              /* 剋制傷害 */
+.cd-float.cd-c small{display:block;font-size:13px;color:#ffe08a;text-align:center}
+.cd-float.cd-b{color:#9fd8ff;font-size:18px}              /* 格擋 / 加護甲 */
+.cd-float.cd-h{color:#7dff9a;font-size:22px}              /* 補血 */
+@keyframes cd-up{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.2)}
+  30%{transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-44px) scale(1)}}
+
+@media (prefers-reduced-motion:reduce){
+  .cd-hp .cd-fill::before,.cd-hp .cd-bub,.cd-por.cd-shake,.cd-shield.cd-pop,.cd-shield.cd-crack{animation:none}
+  .cd-hp .cd-bub{display:none}}
+</style>
+
+<!-- ── 結構範例：怪物（不需要盾牌可刪掉 .cd-shield） ── -->
+<div class="cd-unit" id="cd-monster" style="display:flex;align-items:center;gap:12px">
+  <div class="cd-por" style="width:150px;height:150px"><img src="怪物圖片網址" alt="苔蘑菇"></div>
+  <div style="flex:1">
+    <div class="cd-row">
+      <div class="cd-hp">
+        <div class="cd-lag"></div>
+        <div class="cd-fill"><span class="cd-bub"></span><span class="cd-bub"></span><span class="cd-bub"></span></div>
+        <div class="cd-glass"></div>
+        <div class="cd-label"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 結構範例：玩家 ── -->
+<div class="cd-unit" id="cd-player" style="display:flex;align-items:center;gap:12px">
+  <div class="cd-por" style="width:56px;height:56px"><img src="角色頭像網址" alt="劍豪"></div>
+  <div style="flex:1">
+    <div class="cd-row">
+      <div class="cd-hp">
+        <div class="cd-lag"></div>
+        <div class="cd-fill"><span class="cd-bub"></span><span class="cd-bub"></span><span class="cd-bub"></span></div>
+        <div class="cd-glass"></div>
+        <div class="cd-label"></div>
+      </div>
+      <div class="cd-shield cd-zero">
+        <svg viewBox="0 0 30 34"><path d="M15 1 L28 6 V16 C28 25 22 30 15 33 C8 30 2 25 2 16 V6 Z" fill="#2f7fd6" stroke="#bfe3ff" stroke-width="1.5"/><path d="M15 4 L25 8 V16 C25 23 20 27 15 30 Z" fill="#5aa8f0" opacity=".6"/></svg>
+        <span>0</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── 狀態存在元素上：unit._cd = { hp, max, armor } ──
+function cdInit(unit, hp, max, armor = 0) {
+  unit._cd = { hp, max, armor };
+  cdRender(unit, false);
+}
+
+// 依目前狀態更新血條與盾牌（damaged = true 時殘影會延遲）
+function cdRender(unit, damaged = false) {
+  const s = unit._cd;
+  const pct = Math.max(0, Math.min(100, s.hp / s.max * 100)) + '%';
+  const bar = unit.querySelector('.cd-hp');
+  const lag = bar.querySelector('.cd-lag');
+  bar.querySelector('.cd-fill').style.width = pct;
+  damaged ? requestAnimationFrame(() => { lag.style.width = pct; }) : (lag.style.width = pct);
+  bar.querySelector('.cd-label').textContent = `${Math.round(s.hp)} / ${s.max}`;
+  bar.classList.toggle('cd-guard', s.armor > 0);
+  const sh = unit.querySelector('.cd-shield');
+  if (sh) {
+    sh.querySelector('span').textContent = s.armor;
+    sh.classList.toggle('cd-zero', s.armor === 0);
+  }
+}
+
+// 在頭像上跳出文字；type: 'n' 普通 / 'c' 剋制 / 'b' 護甲 / 'h' 補血
+function cdPop(unit, html, type, offsetX = 0) {
+  const por = unit.querySelector('.cd-por');
+  const d = document.createElement('div');
+  d.className = 'cd-float cd-' + type;
+  d.innerHTML = html;
+  d.style.marginLeft = offsetX + 'px';
+  por.appendChild(d);
+  setTimeout(() => d.remove(), 950);
+}
+
+function cdRestart(el, ...classes) {
+  el.classList.remove(...classes); void el.offsetWidth; el.classList.add(...classes);
+}
+
+// 受到傷害：先扣護甲，再扣血
+function cdHit(unit, dmg, { crit = false } = {}) {
+  const s = unit._cd;
+  const blocked = Math.min(s.armor, dmg);
+  s.armor -= blocked;
+  dmg -= blocked;
+  s.hp = Math.max(0, s.hp - dmg);
+  if (blocked) {
+    cdPop(unit, '格擋 ' + blocked, 'b', dmg ? -18 : 0);
+    const sh = unit.querySelector('.cd-shield');
+    if (sh) cdRestart(sh, 'cd-crack');
+  }
+  if (dmg) {
+    cdPop(unit, crit ? `-${dmg}<small>剋制！</small>` : `-${dmg}`, crit ? 'c' : 'n', blocked ? 18 : 0);
+    cdRestart(unit.querySelector('.cd-por'), 'cd-flash', 'cd-shake');
+  }
+  cdRender(unit, true);
+}
+
+function cdHeal(unit, amount) {
+  const s = unit._cd;
+  const gained = Math.min(amount, s.max - s.hp);
+  s.hp += gained;
+  if (gained) cdPop(unit, '+' + gained, 'h');
+  cdRender(unit, false);
+}
+
+function cdAddArmor(unit, amount) {
+  unit._cd.armor += amount;
+  cdPop(unit, `+${amount} 護甲`, 'b');
+  const sh = unit.querySelector('.cd-shield');
+  if (sh) cdRestart(sh, 'cd-pop');
+  cdRender(unit, false);
+}
+
+// ── 範例 ──
+const cdMonster = document.getElementById('cd-monster');
+const cdPlayer  = document.getElementById('cd-player');
+cdInit(cdMonster, 13, 13);
+cdInit(cdPlayer, 22, 22);
+// 劍豪用「居合」剋制攻擊：cdHit(cdMonster, 7, { crit: true });
+// 苔蘑菇突襲：           cdHit(cdPlayer, 2);
+// 劍豪用「架勢」：       cdAddArmor(cdPlayer, 4);
+</script>

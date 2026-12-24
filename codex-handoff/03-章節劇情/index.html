@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>職業對決 · 章節劇情</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#1b2a55,#0b1024 55%,#060a18);color:#f3ecd6;font-family:"Noto Sans TC",system-ui,sans-serif;display:flex;justify-content:center}
+.wrap{width:100%;max-width:420px;padding:28px 18px}
+h1{font-family:"Noto Serif TC",serif;font-size:26px;letter-spacing:6px;color:#fff3cf;margin:0 0 6px;text-shadow:0 0 16px rgba(255,200,110,.5)}
+p.sub{margin:0 0 24px;font-size:13px;color:#9aa4c4;letter-spacing:1px}
+.ch{display:flex;align-items:center;gap:14px;width:100%;padding:16px;margin-bottom:12px;border-radius:14px;border:1px solid #6b5a2e;background:linear-gradient(180deg,rgba(20,28,56,.9),rgba(10,14,30,.95));color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ch:hover{border-color:#e0b450}
+.ch .n{width:46px;height:46px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif TC",serif;font-size:20px;color:#2a1c04;background:linear-gradient(180deg,#ffe8a8,#d9a640)}
+.ch b{display:block;font-size:16px;letter-spacing:2px}
+.ch small{display:block;font-size:12px;color:#9aa4c4;margin-top:3px}
+.end{display:none;margin-top:16px;padding:14px;border-radius:12px;border:1px solid #6fb4ff;background:rgba(14,30,60,.6);font-size:14px;color:#bfe3ff;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>章節劇情</h1>
+  <p class="sub">每一章都用同一套劇情引擎播放：電影畫面、旁白、角色對話與配音</p>
+  <div id="list"></div>
+  <div class="end" id="end">劇情播完了。遊戲裡這裡會接到戰鬥。</div>
+</div>
+<script src="cd-story.js"></script>
+<script src="chapters.js"></script>
+<script>
+const SUB={ch1:'失憶醒來・十三聲鐘響・神秘的聲音',ch2:'夜市阿姨的目擊・往上飛的光'};
+document.getElementById('list').innerHTML=CHAPTERS.map((c,i)=>`<button class="ch" data-i="${i}"><span class="n">${i+1}</span><span><b>${c.title}</b><small>${SUB[c.id]||''}</small></span></button>`).join('');
+document.getElementById('list').onclick=e=>{const b=e.target.closest('.ch');if(!b)return;const c=CHAPTERS[+b.dataset.i];document.getElementById('end').style.display='none';
+  CDStory.play(c.lines,{title:c.title,chars:c.chars,gate:false}).then(()=>{document.getElementById('end').style.display='block'})};
+</script>
+</body>
+</html>
