@@ -51,6 +51,26 @@ window.BattleShow = (() => {
   }
 
   // Reflect the engine's recorded values in the existing meters on contact.
+  // Two-stage drain: the fill drops at once, a pale trail holds 350ms then slides after it over 450ms.
+  // The game redraws the board right after the show, so pending trails are re-attached to the new meter.
+  const TRAIL_MS=800,trails=new Map();
+  function trail(meter,from,to,elapsed){
+    meter.querySelectorAll('.fx-trail').forEach(n=>n.remove());
+    const late=document.createElement('em');late.className='fx-trail';late.style.width='100%';late.style.transformOrigin='left center';
+    late.style.transform='scaleX('+from+')';meter.append(late);
+    late.animate([{transform:'scaleX('+from+')'},{transform:'scaleX('+to+')'}],
+      {duration:450,delay:350-elapsed,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'})
+      .finished.then(()=>late.remove(),()=>late.remove());
+  }
+  function reattachTrails(){
+    const now=performance.now();
+    for(const [i,t] of trails){
+      const elapsed=(now-t.t0)*pace();
+      if(elapsed>=TRAIL_MS){trails.delete(i);continue;}
+      const meter=unit(i)?.querySelector('.meter');
+      if(meter&&!meter.querySelector('.fx-trail'))trail(meter,t.from/t.max,t.to/t.max,elapsed);
+    }
+  }
   // Roll the HP number from its old value instead of jumping.
   function roll(node,from,to){
     if(still()||from===to){node.nodeValue=String(to);return;}
@@ -69,14 +89,17 @@ window.BattleShow = (() => {
       bar.style.transform='scaleX('+hp/max+')';
       // Two-stage drain: the fill drops at once, a pale trail lingers then slides after it.
       if(Number.isFinite(old)&&hp<old&&!still()&&bar.animate){
-        meter.querySelectorAll('.fx-trail').forEach(n=>n.remove());
-        const late=document.createElement('em');late.className='fx-trail';late.style.width='100%';
-        late.style.transform='scaleX('+old/max+')';meter.append(late);
-        late.animate([{transform:'scaleX('+old/max+')'},{transform:'scaleX('+hp/max+')'}],
-          {duration:450/pace(),delay:350/pace(),easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'})
-          .finished.then(()=>late.remove(),()=>late.remove());
-        bar.animate([{transform:'scaleX('+old/max+')'},{transform:'scaleX('+hp/max+')'}],{duration:120/pace(),easing:'ease-out'});
-        meter.animate([{filter:'brightness(1.8)',translate:'0 0'},{filter:'none',translate:'3px 0',offset:.3},{filter:'none',translate:'0 0'}],{duration:240/pace()});
+        // A trail that is still sliding keeps its starting point when the next hit lands.
+        const prev=trails.get(i),now=performance.now();
+        const from=prev&&now-prev.t0<TRAIL_MS/pace()?prev.from:old;
+        trails.set(i,{from,to:hp,max,t0:now});
+        trail(meter,from/max,hp/max,0);
+        // (animate() is already scaled by the game's speed setting, so no /pace() here.)
+        bar.animate([{transform:'scaleX('+old/max+')'},{transform:'scaleX('+hp/max+')'}],{duration:120,easing:'ease-out'});
+        meter.animate([{filter:'brightness(1.8)',translate:'0 0'},{filter:'none',translate:'-4px 0',offset:.3},{translate:'3px 0',offset:.6},{filter:'none',translate:'0 0'}],{duration:220});
+        // Chosen style "C 水晶碎片": the lost slice shatters into crystal with a glassy chime.
+        fx.crystal?.(bar.parentElement||meter,old/max,hp/max,i===2?'#ffb3c1':'#b9ffe0');
+        sound('glass');
       }
     }
     if(ar!=null){
@@ -253,7 +276,7 @@ window.BattleShow = (() => {
     });
   }
   let fitting=0;
-  new MutationObserver(()=>{if(!fitting)fitting=requestAnimationFrame(()=>{fitting=0;fitNames();});})
+  new MutationObserver(()=>{if(!fitting)fitting=requestAnimationFrame(()=>{fitting=0;fitNames();if(trails.size&&board)reattachTrails();});})
     .observe(document.documentElement,{childList:true,subtree:true});
   return {mount,play,turn,get playing(){return playing;}};
 })();

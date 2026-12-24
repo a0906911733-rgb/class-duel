@@ -60,6 +60,10 @@
   .cdfx-float{position:absolute;left:50%;top:20%;transform:translateX(-50%);font-weight:900;pointer-events:none;white-space:nowrap;
     font-family:inherit;-webkit-text-stroke:1px #2a0c18;paint-order:stroke fill;
     text-shadow:0 3px 0 #1a0710,0 0 8px #000a,0 0 2px #000;animation:cdfx-up .95s cubic-bezier(.22,1,.36,1) forwards;z-index:9001}
+  .cdfx-float.n,.cdfx-float.c{animation-name:cdfx-cry}
+  @keyframes cdfx-cry{0%{opacity:0;transform:translate(-50%,-4px) scale(1.8) rotate(-6deg);filter:blur(4px)}
+    14%{opacity:1;transform:translate(-50%,-6px) scale(1) rotate(0);filter:blur(0)}30%{transform:translate(-50%,-9px) scale(1.05)}
+    80%{opacity:1;transform:translate(-50%,-34px) scale(1)}100%{opacity:0;transform:translate(-50%,-44px) scale(.95)}}
   .cdfx-float.t{color:#fff3c4;font-size:40px;text-shadow:0 3px 0 #4a2600,0 0 14px #ffb84d,0 0 2px #000}
   .cdfx-float.t small{display:block;font-size:12px;letter-spacing:.2em;color:#ffd77a;text-align:center;-webkit-text-stroke:0}
   .cdfx-float.t{animation-name:cdfx-total;animation-duration:1.25s}
@@ -182,6 +186,16 @@
     root.appendChild(d);
     d.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: .95, transform: 'scale(1)', offset: .25 }, { opacity: 0, transform: 'scale(1.45)' }], { duration: ms / speed(), easing: 'ease-out' }).finished.then(() => d.remove(), () => d.remove());
   }
+  /** HP loss: the lost slice of an HP bar cracks into crystal shards that spin and fall. */
+  function crystal(bar, from, to, tint = '#9fd8ff') {
+    if (!root || !bar || !(from > to) || reduce()) return;
+    const r = pos(bar), x0 = r.x - r.w / 2 + r.w * to, x1 = r.x - r.w / 2 + r.w * from;
+    const cols = ['#e8f6ff', '#9fd8ff', '#ffd1e6', '#ffffff', tint];
+    const n = Math.max(7, Math.min(26, Math.round((x1 - x0) / 3.5) + 6));
+    for (let i = 0; i < n; i++) add({ type: 'crystal', x: x0 + Math.random() * (x1 - x0), y: r.y + rnd(-r.h / 3, r.h / 3),
+      vx: rnd(-2.2, 2.2), vy: rnd(-3.5, -1), g: .16, drag: .99, rot: rnd(0, 6.3), vr: rnd(-.15, .15), max: rnd(800, 1200), size: rnd(3, 6), color: pick(cols), ph: rnd(0, 9) });
+    add({ type: 'ring', x: (x0 + x1) / 2, y: r.y, r: 50, max: 380, color: '#bfe6ff', w: 3 });
+  }
   /** Energy drawn in toward the caster just before release. */
   function gather(el, colors, n = 22, ms = 260) {
     if (!el) return; const c = pos(el);
@@ -232,6 +246,15 @@
       else if (p.type === 'hex') { cx.strokeStyle = p.color; cx.fillStyle = p.fill; cx.lineWidth = 2; const R = p.r * Math.min(1, p.life / 150); cx.beginPath();
         for (let j = 0; j < 6; j++) { const a = Math.PI / 3 * j + Math.PI / 6; cx[j ? 'lineTo' : 'moveTo'](p.x + Math.cos(a) * R, p.y + Math.sin(a) * R); }
         cx.closePath(); cx.fill(); cx.stroke(); }
+      else if (p.type === 'crystal') {                 // HP-loss crystal shard: spins, falls, glints
+        p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx * dt / 16; p.y += p.vy * dt / 16; p.rot += p.vr * dt / 16;
+        const life = p.life / p.max; cx.globalAlpha = life > .65 ? 1 - (life - .65) / .35 : 1;
+        const z = p.size; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot);
+        cx.beginPath(); cx.moveTo(0, -z * 1.6); cx.lineTo(z * .8, 0); cx.lineTo(0, z * 1.2); cx.lineTo(-z * .7, -z * .2); cx.closePath();
+        const g = cx.createLinearGradient(-z, -z, z, z); g.addColorStop(0, '#ffffff'); g.addColorStop(.5, p.color); g.addColorStop(1, p.color + '88');
+        cx.fillStyle = g; cx.fill(); cx.lineWidth = .8; cx.strokeStyle = '#ffffffcc'; cx.stroke();
+        if (Math.sin(p.life / 70 + p.ph) > .85) { cx.globalCompositeOperation = 'lighter'; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(0, -z * .4, z * .5, 0, 7); cx.fill(); cx.globalCompositeOperation = 'source-over'; }
+        cx.restore(); }
     }
     cx.globalAlpha = 1;
     // Decaying sine instead of random jitter: reads as weight, not noise.
@@ -407,5 +430,5 @@
     else if (kind === 'roar') { await anim(from, [{ transform: 'none' }, { transform: 'scale(1.15)' }, { transform: 'none' }], 500); for (let k = 0; k < 3; k++) { ring(a.x, a.y, '#ff8a7a', 160, 600, 5); await wait(120); } shake(8, 400); await onHit(0); }
   }
 
-  window.CDFX = { mount, unmount, pop, hitStop, bloom, gather, rush, comboCount: () => combo, skill, monster, damage, heal, status, banner, cutin, charging, shake, flash, burst, ring, projectile, pos, resetCombo, ELEMENTS: Object.keys(EL) };
+  window.CDFX = { mount, unmount, pop, hitStop, bloom, gather, crystal, rush, comboCount: () => combo, skill, monster, damage, heal, status, banner, cutin, charging, shake, flash, burst, ring, projectile, pos, resetCombo, ELEMENTS: Object.keys(EL) };
 })();
