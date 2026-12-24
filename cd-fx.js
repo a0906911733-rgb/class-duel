@@ -100,7 +100,7 @@
   `;
 
   // ───────── 內部狀態 ─────────
-  let root, stage, cv, cx, layers = {}, P = [], shakeAmt = 0, shakeT = 0, shakeMax = 1, shakePh = 0, last = 0, combo = 0, chain = { n: 0, sum: 0 }, rushK = 1;
+  let power = 1, root, stage, cv, cx, layers = {}, P = [], shakeAmt = 0, shakeT = 0, shakeMax = 1, shakePh = 0, last = 0, combo = 0, chain = { n: 0, sum: 0 }, rushK = 1;
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches ||
     document.body.classList.contains('v3-reduced-motion');
   const speed = () => (Number(document.documentElement.dataset.battleSpeed) || 1) * rushK;
@@ -165,14 +165,30 @@
   }
 
   // ───────── 粒子 ─────────
-  function add(p) { if (P.length>240 || (reduce() && P.length>24) || document.body.classList.contains('v3-no-particles')) return; wake(); P.push(Object.assign({ life: 0, max: 500, size: 4, vx: 0, vy: 0, g: 0, drag: 1, type: 'dot', color: '#fff' }, p)); }
+  function add(p) { if (P.length>320 || (reduce() && P.length>24) || document.body.classList.contains('v3-no-particles')) return; wake(); P.push(Object.assign({ life: 0, max: 500, size: 4, vx: 0, vy: 0, g: 0, drag: 1, type: 'dot', color: '#fff' }, p)); }
   function burst(x, y, o = {}) {
-    const n = reduce() ? Math.ceil((o.n || 20) / 3) : (o.n || 20);
+    // During a player skill everything is a little denser and bigger (power = 1.6).
+    const n = reduce() ? Math.ceil((o.n || 20) / 3) : Math.round((o.n || 20) * power);
     for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2), s = rnd(o.min || 1, o.speed || 6);
       add({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s + (o.up || 0), max: rnd(300, o.life || 700), size: rnd(1.5, o.size || 4),
         color: Array.isArray(o.color) ? o.color[i % o.color.length] : (o.color || '#fff'), g: o.g || 0, drag: o.drag || .94, type: o.type || 'dot' }); }
   }
-  const ring = (x, y, color, r = 80, max = 450, w = 4) => add({ type: 'ring', x, y, r, max, color, w });
+  const ring = (x, y, color, r = 80, max = 450, w = 4) => add({ type: 'ring', x, y, r: r * (power > 1 ? 1.25 : 1), max, color, w: w * (power > 1 ? 1.3 : 1) });
+  /** Soft additive glow that swells and fades at a point: the "bloom" behind a strong hit. */
+  function bloom(x, y, color, r = 90, ms = 380) {
+    if (reduce() || !root) return;
+    const d = document.createElement('div');
+    d.style.cssText = `position:absolute;left:${x - r}px;top:${y - r}px;width:${r * 2}px;height:${r * 2}px;border-radius:50%;pointer-events:none;z-index:8999;mix-blend-mode:screen;background:radial-gradient(circle,#fff 0,${color} 28%,${color}55 46%,transparent 66%)`;
+    root.appendChild(d);
+    d.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: .95, transform: 'scale(1)', offset: .25 }, { opacity: 0, transform: 'scale(1.45)' }], { duration: ms / speed(), easing: 'ease-out' }).finished.then(() => d.remove(), () => d.remove());
+  }
+  /** Energy drawn in toward the caster just before release. */
+  function gather(el, colors, n = 22, ms = 260) {
+    if (!el) return; const c = pos(el);
+    for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2), d = rnd(60, 110), f = ms / 16;
+      add({ type: 'spark', x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d, vx: -Math.cos(a) * d / f, vy: -Math.sin(a) * d / f, max: ms, size: rnd(2, 4.5), color: colors[i % colors.length] }); }
+    ring(c.x, c.y, colors[0], 70, ms, 3);
+  }
   const slash = (x, y, ang, len, color, w = 7, max = 260) => add({ type: 'slash', x, y, ang, len, color, w, max });
   function bolt(x1, y1, x2, y2, color = '#fff27a', max = 260) {
     const pts = [[x1, y1]]; for (let i = 1; i < 9; i++) { const t = i / 9; pts.push([x1 + (x2 - x1) * t + rnd(-22, 22), y1 + (y2 - y1) * t]); }
@@ -342,7 +358,8 @@
   async function skill(o) {
     const el = EL[o.element] ? o.element : '光', C = EL[el], style = o.style || C.style, kind = o.kind || 'attack';
     const from = o.from, to = o.to, hits = o.hits || (kind === 'multi' ? 3 : kind === 'ult' ? 5 : 1), onHit = o.onHit || (() => {});
-    resetCombo(); chain = { n: 0, sum: 0 };
+    resetCombo(); chain = { n: 0, sum: 0 }; power = 1.6;
+    try {
     if (kind === 'guard') { await cast(from); const c = pos(to||from);
       if (el === '火') for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; add({ type: 'flame', x: c.x + Math.cos(a) * c.w * .7, y: c.y + Math.sin(a) * c.h * .6, vy: -1.5, size: 6, color: C.c[1], max: 700 }); }
       else { hex(c.x, c.y, Math.max(c.w, c.h) * .65, C.c[0], 'rgba(160,210,255,.14)'); ring(c.x, c.y, C.c[0], 90, 500); }
@@ -352,20 +369,27 @@
       ring(c.x, c.y, C.c[0], 100, 500, 5); burst(c.x, c.y, { n: 24, color: C.c, type: 'spark', speed: 5, up: -2 }); await onHit(0); return; }
     if (kind === 'ult') { await cutin(o.name || '奧義', { element: el, face: o.face || '' }); if (el === '暗' || el === '雷') layers.dark.style.opacity = 1; if (el === '水') layers.frost.style.opacity = 1; }
     const melee = style === 'melee';
-    if (melee) { await windUp(from); dash(from, to); await wait(220); } else await cast(from);
+    if (melee) { await windUp(from); dash(from, to); await wait(220); }
+    else { gather(from, C.c); bloom(pos(from).x, pos(from).y, C.c[0], 70, 420); await cast(from); }
     for (let i = 0; i < hits; i++) {
       const a = pos(from), b = pos(to), heavy = kind === 'heavy' || (kind === 'ult' && i === hits - 1);
       if (el === '火' && kind === 'ult' && i === hits - 1) {           // 火的奧義最後一擊：隕石
         await projectile({ x: b.x + 160, y: -40 }, b, { color: '#ff5a1a', size: 28, dur: 600, arc: 0, trailColor: '#ffb07a' });
         flash('#fff', .9, 260); burst(b.x, b.y, { n: 80, color: ['#fff', ...C.c], type: 'flame', speed: 13, size: 9, drag: .92 });
       } else await impact(el, a, b, i, hits, heavy);
-      if (heavy) { flash(C.c[0], .4, 160); shake(kind === 'ult' ? 14 : 9, 340); ring(b.x, b.y, C.c[0], 150, 450, 6); }
+      // Every hit gets an elemental bloom, a tinted screen pulse and a second wave of element particles.
+      bloom(b.x, b.y, C.c[0], heavy ? 130 : 95, heavy ? 480 : 360);
+      flash(C.c[0], heavy ? .4 : .14, heavy ? 160 : 110);
+      burst(b.x, b.y, { n: heavy ? 26 : 14, color: C.c, type: el === '火' ? 'flame' : 'spark', speed: heavy ? 10 : 7, size: 5, drag: .9 });
+      ring(b.x, b.y, C.c[1] || C.c[0], heavy ? 120 : 75, heavy ? 420 : 280, heavy ? 5 : 3);
+      if (heavy) { shake(kind === 'ult' ? 14 : 9, 340); ring(b.x, b.y, C.c[0], 150, 450, 6); setTimeout(() => root && ring(b.x, b.y, '#fff', 190, 420, 2), 80 / speed()); }
       await onHit(i);
       // Multi-hits speed up 180 → 140 → 110ms, then the last one lingers a beat.
       await wait(kind === 'ult' ? 120 : hits > 1 ? (i === hits - 1 ? 120 : Math.max(100, 180 - 40 * i)) : 60);
     }
     if (chain.n > 1 && chain.sum > 0 && to) pop(to, chain.sum + '<small>' + T('總傷害', 'TOTAL') + '</small>', 't', 0);
     if (kind === 'ult') { layers.dark.style.opacity = 0; layers.frost.style.opacity = 0; }
+    } finally { power = 1; }
   }
 
   /** 怪物招式：'bite' 撲咬、'spit' 吐射、'spore' 孢子、'charge' 蓄力、'slam' 猛撞、'roar' 咆哮 */
@@ -383,5 +407,5 @@
     else if (kind === 'roar') { await anim(from, [{ transform: 'none' }, { transform: 'scale(1.15)' }, { transform: 'none' }], 500); for (let k = 0; k < 3; k++) { ring(a.x, a.y, '#ff8a7a', 160, 600, 5); await wait(120); } shake(8, 400); await onHit(0); }
   }
 
-  window.CDFX = { mount, unmount, pop, hitStop, rush, comboCount: () => combo, skill, monster, damage, heal, status, banner, cutin, charging, shake, flash, burst, ring, projectile, pos, resetCombo, ELEMENTS: Object.keys(EL) };
+  window.CDFX = { mount, unmount, pop, hitStop, bloom, gather, rush, comboCount: () => combo, skill, monster, damage, heal, status, banner, cutin, charging, shake, flash, burst, ring, projectile, pos, resetCombo, ELEMENTS: Object.keys(EL) };
 })();

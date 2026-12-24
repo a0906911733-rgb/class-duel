@@ -534,3 +534,16 @@ html[data-battle-speed="2"] .fx-label,html[data-battle-speed="2"] .fx-casting,ht
 .vitals .meter>span{z-index:1}
 @media(prefers-reduced-motion:reduce){:is(.journey,.battle) :is(.combatHeroImg,.art.monster),.danger .meter{animation:none!important}}
 .v3-reduced-motion :is(.journey,.battle) :is(.combatHeroImg,.art.monster),.v3-reduced-motion .danger .meter{animation:none!important}
+/* Hero as a small framed window (matches the monster medallion) instead of a full-body figure. */
+html #root .moonField .unit .frame.heroTallFrame{
+  order:2!important;flex:0 0 auto!important;align-self:center!important;margin:auto!important;
+  width:min(94%,26dvh,200px)!important;aspect-ratio:4/5!important;height:auto!important;
+  border-radius:18px!important;overflow:hidden!important;border:2px solid #ffe2a0!important;
+  box-shadow:0 0 0 3px #492326,0 0 0 4px #faaf50,0 0 0 8px #300e2377,0 5px 24px 10px #1f0917d9!important;
+  background:radial-gradient(circle at 50% 30%,#4a2a5c,#1a0d22 75%)!important;isolation:isolate
+}
+html #root .moonField .unit .frame.heroTallFrame:after{display:none!important}
+html #root .moonField .unit .frame.heroTallFrame img.combatHeroImg{
+  inset:0!important;height:100%!important;width:100%!important;object-fit:cover!important;object-position:50% 8%!important;
+  transform-origin:50% 30%
+}
