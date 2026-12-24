@@ -314,7 +314,7 @@ function apply(g,key,r,depth=0,cue){
         if(j===0&&qv3c?.defReduce)raw=Math.max(1,raw-qv3c.defReduce);
         const n=element(g,p,q,raw),pierceAdd=(j===0&&v3c?.pierceBonus)?v3c.pierceBonus:0,blocked=f.pierce?0:Math.min(q.ar,n);
         if(pierceAdd){q.hp-=pierceAdd;bleed+=pierceAdd;total+=pierceAdd;}
-        if(cue)cue.hits.push({amount:Math.min(Math.max(q.hp,0),n-blocked),block:blocked,edge:n>raw});
+        if(cue)cue.hits.push({amount:Math.min(Math.max(q.hp,0),n-blocked),block:blocked,edge:n>raw,crit:j===0&&isCrit});
         q.ar-=blocked;q.hp-=n-blocked;bleed+=n-blocked;total+=n;
       }
       hit=total>0;

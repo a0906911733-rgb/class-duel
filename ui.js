@@ -58,8 +58,11 @@ async function act(op,body={},quiet=false){
  if(drawing){modal.close();FX.beginSummon()}
  try{
   const b={op,id:S?.room?.id||'',seq:S?.room?.seq||0,round:S?.room?.round,rev:S?.me?.rev,...body};
-  const next=await window.LocalEngine.dispatch(b);
+  const visuals=[];
+  const next=await window.LocalEngine.dispatch(b,visuals);
   if(next.error){if(drawing)FX.abort();notify(next.error);return}
+  // Resolve once. Keep the old board until the recorded impacts are shown.
+  const presented=await window.BattleShow?.play(snapshot?.room,next.room,op,visuals);
   oldRoom=S?.room;S=next;
   if(S.meta){for(const c of S.meta.classes){const v3=window.V3Heroes?.getById?.(c.id);if(v3){c.el=v3.element;c.v3El=v3.element;c.v3=v3;}C[c.id]=c;}Object.assign(K,S.meta.cards)}
 
@@ -76,7 +79,7 @@ async function act(op,body={},quiet=false){
   }
   render();
   syncGameplayState();
-  const rewardDelay=FX.transition(snapshot,S,op);
+  const rewardDelay=FX.transition(snapshot,S,op,presented);
   window.StoryPlayer?.after(S.room,op,rewardDelay);
   const g=S.room?.game,i=S.room?.mine;
   // Mobile combat (<=680px): skip the matchup toast — it covered the enemy intent pill at 390x844.
@@ -338,6 +341,7 @@ function render(){
  else if(!refreshBattle(r))root.innerHTML=header()+(!r?selection():r.shield||r.phase==='wait'?waiting(r):r.phase==='pick'?selection(true):battle(r));
  if(['bot','hunt'].includes(r?.mode)&&r.phase==='play'&&r.game.cur===1)botTimer=setTimeout(()=>act('bot'),950);
  if(typeof syncTutorialHighlight==='function')syncTutorialHighlight();
+ window.BattleShow?.mount(r);
  syncHeaderUi();
  syncGameplayState();
 }
@@ -429,7 +433,7 @@ async function handle(a,x){
  if(busy||FX.busy()||window.StoryPlayer?.isOpen())return;
  if(a==='retry'){act('state');return}
  if(!S)return;
- if(adventureAction(a,n))return;
+ const adventure=adventureAction(a,n);if(adventure)return adventure;
  switch(a){
   case 'settings':FX.options();break;
   case 'lang':window.I18n?.setLang(x);oldRoom=null;render();FX.options();break;
@@ -503,7 +507,7 @@ async function handle(a,x){
   case 'pick':act('pick',{cl:sel});break;
   case 'leave':case 'reveal':case 'claim':act(a);break;
   case 'play':if(window._arenaSelCard!==n){window._arenaSelCard=n;render();break;}
-  case 'playConfirm':window._arenaSelCard=-1;FX.remember(n);act('play',{index:n});break;
+  case 'playConfirm':window._arenaSelCard=-1;FX.remember(n);return act('play',{index:n});
   case 'playCancel':window._arenaSelCard=-1;render();break;
   case 'giveup':dialog(S.room.quest!=null?T('確定撤退？','Retreat?'):T('確定認輸？','Forfeit?'),'<p>'+(S.room.quest!=null?T('本局撤退不獲得獎勵。','Retreating earns no rewards.'):T('本局將立即結束。','End this battle now?'))+'</p><div class="two">'+btn('close',T('繼續遊戲','Keep Fighting'))+btn('confirm',T('確認','Confirm'))+'</div>');break;
   case 'confirm':act('giveup');break;

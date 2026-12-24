@@ -9,7 +9,7 @@ Codex 和 Claude 共用。做完一步就打勾，並在底下寫一行：做了
 
 ## 程式接入（Codex）
 
-- [ ] 1. 戰鬥演出：接 `codex-handoff/04-戰鬥演出/cd-fx.js`，出牌與怪物行動改播動畫
+- [x] 1. 戰鬥演出：接 `codex-handoff/04-戰鬥演出/cd-fx.js`，出牌與怪物行動改播動畫
 - [ ] 2. 血條：換成玻璃藥水管血條與護甲盾牌（`05-血條與打擊特效`）
 - [ ] 3. 戰鬥畫面版面：怪物在上、玩家在下、分色手牌、意圖標籤（參考 `06-參考示範/battle-v2-版面示範.html`）
 - [ ] 4. 開場頁面：換成 `01-開場頁面/title.html`
@@ -30,3 +30,4 @@ Codex 和 Claude 共用。做完一步就打勾，並在底下寫一行：做了
 
 - Claude：放上交接資料，建立 `AGENTS.md` 與 `TODO.md`。
 - Codex 第 0 步：匯入戰鬥演出接入前的 V3.4.1（來源 `a9ee3d1`），含 `index.html`、JS、CSS、212 張 WebP、遊戲資料與測試。執行 `python3 -m http.server 8765 --bind 127.0.0.1`，開啟 http://127.0.0.1:8765/ 測試載入及進入戰鬥。
+- Codex 第 1 步：接入 `cd-fx.js` 和 `battle-show.js`，調整 `index.html`、`ui.js`、`adventure.js`、`moon-v3.js`、`fx.js`、`local-engine.js`、`rules.js`，更新 `tests/battle-show.py`、`tests/guide.py`。以 390×844 出牌，檢查連擊、護甲、魔物回合、連點鎖定及減少動態效果。執行 `python3 tests/battle-show.py results/battle` 可重測。

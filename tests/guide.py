@@ -49,6 +49,7 @@ with sync_playwright() as pw:
  print('step before end',e('MoonGuide.step'))
  tap('.endTurnBtn')
  wait(800)
+ p.wait_for_function("!window.BattleShow?.playing && document.querySelector('#moonGuide')?.innerText.includes('7/7')")
  shot('6-guide')
  print(e('[S.room.phase,MoonGuide.step,MoonGuide.reward,document.querySelector("#moonGuide").innerText]'))
  assert e("S.room.phase==='play' && MoonGuide.step===7 && MoonGuide.reward===300")
