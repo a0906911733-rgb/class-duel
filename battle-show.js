@@ -38,12 +38,13 @@ window.BattleShow = (() => {
     return card.d>=top ? 'heavy' : 'attack';
   }
 
+  // Unknown move names fall back to the light 'bite', not the heavy 'slam'.
   function moveFor(intent) {
     if (/孢|毒|蛛絲/.test(intent.name) || intent.debuff==='poison') return 'spore';
     if (/咆哮|嚎叫|爆發|石殼|分裂|鎧/.test(intent.name)) return 'roar';
     if (/吐息|焰|噴|吐射|黏液|蛛網/.test(intent.name)) return 'spit';
-    if (/牙|咬|爪|撲/.test(intent.name)) return 'bite';
-    return 'slam';
+    if (intent.big || /拳|錘|壓|彈跳|撞|踏/.test(intent.name)) return 'slam';
+    return 'bite';
   }
 
   // Reflect the engine's recorded values in the existing meters on contact.

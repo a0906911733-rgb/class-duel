@@ -229,7 +229,7 @@
     d.style.left=Math.max(54,Math.min(root.clientWidth-54,c.x+dx))+'px';
     const lane=[...root.querySelectorAll('.cdfx-float')].filter(x=>x.unit===el).length;
     d.unit=el;
-    d.style.top=Math.max(54,c.y-Math.min(28,c.h*.18))+(lane%3)*28+'px';
+    d.style.top=Math.max(54,c.y-Math.min(28,c.h*.18))+(lane%3)*40+'px';
     root.appendChild(d); setTimeout(() => d.remove(), 900/speed());
   }
   function hitFlash(el) { if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; el.classList.remove('cdfx-hit'); void el.offsetWidth; el.classList.add('cdfx-hit'); }
@@ -237,7 +237,7 @@
   /** 對 target 顯示傷害：跳字、閃白、擊退、火花、震動。由遊戲在扣血後呼叫。 */
   async function damage(target, amount, { crit = false, weak = false, blocked = 0, from = null, isPlayer = false, heavy = false } = {}) {
     const c = pos(target);
-    if (blocked) { pop(target, '格擋 ' + blocked, 'b', amount ? -20 : 0); burst(c.x, c.y - 10, { n: 12, color: '#9fd8ff', type: 'spark', speed: 6 }); ring(c.x, c.y, '#8fd0ff', 70, 300); }
+    if (blocked) { pop(target, '格擋 ' + blocked, 'b', 0); burst(c.x, c.y - 10, { n: 12, color: '#9fd8ff', type: 'spark', speed: 6 }); ring(c.x, c.y, '#8fd0ff', 70, 300); }
     if (amount > 0) {
       const big = crit || weak;
       pop(target, (crit ? '暴擊 ' : '') + '-' + amount + (weak ? '<small>剋制！</small>' : ''), big ? 'c' : 'n', blocked ? 20 : 0);
