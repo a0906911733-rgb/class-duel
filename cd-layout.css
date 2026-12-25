@@ -276,3 +276,131 @@ html #root main.journey .hand .playCard[data-kind] b.cardName{
 @keyframes cdQuake{0%,100%{transform:none}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-4px,3px)}80%{transform:translate(2px,-1px)}}
 body.v3-reduced-motion .cdReveal *,body.v3-reduced-motion .cdReveal{animation:none!important}
 body.v3-reduced-motion .cdPillar,body.v3-reduced-motion .cdSparks,body.v3-reduced-motion .cdFlash{display:none}
+
+/* ===== 策略玩法：月相／相剋列、印記、職業資源、卡牌標示 ===== */
+#root main.journey .tacBar{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:3px;width:calc(100% - 20px);margin:2px auto 0;padding:4px 8px;border-radius:10px;flex:none;
+  background:linear-gradient(#1a1430e6,#0d0a1ce6);border:1px solid #f1c98366;color:#f6e9cf;font-size:12px;line-height:1.2}
+#root main.journey .tacBar:focus-visible{outline:2px solid #ffe3a0;outline-offset:2px}
+.tacBar .tRow{display:flex;align-items:center;justify-content:center;gap:6px;position:relative;white-space:nowrap}
+.tacBar s{text-decoration:none;opacity:.5}
+.tacBar i,.tacBar em,.tacBar u{font-style:normal;text-decoration:none}
+.tMoon{display:inline-flex;align-items:center;gap:3px;opacity:.6}
+.tMoon.now{opacity:1;font-weight:800;color:#ffe7a8;font-size:13px}
+.tMoon.now b{filter:drop-shadow(0 0 5px #ffe7a8)}
+.tMoon u{color:#ffd36a}
+.tacBar q{quotes:none;position:absolute;right:0;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;border:1px solid #f1c98388;font-size:11px;font-weight:800}
+.tacBar q::before,.tacBar q::after{content:none}
+.tacBar .pairs{justify-content:space-between;gap:2px}
+.tPair{display:grid;justify-items:center;gap:1px;flex:1;padding:2px 0;border-radius:7px;font-size:11px}
+.tPair b{font-weight:400;font-size:12px;display:inline-flex;align-items:center;gap:1px}
+.tPair b s{font-size:9px}
+.tPair.live{background:#ffcf5a2b;box-shadow:inset 0 0 0 1px #ffd36a;color:#ffe7a8;font-weight:800}
+.tChips{display:flex;flex-wrap:wrap;gap:4px}
+.tChip{font-size:12px;line-height:1.25;padding:2px 7px;border-radius:8px;background:#0007;border:1px solid #ffffff2e;color:#f6e9cf}
+.tChip.mark{border-color:#ffd36a;color:#ffe7a8;font-weight:700}
+.tChip.hot{color:#ffc09a}.tChip.zap{color:#fff3a2}
+.tMech{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;color:#d9e6ff}
+.tMech small{font-weight:800;color:#ffe3a0!important;margin-right:2px}
+.tMech i{width:11px;height:11px;border-radius:50%;border:1px solid #ffe3a0aa;background:#0006}
+.tMech i.on{background:radial-gradient(circle at 35% 30%,#fff6cf,#ffb93d);box-shadow:0 0 7px #ffb93d}
+.tMech .rdy{color:#ffd36a;text-shadow:0 0 8px #ffb93d}
+#root main.journey .hand .playCard .tEl{position:absolute;left:7px;top:7px;z-index:4;font-size:15px;line-height:1;filter:drop-shadow(0 1px 2px #000)}
+#root main.journey .hand .playCard .tTag{position:absolute;right:6px;top:7px;z-index:4;font:800 11px/1 system-ui,sans-serif;padding:3px 5px;border-radius:6px;background:#ffd36a;color:#2a1405;white-space:nowrap}
+#root main.journey .hand .playCard .tTag.moon{background:#dfe6ff;color:#1b1f45}
+#root main.journey .hand .playCard .tUp{position:absolute;left:9px;right:9px;bottom:6px;z-index:4;display:flex;gap:2px;height:3px}
+#root main.journey .hand .playCard .tUp i{flex:1;border-radius:2px;background:#ffffff26}
+#root main.journey .hand .playCard .tUp i.on{background:#ffd36a}
+#root main.journey .hand .playCard.tMoonlit[data-kind]:not(:disabled){box-shadow:0 0 0 1px #3a0a12,0 0 0 3px #12040a,0 0 0 4px #b9c6ff,0 0 14px #b9c6ff66!important}
+#root main.journey .hand .playCard.tReact[data-kind]:not(:disabled){box-shadow:0 0 0 1px #3a0a12,0 0 0 3px #12040a,0 0 0 4px #ffd36a,0 0 18px #ffb93d99!important}
+#root main.journey .hand .playCard.tCurse[data-kind]{--gk:#b48cff;background:radial-gradient(circle at 50% 40%,#2a1044,#07030f 72%)!important}
+#root main.journey .hand .playCard.tAwake .cardName{color:#ffe08a!important;text-shadow:0 0 8px #ffb93d!important}
+#root .cardSheet .tacLine{color:#ffe7a8;font-size:14px;line-height:1.45}
+#root main.journey .mullBtn{border:1px solid #f1c98388!important;border-radius:6px!important;background:#1a1430!important;color:#ffe7a8!important}
+.tHelp h3{margin:16px 0 4px}.tHelp h3:first-child{margin-top:0}.tHelp p{margin:0 0 8px;line-height:1.6}
+.tHelpPair{display:flex;gap:10px;align-items:center;padding:8px 10px;margin-bottom:5px;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff1f}
+.tHelpPair.live{border-color:#ffd36a;background:#ffcf5a22}
+.tHelpPair>b{flex:none;width:9.5em}.tHelpPair span{font-size:14px;line-height:1.4}.tHelpPair strong{display:block;color:#ffe08a}
+.rivalArt{overflow:hidden}.rivalArt .rivalImg{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+/* fit: the tactics strip takes ~58px, so the panels give it back */
+html #root main.journey.solo .moonField{gap:34px!important;padding:4px 10px 2px!important}
+html #root main.journey.solo .moonField #f2.enemy.pane{padding:8px 10px!important;grid-template-columns:minmax(0,1fr) 36%!important}
+html #root main.journey.solo .moonField #f2.enemy.pane::after{bottom:-35px!important}
+html #root main.journey.solo .moonField .team::before{top:-19px!important}
+html #root main.journey.solo .moonField .team>.unit:only-child{padding:8px 10px!important;grid-template-columns:34% minmax(0,1fr)!important}
+html #root main.journey.solo .moonField .team>.unit:only-child .frame.heroTallFrame{aspect-ratio:1/1!important}
+html #root main.journey.solo .moonField .enemyInfo{gap:4px!important}
+#root main.journey .enemyInfo .tChips{min-height:24px;flex-wrap:nowrap;overflow:hidden}
+#root main.journey .enemyInfo .tChip{white-space:nowrap;font-size:11.5px;padding:2px 5px}
+html #root main.journey .hand .playCard[data-kind] .tEl{position:absolute!important;left:6px!important;top:6px!important;right:auto!important;bottom:auto!important;width:auto!important;height:auto!important;margin:0!important;font-size:15px!important}
+html #root main.journey .hand .playCard[data-kind] .tTag{position:absolute!important;right:auto!important;left:50%!important;top:24px!important;transform:translateX(-50%);width:auto!important;height:auto!important;margin:0!important;font-size:11px!important}
+html #root main.journey .hand .playCard[data-kind] .tUp{position:absolute!important;left:9px!important;right:9px!important;top:auto!important;bottom:5px!important;width:auto!important;height:3px!important;margin:0!important}
+@media (min-height:800px){
+  html #root main.journey.solo .moonField #f2.enemy.pane{grid-template-columns:minmax(0,1fr) 40%!important}
+  html #root main.journey.solo .moonField .team>.unit:only-child{grid-template-columns:38% minmax(0,1fr)!important}
+  html #root main.journey.solo .moonField .team>.unit:only-child .frame.heroTallFrame{aspect-ratio:8/9!important}
+}
+/* iPhone Safari with its toolbars showing: about 660px tall */
+@media (max-height:740px){
+  html #root main.journey.solo .moonField{gap:26px!important}
+  html #root main.journey.solo .moonField #f2.enemy.pane{padding:6px 10px!important;grid-template-columns:minmax(0,1fr) 31%!important}
+  html #root main.journey.solo .moonField #f2.enemy.pane::after{bottom:-31px!important;font-size:21px}
+  html #root main.journey.solo .moonField .team::before{top:-15px!important}
+  html #root main.journey.solo .moonField .team>.unit:only-child{padding:6px 10px!important;grid-template-columns:28% minmax(0,1fr)!important}
+  html #root main.journey.solo .moonField #f2 .enemyInfo>small{display:none!important}
+  html #root main.journey.solo .moonField .enemyInfo .tell{padding:4px 8px!important}
+  html #root main.journey.solo .moonField .unitText{gap:3px!important}
+  html #root main.journey.solo .tipLine{display:none!important}
+  html #root main.journey.solo .battleHint{padding:2px 8px!important;font-size:12px!important}
+}
+
+/* ===== 月光賭桌 ===== */
+#wagerDlg{width:min(94vw,520px);max-height:92dvh;padding:0;border:0;background:none;color:#f8efda}
+.wPanel .v3PBody{padding:12px 14px 18px}
+.wPanel h3{margin:16px 0 4px;font-size:16px}
+.wTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 14px 0}
+.wTabs button{min-height:42px;border-radius:10px;border:1px solid #f1c98344;background:#151230;color:#e9dcc3;font-weight:700}
+.wTabs button[aria-pressed=true]{background:linear-gradient(#f3d994,#c79b4a);color:#241a08}
+.wNote{margin:4px 0 8px;font-size:14px;line-height:1.55}.wNote.dim{opacity:.78;font-size:13px}.wNote.warn{color:#ffc09a}
+.wRelic{display:flex;align-items:center;gap:9px;text-align:left;min-width:0;flex:1}
+.wIco{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:22px;background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--rc) 45%,#120d24),#0d0a1c 80%);border:1.5px solid var(--rc);box-shadow:0 0 10px color-mix(in srgb,var(--rc) 40%,transparent)}
+.wTxt{display:grid;gap:1px;min-width:0}.wTxt b{font-size:15px;color:#fff6e4}.wTxt small{font-size:12px;color:var(--rc)}.wTxt em{font-style:normal;font-size:13px;color:#e2d8ee;line-height:1.35}
+.wRelic u{margin-left:auto;flex:none;text-decoration:none;font-size:12px;color:#ffe3a0}
+.wOpp{display:flex;gap:12px;align-items:center;width:100%;margin-top:8px;padding:10px;text-align:left;border-radius:14px;border:1px solid #f1c98355;background:linear-gradient(120deg,#2a1c4a,#120d24);color:inherit}
+.wFace{flex:none;width:76px;height:92px;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 34%,#9b7fc4,#4b3274 45%,#1b1030)}
+.wBust{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.wOppTxt{display:grid;gap:4px;min-width:0;flex:1}.wOppTxt>b{font-size:16px}.wOppTxt>small{font-size:13px;opacity:.85}
+.wBack{background:none;border:0;color:#ffe3a0;min-height:40px;padding:0 6px 0 0;font-size:15px}
+.wScale{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}.wScale>div{display:grid;gap:5px;text-align:center}.wScale>i{font-style:normal;font-size:28px}
+.wRelic.tall{flex-direction:column;text-align:center;padding:10px 6px;border-radius:14px;border:1px solid var(--rc,#555);background:#0d0a1ccc;min-height:148px;justify-content:center}.wRelic.tall .wIco{width:54px;height:54px;font-size:30px}
+.wHeroes{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}
+.wHero{flex:none;width:72px;padding:4px;border-radius:12px;border:1.5px solid #ffffff2a;background:#151230;color:inherit}.wHero .wBust{height:66px;border-radius:8px;background:radial-gradient(circle at 50% 34%,#9b7fc4,#1b1030)}
+.wHero small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}.wHero.on{border-color:#ffd36a;box-shadow:0 0 10px #ffb93d66}
+.wList{display:grid;gap:7px}
+.wPick,.wRow{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid #ffffff24;background:#151230;color:inherit;width:100%;box-sizing:border-box}
+.wPick.on{border-color:#ffd36a;background:#2c2148}.wPick:disabled{opacity:.42}
+.wRow{flex-wrap:wrap}.wActs{display:flex;gap:6px;width:100%}.wActs .v3Btn{flex:1;min-height:40px}
+.wBuy{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.wBuy .v3Btn{padding:6px 2px;font-size:13px}
+.wFoot{display:grid!important;grid-template-columns:auto 1fr;gap:8px}.wFoot .v3Btn{min-height:50px}
+.wHold{position:relative;overflow:hidden;min-height:50px;border-radius:12px;border:1px solid #ffe9b0;background:#5a0c18;color:#ffe7c9;font-weight:800;font-size:16px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wHold i{position:absolute;inset:0;background:linear-gradient(90deg,#c79b4a,#ff5a3a);transform:scaleX(0);transform-origin:left;transition:transform .15s}
+.wHold.hold i{transform:scaleX(1);transition:transform 1s linear}.wHold span{position:relative}.wHold:disabled{opacity:.4}
+.wPend{display:grid;gap:8px;padding:16px;border-radius:14px;border:1px solid #ffd36a;background:#2c2148;text-align:center}.wPend .v3Gold{min-height:48px}
+.wLog{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:#151230}.wLog small{display:block;opacity:.8;font-size:13px}.wLog.win>b{color:#7fffc1}.wLog.lose>b{color:#ff9aa8}
+.wEnd{display:grid;gap:8px;margin:8px 0}.wEnd .wRelic{padding:10px;border-radius:12px;border:1px solid var(--rc);background:#0d0a1ccc}
+.wEnd.win .wRelic{animation:cdCardIn .55s .2s cubic-bezier(.2,1.4,.4,1) both}.wEnd.win .wRelic+.wRelic{animation-delay:.4s}
+.wEnd.lose .wRelic{filter:grayscale(1);opacity:.55}
+body.v3-reduced-motion .wEnd .wRelic{animation:none!important}
+html #root .art.monster.rivalArt{background:radial-gradient(circle at 50% 34%,#9b7fc4 0,#4b3274 42%,#1b1030 86%)!important}
+#wagerDlg .wHero{height:auto!important;min-height:104px;display:block}#wagerDlg .wHero .wBust{height:70px!important}
+#wagerDlg .wHero small{color:#f8efda;line-height:1.4}
+/* five and six card hands use small sideways cards */
+html #root main.journey .hand:is(.size5,.size6) .playCard[data-kind] .tTag{left:5px!important;top:auto!important;bottom:9px!important;transform:none!important}
+@media (max-height:740px){html #root main.journey.solo:has(.hand.size5,.hand.size6){--hand-h:138px!important}}
+/* two-hero fights: keep the hand on screen */
+html #root main.journey.withAlly .moonField{gap:30px!important}
+html #root main.journey.withAlly .moonField #f2.enemy.pane{padding:6px 10px!important;grid-template-columns:minmax(0,1fr) 34%!important}
+html #root main.journey.withAlly .moonField #f2.enemy.pane::after{bottom:-33px!important}
+html #root main.journey.withAlly .moonField .team::before{top:-17px!important}
+html #root main.journey.withAlly .moonField .team .frame.heroTallFrame{height:clamp(84px,17dvh,190px)!important;aspect-ratio:auto!important;min-height:0!important}
+html #root main.journey.withAlly .moonField .team .unit{height:auto!important}
+html #root main.journey.withAlly .battleHint{font-size:12px!important;padding:2px 8px!important}

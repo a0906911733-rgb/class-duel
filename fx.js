@@ -780,7 +780,7 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
   }
 
   function expedition(old,state,source){
-    const r=state.room,g=r.game,prior=old?.room,prev=prior?.game,s=Duel.stages[r.quest];
+    const r=state.room,g=r.game,prior=old?.room,prev=prior?.game,s=r.stageData||Duel.stages[r.quest];
     if(!prev||prior.round!==r.round||prior.id!==r.id){
       if(r.phase==='play'&&!entrance(r,s))onTurnStart(r);return
     }
@@ -863,7 +863,7 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
   function transition(old,state,op,presented){
     const r=state.room,g=r?.game,from=source;source=null;
     syncDanger(r);
-    region(g?.enemy?Duel.stages[r.quest]:null);
+    region(g?.enemy?(r.stageData||Duel.stages[r.quest]):null);
     if(old?.room?.id!==r?.id||old?.room?.round!==r?.round||!level||!g){
       serial++;intro?.remove();intro=null;
       screen.querySelectorAll('.fx-turn,.fx-label,.fx-casting,.fx-ghost,.fx-breath').forEach(n=>n.remove())

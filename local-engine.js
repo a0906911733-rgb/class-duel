@@ -4,6 +4,7 @@ window.ENABLE_ONLINE_PVP = false;
 window.LocalEngine = (() => {
   const SAVE_KEY = 'class_duel_save';
   const { C, K, cardCost, stages, chapters, pets, bonds, link, wheel, strong, weak, roster, monsters, mix, draw, protectOpeningHand, startMatch, playCard, finish, bot, project } = Duel;
+  const TX = window.Tactics;
   const META = window.DuelMeta || { pages: {}, classes: [], cards: {}, skills: [], rates: [[6000,3000,850,150,0],[6000,3000,850,150,0],[7000,2500,475,0,25]] };
 
   // Merge skill cards from META into Duel.K immediately
@@ -302,10 +303,11 @@ window.LocalEngine = (() => {
   }
 
   // ---------- QUEST ENGINE (25-stage adventure) ----------
-  function makeQuestUnit(cl) {
+  const stageOf = (r) => r.stageData || stages[r.quest];
+  function makeQuestUnit(cl, fairLv = 0) {
     const c = C[cl];
-    const lv = lvl(cl);
-    const kit = buildKit(cl, false, false);
+    const lv = fairLv || lvl(cl);
+    const kit = buildKit(cl, !!fairLv, false);
     const max = c.h + (lv - 1) * 2 + (kit.v3Combat?.hpBonus || 0);
     const bIdx = kit.pet >= 0 ? link(cl, kit.pet) : -1;
     const same = kit.pet >= 0 && pets[kit.pet][4] === c.el;
@@ -331,7 +333,7 @@ window.LocalEngine = (() => {
     const target = alive.length ? alive[Math.floor(Math.random() * alive.length)] : 0;
     // Enrage starts from Chapter 2 onward only (no Round-12 enrage in Chapter 1)
     const rage = s.ch > 0 && t >= 12 ? (t - 11) * 2 : 0;
-    const isBig = s.boss && t % 4 === 0;
+    const isBig = (s.boss || s.wager) && t % 4 === 0;
     const fl = Math.floor(s.attack);
     const baseAtk = fl + (t % 2 === 0 && (s.attack - fl) >= 0.5 ? 1 : 0);
     let dmg = isBig ? (units.length > 1 ? s.partyBig : s.moves[3]) : baseAtk;
@@ -341,14 +343,13 @@ window.LocalEngine = (() => {
     if (s.index === 10 && t === 1) dmg += 2;
     if (s.index === 13 && t % 3 === 0) dmg += 3;
     if (s.index === 22 && t % 3 === 0) dmg += 4;
-    if (e.wk > 0 && !(s.index === 14 && isBig)) dmg = Math.max(0, dmg - e.wk);
     const pack = (s.index === 9 && e.phase2) ? 2 : 0;
-    const shield = (s.index === 7 && t % 3 === 0) ? 3
+    const shield = s.wager ? (t % 4 === 3 ? 6 : 0) : (s.index === 7 && t % 3 === 0) ? 3
       : (s.index === 11 || s.index === 14) ? (units.length > 1 && s.index === 14 ? 3 : 1)
       : (s.index === 23 && t % 2 === 0) ? 3 : 0;
     const heal = (s.index === 2 && (t === 3 || t === 6)) ? 2
       : (s.index === 18 && t % 3 === 0) ? 4 : 0;
-    const debuff = (s.index === 15 && t % 2 === 0) ? 'poison'
+    const debuff = s.wager ? (t % 4 === 1 && t > 1 ? s.debuff : '') : (s.index === 15 && t % 2 === 0) ? 'poison'
       : ((s.index === 12 || s.index === 16) && t % 3 === 0) ? 'weak'
       : ((s.index === 1 && t % 2 === 0) || s.index === 6) ? 'drain' : '';
     const moveName = isBig ? s.moves[2] : (t % 2 === 0 ? s.moves[1] : s.moves[0]);
@@ -372,6 +373,7 @@ window.LocalEngine = (() => {
       p: units, enemy, next: planEnemyIntent(s, enemy, 1, units),
       won: false, reason: '', last: null, remaining: 20000, seq: 0, events: []
     };
+    TX.initGame(g, s, store.me);
     room = {
       id: 'q' + (roomCounter++), mode: 'quest', quest: questIdx,
       phase: 'play', round: 1, seq: 1, mine: 0, game: g, reward: null,
@@ -380,13 +382,114 @@ window.LocalEngine = (() => {
     spendStamina(questIdx);
   }
 
+  // Direct damage outside a card's own hits (ticks, sprites, class finishers).
+  function strikeEnemy(e, n, partIdx = 0) {
+    const before = e.hp, block = Math.min(e.ar, n), left = n - block;
+    e.ar -= block;
+    if (e.parts) {
+      const pi = e.parts[partIdx] > 0 ? partIdx : (e.parts[0] > 0 ? 0 : 1);
+      e.parts[pi] = Math.max(0, e.parts[pi] - left);
+      e.hp = e.parts[0] + e.parts[1];
+    } else e.hp = Math.max(0, e.hp - left);
+    return { amount: before - e.hp, block, hp: e.hp, ar: e.ar };
+  }
+
+  // ---------- WAGER DUEL (賭注對決, single-player edition) ----------
+  const WG = { LV: 10, DAILY: 10, STREAK: 5, TURNS: 20, CONSOLE: 10,
+    HP: { priest: -6, warrior: -5, spellblade: -5, assassin: -2, summoner: 6, gunslinger: 3, mage: 4, knight: 7 }, // measured with auto-play
+    PRICE: [20, 60, 180, 540], BAG: 80,
+    NAMES: ['夜行貓', '豆花加糖', '失眠的燈塔', '三點半的月', '紙箱騎士', '慢半拍', '不吃香菜', '雨天曬被子', '路過的阿北', '鹽酥雞之神', '忘記存檔', '備用鑰匙'],
+    NAMES_EN: ['Nightcat', 'Extra Sugar', 'Sleepless Lamp', 'Half Past Moon', 'Box Knight', 'Half a Beat', 'No Cilantro', 'Rainy Laundry', 'Passing Uncle', 'Fried Chicken God', 'Forgot to Save', 'Spare Key'] };
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const newRelic = (id) => ({ u: 'r' + Date.now().toString(36) + rnd(1e6).toString(36), id });
+  const byRarity = (r) => TX.RELICS.filter((x) => x.r === r);
+  const pickRelic = (r) => { const a = byRarity(r); return a[rnd(a.length)].id; };
+  function rel() {
+    const m = store.me;
+    if (!m.relics || !Array.isArray(m.relics.bag)) {
+      m.relics = { bag: ['amulet', 'ring', 'dew', 'badge'].map(newRelic), equip: {}, marks: 0, day: '', plays: 0, losses: 0, wins: 0, total: 0, board: [], boardDay: '', log: [], pending: null };
+    }
+    const x = m.relics;
+    if (x.day !== todayStr()) { x.day = todayStr(); x.plays = 0; x.losses = 0; }
+    return x;
+  }
+  const fairValue = (mine, theirs) => mine / theirs >= 0.8 && mine / theirs <= 1.25;
+  const relicLocked = (x, uid) => x.pending?.wager?.stake === uid || Object.values(x.equip).includes(uid);
+  function makeOpp(x, forBag) {
+    let relic;
+    const mine = x.bag.filter((r) => !relicLocked(x, r.u));
+    if (forBag && mine.length) {
+      const m0 = TX.relicOf(mine[rnd(mine.length)].id), near = TX.RELICS.filter((r) => fairValue(m0.v, r.v)), other = near.filter((r) => r !== m0), fit = other.length ? other : near;
+      relic = fit[rnd(fit.length)].id;
+    } else { const q = Math.random(); relic = pickRelic(q < 0.5 ? 0 : q < 0.82 ? 1 : q < 0.96 ? 2 : 3); }
+    const used = new Set(x.board.map((o) => o.n)), names = WG.NAMES.map((_, i) => i).filter((i) => !used.has(i));
+    const busy = new Set(x.board.map((o) => o.hero)), pool = roster.filter((h) => !busy.has(h));
+    return { id: 'o' + rnd(1e9).toString(36), n: names[rnd(names.length)], hero: pool[rnd(pool.length)], relic };
+  }
+  function ensureBoard() {
+    const x = rel();
+    if (x.boardDay !== todayStr()) { x.boardDay = todayStr(); x.board = []; }
+    while (x.board.length < 4) x.board.push(makeOpp(x, x.board.length < 2));
+    return x;
+  }
+  const oppName = (o) => (window.I18n?.isEn?.() ? WG.NAMES_EN : WG.NAMES)[o.n];
+  function startWager(o, cl, stake, practice) {
+    const h = C[o.hero], sk = h.v3?.skills, en = window.I18n?.isEn?.(), nm = (k) => (sk ? (en ? sk[k].nameEn : sk[k].nameZh) : h.n);
+    const mineRelic = stake && rel().bag.find((r) => r.u === stake)?.id;
+    const act2 = sk?.active.kind || '';
+    const s = {
+      wager: true, index: -1, ch: 3, k: 0, boss: false, lv: WG.LV, hero: o.hero, el: h.v3El || h.el, name: oppName(o),
+      hp: Math.round(72 + h.h * 1.5), partyHp: 0, attack: 9, partyBig: 0, moves: [nm('normal'), nm('active'), nm('ultimate'), 18],
+      debuff: /poison|drain|leech/.test(act2) ? 'poison' : 'weak', curse: ['dark', 'void'].includes(TX.norm(h.v3El || h.el)) ? 1 : 0, tip: '', title: '', area: '月光賭桌'
+    };
+    const u = makeQuestUnit(cl, WG.LV);
+    u.max = u.hp = Math.round(24 + u.max * 0.45) + (WG.HP[TX.classOf(cl)] || 0); // squeeze HP gaps between heroes: this mode is about play, not roster
+    const enemy = { el: s.el, max: s.hp, hp: s.hp, ar: 3, dg: 0, ps: 0, wk: 0, skip: 0, phase2: false, parts: null, egg: null, turns: 0 };
+    const g = { quest: true, t: 1, cur: 0, online: false, ai: false, rescued: false, guard: -1, log: [[1, s.name + ' · ' + h.n + ' vs ' + C[cl].n]],
+      p: [u], enemy, next: planEnemyIntent(s, enemy, 1, [u]), won: false, reason: '', last: null, remaining: 20000, seq: 0, events: [] };
+    TX.initGame(g, s, store.me);
+    room = { id: 'w' + Date.now().toString(36), mode: 'quest', quest: -1, stageData: s, wager: { opp: o, stake: stake || null, mine: mineRelic || null, practice: !!practice },
+      phase: 'play', round: 1, seq: 1, mine: 0, game: g, reward: null, adDoubled: false, adRevived: false, adRedrawn: true };
+  }
+  function finishWager(result, reason) { // result: 'win' | 'lose' | 'draw'
+    const x = rel(), w = room.wager, g = room.game;
+    room.phase = 'over'; g.won = result === 'win'; g.reason = reason;
+    const reward = { wager: result, practice: w.practice, marks: 0, theirs: w.opp.relic, mine: w.mine };
+    if (!w.practice) {
+      x.total++;
+      if (result === 'win') { x.wins++; x.losses = 0; x.bag.push(newRelic(w.opp.relic)); }
+      if (result === 'lose') { x.losses++; x.bag = x.bag.filter((r) => r.u !== w.stake); x.marks += WG.CONSOLE; reward.marks = WG.CONSOLE; }
+      x.log.unshift({ at: Date.now(), n: w.opp.n, r: result, mine: w.mine, theirs: w.opp.relic }); x.log.length = Math.min(10, x.log.length);
+      if (result !== 'draw') x.board = x.board.filter((o) => o.id !== w.opp.id);
+    }
+    x.pending = null;
+    ensureBoard();
+    room.reward = reward;
+    persist();
+  }
+  // Relics drop from stage wins: bosses give rare ones, the first boss clear an epic.
+  function dropRelic(s, firstClear) {
+    const x = rel(); if (x.bag.length >= WG.BAG) return null;
+    const q = Math.random();
+    const r = s.boss ? (firstClear ? 2 : q < 0.6 ? 1 : 0) : q < 0.08 ? 1 : q < 0.43 ? 0 : -1;
+    if (r < 0) return null;
+    const it = newRelic(pickRelic(r)); x.bag.push(it); return it.id;
+  }
+
   function applyQuestCard(g, s, unitIdx, cardIdx, allySupport, partIdx, visuals) {
     const p = g.p[unitIdx];
     const ally = g.p[1 - unitIdx];
     const e = g.enemy;
     const key = p.h.splice(cardIdx, 1)[0];
-    const f = K[key];
+    const f = TX.view(p, key);
     if (!f) return;
+    if (f.curse) { // burn a curse: costs 1 energy, leaves the battle
+      p.energy = Math.max(0, (p.energy ?? 3) - 1);
+      if (p.frozen > cardIdx) p.frozen--; else if (p.frozen === cardIdx) p.frozen = -1;
+      if (p.web > cardIdx) p.web--; else if (p.web === cardIdx) p.web = -1;
+      g.log.unshift([g.t, C[p.cl].n + ' · 燒掉月蝕詛咒']);
+      return;
+    }
     const cost = cardCost(f);
     p.energy = Math.max(0, (p.energy ?? 3) - cost);
     const wasWeb = (p.web === cardIdx);
@@ -419,8 +522,9 @@ window.LocalEngine = (() => {
       draw(p, f.draw + (p.b === 0 && key === 'c30_0' ? 1 : 0), Math.random);
     }
 
-    let hit = true, bleed = 0, combo = null;
+    let hit = true, bleed = 0, combo = null, tac = null;
     if (f.d) {
+      if (!(e.dg > 0)) tac = TX.beforeAttack(g, p, key, f);
       if (p.turnSetups.buff) {
         combo = { type: 'buff', bonus: 2, zh: '✦ 蓄力連段！+2', en: '✦ POWER COMBO! +2' };
         p.turnSetups.buff = false;
@@ -439,7 +543,7 @@ window.LocalEngine = (() => {
       const weasel = (p.pet === 7 && p.attacks > 0 && p.attacks % (p.b === 4 ? 2 : 3) === 0) ? 2 : 0;
       const v3c = p.kit?.v3Combat;
       const v3Crit = !!(v3c && v3c.critChance > 0 && Math.random() < v3c.critChance);
-      let bonus = lvAtk + (v3c?.atkBonus || 0) + p.bo + (combo ? combo.bonus : 0) - p.wk - webPenalty + windBond + weasel + (e.ar ? 0 : (f.back || 0));
+      let bonus = lvAtk + (v3c?.atkBonus || 0) + p.bo + (combo ? combo.bonus : 0) - p.wk - webPenalty + windBond + weasel + (e.ar ? 0 : (f.back || 0)) + (tac?.add || 0);
       p.attacks++;
       p.attacksThisTurn = (p.attacksThisTurn || 0) + 1;
       p.bo = 0; p.wk = 0;
@@ -447,9 +551,10 @@ window.LocalEngine = (() => {
         e.dg--; hit = false; cue.dodge = true;
         g.log.unshift([g.t, s.name + ' 閃避了攻擊']);
       } else {
-        if (!p.spent && strong(C[p.cl].el, e.el)) { p.spent = true; edgeHit = true; }
+        const atkEl = tac.el || C[p.cl]?.v3El || C[p.cl]?.el;
+        if (!p.spent && strong(atkEl, e.el)) { p.spent = true; edgeHit = true; }
         // Water shatters Lava armor in stage 11 & 14
-        if ((s.index === 11 || s.index === 14) && C[p.cl].el === '水' && e.ar > 0) {
+        if ((s.index === 11 || s.index === 14) && TX.norm(atkEl) === 'water' && e.ar > 0) {
           e.ar = 0;
         }
         const hits = f.hits || 1;
@@ -457,9 +562,10 @@ window.LocalEngine = (() => {
           const hpBeforeHit = e.hp;
           let raw = Math.max(0, f.d + (h === 0 ? bonus : 0));
           if (h === 0 && v3Crit) raw = Math.max(raw + 1, Math.round(raw * (v3c.critMult || 1.35)));
-          if (window.V3Heroes) { const em = window.V3Heroes.elemMultiplier(C[p.cl]?.v3El || C[p.cl]?.el, e.el); if (em > 1) { edgeHit = true; raw = Math.max(raw + 1, Math.round(raw * (em + (v3c?.elemExtra || 0)))); } else if (em < 1) raw = Math.max(1, Math.round(raw * em)); } else if (h === 0 && edgeHit) raw += 1;
+          if (tac.mult !== 1) raw = Math.round(raw * tac.mult);
+          if (window.V3Heroes) { const em = window.V3Heroes.elemMultiplier(atkEl, e.el); if (em > 1) { edgeHit = true; raw = Math.max(raw + 1, Math.round(raw * (em + (v3c?.elemExtra || 0)))); } else if (em < 1) raw = Math.max(1, Math.round(raw * em)); } else if (h === 0 && edgeHit) raw += 1;
           if (h === 0 && v3c?.pierceBonus) { e.hp = Math.max(0, e.hp - v3c.pierceBonus); dmgTotal += v3c.pierceBonus; }
-          const blocked = f.pierce ? 0 : Math.min(e.ar, raw);
+          const blocked = f.pierce || tac.pierce ? 0 : Math.min(e.ar, raw);
           e.ar -= blocked;
           const dealt = Math.max(0, raw - blocked);
           cue.hits.push({ amount: dealt, block: blocked, edge: h === 0 && edgeHit });
@@ -487,8 +593,13 @@ window.LocalEngine = (() => {
     if (!f.d && f.bo) p.turnSetups.buff = true;
     if (f.ar || f.dg) p.turnSetups.shield = true;
     if (f.wk || f.ps || f.discard || f.steal) p.turnSetups.debuff = true;
-    p.ds.push(key);
+    if (tac) { tac.hit = hit; tac.dealt = dmgTotal; }
+    const after = TX.afterCard(g, p, key, f, f.d ? (tac || { hit: false, notes: [] }) : null);
+    if (after.healed) { cue.heal += after.healed; healedTotal += after.healed; }
+    for (const n of after.extra) if (e.hp > 0) { const h = strikeEnemy(e, n, partIdx); shownHits.push(h); cue.hits.push({ amount: h.amount, block: h.block }); dmgTotal += h.amount; }
+    if (!f.once) p.ds.push(key);
     p.left = p.dk.length;
+    if (unitIdx === 0 && !s.wager && !f.once && !f.purify) { const mm = (store.me.mastery ||= {}); mm[key] = (mm[key] || 0) + 1; }
 
     if (unitIdx === 0) {
       trackCommissions({
@@ -514,16 +625,21 @@ window.LocalEngine = (() => {
     }
 
     // UI only. The final snapshot alone loses earlier companion plays.
-    visuals?.push({ key, i: unitIdx, to: g.p.indexOf(rec), cue, hits: shownHits,
+    visuals?.push({ key, i: unitIdx, to: g.p.indexOf(rec), cue, hits: shownHits, notes: after.notes, el: TX.cardEl(p.cl, key), react: tac?.react?.id && hit ? tac.react.id : null,
       poison: e.ps > previousStatus.ps, weak: e.wk > previousStatus.wk,
       units: g.p.map(u => ({ hp: u.hp, ar: u.ar })) });
     g.last = { i: unitIdx, key, delta: [0, 0], t: g.t, cue };
-    g.log.unshift([g.t, C[p.cl].n + ' · ' + f.name + (combo ? ' ' + (window.I18n?.isEn() ? combo.en : combo.zh) : '') + (dmgTotal ? ' −' + dmgTotal : '')]);
+    g.log.unshift([g.t, C[p.cl].n + ' · ' + f.name + (combo ? ' ' + (window.I18n?.isEn() ? combo.en : combo.zh) : '') + (dmgTotal ? ' −' + dmgTotal : '') + (after.notes.length ? '　' + after.notes.map((n) => n[window.I18n?.isEn?.() ? 1 : 0]).join(' ') : '')]);
     g.log.length = Math.min(24, g.log.length);
   }
 
   function runEnemyTurn(g, s, visuals) {
     const e = g.enemy;
+    for (const ev of TX.endTurn(g)) {
+      if (ev.tick) { if (e.hp > 0) visuals?.push({ ...ev, ...(({ amount, ...h }) => ({ ...h, tick: amount }))(strikeEnemy(e, ev.tick)) }); }
+      else visuals?.push(ev);
+    }
+    if (e.hp <= 0 || g.p.every((u) => u.hp <= 0)) return;
     const beforePoison = e.hp;
     // Poison tick on enemy
     if (e.ps > 0 && e.hp > 0) {
@@ -572,7 +688,10 @@ window.LocalEngine = (() => {
       if (s.index === 16 && g.t % 3 === 0) u.wk += 2;
       if (s.index === 24 && e.phase2) u.limit = Math.max(2, u.limit - 1);
     }
-    e.wk = 0;
+    // Wagered heroes use their own card effects instead of stage gimmicks.
+    if (s.wager && intent.debuff) for (const im of impacts) if (!im.dodge) { const u = g.p[im.i]; if (intent.debuff === 'poison') u.ps = Math.max(u.ps, 2); else if (intent.debuff === 'weak') u.wk = Math.max(u.wk, 2); }
+    if (intent.base !== 0) e.wk = 0;
+    TX.afterEnemy(g, intent);
     g.guard = -1;
 
     if (playerBlocked > 0) trackCommissions({ block: playerBlocked });
@@ -598,7 +717,7 @@ window.LocalEngine = (() => {
       u.turns++;
       u.frozen = -1;
       u.web = -1;
-      u.ar = Math.max(0, u.ar - 2);
+      if (TX.armorDecays(u)) u.ar = Math.max(0, u.ar - 2);
       if (u.ps > 0) { u.hp = Math.max(0, u.hp - 2); u.ps--; }
       // Pet passives
       if (u.pet === 0 && u.turns % (u.b === 1 ? 3 : 4) === 0 && e.hp > 0) {
@@ -613,6 +732,7 @@ window.LocalEngine = (() => {
         u.left = u.dk.length;
         u.energy = 3;
         u.maxEnergy = 3;
+        TX.startTurn(g, u);
         u.turnSetups = { buff: false, shield: false, debuff: false };
         u.attacksThisTurn = 0;
         // Freeze / Web gimmicks
@@ -625,11 +745,13 @@ window.LocalEngine = (() => {
       }
     }
     g.next = planEnemyIntent(s, e, g.t, g.p);
+    TX.arm(g, s);
   }
 
   function finishQuest(won, reason) {
+    if (room.wager) return finishWager(won ? 'win' : 'lose', reason);
     const g = room.game;
-    const s = stages[room.quest];
+    const s = stageOf(room);
     const p0 = g.p[0];
     room.phase = 'over';
     g.won = won;
@@ -674,6 +796,7 @@ window.LocalEngine = (() => {
             reward.egg = pets[eggId][0];
           }
         }
+        reward.relic = dropRelic(s, firstClear);
         // Check chapter 15-star completion
         const chStages = stages.slice(s.ch * 5, s.ch * 5 + 5);
         if (chStages.every((st) => (store.me.journey.score[st.index] || 0) === 3) && !store.me.journey.titles.includes(s.title)) {
@@ -834,7 +957,15 @@ window.LocalEngine = (() => {
   }
 
   // ---------- MAIN DISPATCH ----------
+  // Wager duels are saved after every action, so closing the page never costs a relic.
   async function dispatch(body, visuals) {
+    const out = await dispatchCore(body, visuals);
+    if (room?.wager && ['play', 'endTurn', 'mulligan'].includes(body.op) && room.phase === 'play') { rel().pending = structuredClone(room); persist(); }
+    return out;
+  }
+  const say = (zh, en) => window.I18n?.t(zh, en) || zh;
+
+  async function dispatchCore(body, visuals) {
     const op = body.op;
     const dailyNote = checkDaily();
 
@@ -964,7 +1095,7 @@ window.LocalEngine = (() => {
       if (!room || room.phase !== 'play') return snapshot();
       if (room.mode === 'quest') {
         const g = room.game;
-        const s = stages[room.quest];
+        const s = stageOf(room);
         g.lastEnemyHit = 0;
         if (body.rescue && !g.rescued && g.p[1] && g.p[1].hp <= 0) {
           g.rescued = true;
@@ -1014,6 +1145,16 @@ window.LocalEngine = (() => {
       return snapshot();
     }
 
+    if (op === 'mulligan') { // one free redraw of the opening hand
+      const g = room?.game, u = g?.p?.[0];
+      if (!room || room.mode !== 'quest' || room.phase !== 'play' || !g.mull || g.t !== 1 || u.attacks || Object.keys(u.plays).length) return snapshot();
+      const n = u.h.length;
+      g.mull = 0;
+      u.dk.push(...u.h.splice(0)); mix(u.dk); draw(u, n, Math.random); protectOpeningHand(u, Math.random);
+      u.left = u.dk.length; g.seq++; room.seq++;
+      return snapshot({ note: window.I18n?.t('起手牌重抽了', 'Opening hand redrawn') });
+    }
+
     if (op === 'giveup') {
       if (room && room.phase === 'play') {
         if (room.mode === 'quest') {
@@ -1030,6 +1171,7 @@ window.LocalEngine = (() => {
     if (op === 'again') {
       if (!room) return snapshot();
       const prev = room;
+      if (prev.wager) return snapshot();
       if (prev.mode === 'quest') {
         const short = staminaShortError(prev.quest);
         if (short) return short;
@@ -1127,7 +1269,7 @@ window.LocalEngine = (() => {
     if (op === 'endTurn') {
       if (!room || room.phase !== 'play' || room.mode !== 'quest') return snapshot();
       const g = room.game;
-      const s = stages[room.quest];
+      const s = stageOf(room);
       // AI Ally plays up to 3 affordable cards
       if (g.p[1] && g.p[1].hp > 0) {
         let allySafety = 4;
@@ -1147,9 +1289,59 @@ window.LocalEngine = (() => {
       runEnemyTurn(g, s, visuals);
       if (g.enemy.hp <= 0) finishQuest(true, '討伐成功');
       else if (g.p.every((u) => u.hp <= 0)) finishQuest(false, '全隊倒下');
+      else if (room.wager && g.t > WG.TURNS) finishWager('draw', '平手');
       g.seq++; g.events = [];
       room.seq++;
       return snapshot();
+    }
+
+    if (op === 'wagerBoard') { ensureBoard(); persist(); return snapshot(); }
+    if (op === 'wagerStart') {
+      const x = ensureBoard(), o = x.board.find((v) => v.id === body.opp), cl = Number(body.cl);
+      if (x.pending) return { error: say('還有一場沒打完，請先繼續', 'Finish your open duel first') };
+      if (!o || !store.me.owned.includes(cl)) return { error: say('這場賭局已經不在了', 'This wager is gone') };
+      if (!body.practice) {
+        const r = x.bag.find((v) => v.u === body.stake), a = r && TX.relicOf(r.id), b = TX.relicOf(o.relic);
+        if (!a || relicLocked(x, r.u)) return { error: say('這件遺物不能押', 'This relic cannot be staked') };
+        if (!fairValue(a.v, b.v)) return { error: say('兩件遺物價值差太多', 'Relic values are too far apart') };
+        if (x.plays >= WG.DAILY) return { error: say('今天的 10 場賭局用完了，可以改玩練習', 'Daily limit reached. Practice is still open') };
+        if (x.losses >= WG.STREAK && a.r > 0) return { error: say('今天連輸 5 場，剩下只能押普通遺物', 'After 5 straight losses only common relics can be staked today') };
+        x.plays++;
+      }
+      startWager(o, cl, body.practice ? null : body.stake, !!body.practice);
+      x.pending = structuredClone(room);
+      persist();
+      return snapshot();
+    }
+    if (op === 'wagerResume') {
+      const x = rel();
+      if (x.pending) room = structuredClone(x.pending);
+      return snapshot();
+    }
+    if (op === 'relicEquip') {
+      const x = rel(), cl = Number(body.cl), r = x.bag.find((v) => v.u === body.uid);
+      if (!r) { delete x.equip[cl]; }
+      else {
+        if (x.pending?.wager?.stake === r.u) return { error: say('這件正押在賭局裡', 'This relic is staked') };
+        for (const k of Object.keys(x.equip)) if (x.equip[k] === r.u) delete x.equip[k];
+        x.equip[cl] = r.u;
+      }
+      persist();
+      return snapshot();
+    }
+    if (op === 'relicBreak') {
+      const x = rel(), r = x.bag.find((v) => v.u === body.uid);
+      if (!r || relicLocked(x, r.u)) return { error: say('裝備中或押注中的遺物不能分解', 'Equipped or staked relics cannot be broken') };
+      const n = Math.round(TX.relicOf(r.id).v / 2);
+      x.bag = x.bag.filter((v) => v !== r); x.marks += n; persist();
+      return snapshot({ note: say('分解完成，月痕 +' + n, 'Moon Marks +' + n) });
+    }
+    if (op === 'relicBuy') {
+      const x = rel(), r = Number(body.r), cost = WG.PRICE[r];
+      if (!cost || x.marks < cost) return { error: say('月痕不夠', 'Not enough Moon Marks') };
+      if (x.bag.length >= WG.BAG) return { error: say('遺物背包滿了', 'Relic bag is full') };
+      x.marks -= cost; const it = newRelic(pickRelic(r)); x.bag.push(it); persist();
+      return snapshot({ gotRelic: it.id });
     }
 
     if (op === 'completeTutorial') {
@@ -1247,7 +1439,7 @@ window.LocalEngine = (() => {
     }
 
     if (op === 'adRevive') {
-      if (!room || room.phase !== 'over' || room.adRevived) return snapshot();
+      if (!room || room.wager || room.phase !== 'over' || room.adRevived) return snapshot();
       room.adRevived = true;
       room.phase = 'play';
       room.reward = null;
@@ -1287,7 +1479,7 @@ window.LocalEngine = (() => {
     }
 
     if (op === 'adRedraw') {
-      if (!room || room.phase !== 'play' || room.adRedrawn) return snapshot();
+      if (!room || room.wager || room.phase !== 'play' || room.adRedrawn) return snapshot();
       const p = room.game.p[room.mine];
       if (!p || !p.h.length) return snapshot();
       const count = p.h.length;

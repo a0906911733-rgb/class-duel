@@ -60,20 +60,22 @@ function closePauseModal(){
 const T=(zh,en)=>window.I18n?I18n.t(zh,en):zh;
 const cName=id=>window.I18n?I18n.className(id,C[id]?.n):C[id]?.n;
 const cTag=id=>window.I18n?I18n.classTag(id,C[id]?.tag):C[id]?.tag;
-const sName=s=>window.I18n?I18n.stageName(s.index,s.name):s.name;
-const sArea=s=>window.I18n?I18n.areaName(s.ch,s.area):s.area;
+const stg=r=>r.stageData||Duel.stages[r.quest];
+const sName=s=>s.wager?s.name:window.I18n?I18n.stageName(s.index,s.name):s.name;
+const sArea=s=>s.wager?T('月光賭桌','Moonlit Table'):window.I18n?I18n.areaName(s.ch,s.area):s.area;
 const sTip=s=>window.I18n?I18n.stageTip(s.index,s.tip):s.tip;
 const CHAPTER_ECHO_EN=['The hum fades from the glade. Beneath the first Mooncore lies a royal serial—and a whisper: "Do not return this to the throne."','The ice gives up a frozen banner: "By order of the throne: recover." The last expedition never came home.','A scorched ledger surfaces in the forge: "Summoning Roll · Third." Which attempt are we?','Ten lost seconds rise from the broken web: a crowned figure atop the spire, and a light rising from below.','The dragon’s last whisper: "You are not the first to carry the shards back." The five Mooncores point south, to the royal spire.'];
 const storyLoc=v=>window.DuelStoryText?DuelStoryText.loc(v):v;
 const pName=i=>window.I18n?I18n.petName(i,pets[i][0]):pets[i][0];
 
 function monsterPic(s){
+ if(s.wager)return `<div class="art monster rivalArt">${window.V3Heroes.bustHtml(s.hero,'rivalImg')}</div>`;
  if(s.boss)return pic(Duel.monsters[s.ch]);
  const k=4*s.ch+s.k;
  return `<div class="art monster" style="--px:${k%5*25}%;--py:${Math.floor(k/5)*100/3}%"></div>`
 }
 const stars=n=>'<span class="rating" data-stars="'+(n||0)+'"><b class="starOn">'+'★'.repeat(n||0)+'</b><i class="starOff">'+'☆'.repeat(3-(n||0))+'</i></span>';
-const numStage=s=>(s.ch+1)+'–'+(s.k+1);
+const numStage=s=>s.wager?Wager.vsLabel():(s.ch+1)+'–'+(s.k+1);
 function mapBook(ch=Math.floor(S.me.journey.open/5)){
  const a=S.me.journey,s=Duel.stages[ch*5+4],c=C[sel];
  dialog(T('月輝大陸','Moonlit Realm'),`<div class="mapHero" style="--a:${Duel.colors[Duel.wheel.indexOf(s.el)]}">
@@ -202,7 +204,7 @@ function renderTutorial(r){
 function miniBar(u){return BattleUI.health(u)}
 
 function questBoard(r){
- const g=r.game,s=Duel.stages[r.quest],e=g.enemy,a=g.next,i=r.mine,p=g.p[i],ally=g.p[1-i],active=g.cur===i,over=r.phase==='over';
+ const g=r.game,s=stg(r),e=g.enemy,a=g.next,i=r.mine,p=g.p[i],ally=g.p[1-i],active=g.cur===i,over=r.phase==='over';
  window.V3Heroes?.preload?.(g.p.map(u=>u.cl));
  if(!ally?.hp)support=false;
  if(!e.parts?.[part])part=e.parts?.[0]?0:e.parts?.[1]?1:0;
@@ -210,19 +212,21 @@ function questBoard(r){
  const status=[e.dg?T('閃避','Dodge'):'',e.ps?T('中毒 ','Poison ')+e.ps:'',e.wk?T('削弱 ','Weak -')+e.wk:'',e.egg?T('毒卵 ','Egg ')+Math.max(0,8-e.egg.start+e.hp)+'/'+e.egg.left+'T':''].filter(Boolean).join(' · ');
  if(!clockEnds)clockEnds=Date.now()+g.remaining;
  if(over){ battleAuto=false; stopAuto(); } else if(battleAuto && active && !battlePaused){ scheduleAutoPlay(); }
- const canRedraw=!over&&active&&!r.adRedrawn&&window.PlatformSDK?.canShowRewarded();
+ const canMull=!over&&g.t===1&&g.mull&&!p.attacks&&!Object.keys(p.plays||{}).length;
+ const canRedraw=!over&&!r.wager&&!canMull&&active&&!r.adRedrawn&&window.PlatformSDK?.canShowRewarded();
  return `<main class="journey ${ally?'withAlly':'solo'}">
  <div class="fightTop"><b class="stageTurn">${numStage(s)} · ${T('第 '+g.t+' 輪','Turn '+g.t)}${s.ch&&g.t>=12?T(' 暴走',' ENRAGE'):''}</b><div class="ctrlGroup">${over?'':btn('battleSpeed',battleSpeed+'x','plain ctrlBtn'+(battleSpeed===2?' active':''))+(()=>{const aOk=!window.ClassDuelV3||window.ClassDuelV3.isAutoUnlocked();return btn('battleAuto',aOk?T('自動','Auto'):icon('lock',18),'plain ctrlBtn'+(battleAuto&&aOk?' active':'')+(aOk?'':' locked'),aOk?'':'data-why="'+T('通關第 1 章解鎖','Unlocks after Chapter 1')+'" aria-label="'+T('自動戰鬥（未解鎖）','Auto-Battle (Locked)')+'"')})()+btn('battlePause','Ⅱ','plain ctrlBtn','aria-label="'+T('暫停','Pause')+'"')+btn('giveup',icon('flag',18),'plain ctrlBtn retreatBtn','aria-label="'+T('撤退','Retreat')+'" title="'+T('撤退','Retreat')+'"')}</div></div>
+ ${over?'':TacticsUI.bar(g)}
  <div class="moonField">
  <section class="enemy pane ${e.phase2?'rage':''}" id="f2">
  <div class="frame">${monsterPic(s)}</div>
- <div class="enemyInfo">${!over?BattleUI.intent(e,a,to):''}<small>${sArea(s)} · ${e.phase2?T('第二階段','Phase 2'):s.boss?T('首領','Boss'):T('魔物','Monster')} ${status}</small><h2>${badge(e.el)} ${sName(s)}</h2>
- ${miniBar(e)}
+ <div class="enemyInfo">${!over?BattleUI.intent(e,a,to):''}<small>${sArea(s)} · ${e.phase2?T('第二階段','Phase 2'):s.wager?cName(s.hero):s.boss?T('首領','Boss'):T('魔物','Monster')} ${status}</small><h2>${badge(e.el)} ${sName(s)}</h2>
+ ${miniBar(e)}${over?'':TacticsUI.foe(g)}
  </div></section>
  ${e.parts&&!over?`<div class="two split">${e.parts.map((v,k)=>btn('part:'+k,`${T('分身 ','Split ')}${k+1} · ${v} HP <progress value="${v}" max="${Math.ceil(e.max/4)}"></progress>`,part===k?'active':'',v?'':'disabled')).join('')}</div>`:''}
  <section class="team">${g.p.map((x,j)=>`<div class="unit ${x.hp?'':'fallen'} ${j===g.cur?'acting':''}" id="f${j}">
  <div class="frame heroTallFrame">${window.V3Heroes?window.V3Heroes.portraitHtml(x.cl,'combatHeroImg'):pic(x.cl,x.skin)}</div><div class="unitText"><small>${j===i?T('你','You'):g.ai?T('同伴','Ally'):T('朋友','Co-op')} · Lv.${x.lv} ${badge(C[x.cl].el)} ${x.spent?'':Duel.strong(C[x.cl].el,e.el)?T('剋','+1'):''}</small>
- <h3>${cName(x.cl)} ${x.hp?'':T('倒地','KO')}</h3>${miniBar(x)}</div>
+ <h3>${cName(x.cl)} ${x.hp?'':T('倒地','KO')}</h3>${miniBar(x)}${over?'':TacticsUI.mech(x)}</div>
  <div class="status">${BattleUI.bonus(x.bo)}${[x.limit!==10?T('護甲上限 ','Max ARM ')+x.limit:'',x.wk?T('攻 −','ATK -')+x.wk:'',x.dg||x.evades?T('閃避 ×','Dodge ×')+((x.dg||0)+(x.evades||0)):'',x.ps?T('中毒 ','Poison ')+x.ps:'',x.pet>=0?pName(x.pet)+' Lv.'+x.petLv+(x.same?T(' ✧共鳴',' ✧Sync'):''):'',x.b>=0?(window.I18n?I18n.bondName(x.b,Duel.bonds[x.b][2]):Duel.bonds[x.b][2]):'',g.guard===j?T('嘲諷','Taunt'):''].filter(Boolean).join(' · ')}</div></div>`).join('')}</section>
  </div>
  ${!over&&g.log.length>1?`<div class="tipLine"><span class="actionLog">${window.I18n?.logText?I18n.logText(g.log[0][1]):g.log[0][1]}</span></div>`:''}
@@ -240,14 +244,15 @@ function questBoard(r){
   <div class="cmdLeft">${btn('log',icon('book',20),'plain logIconBtn','aria-label="'+T('戰報','Log')+'" title="'+T('戰報','Log')+'"')}<span class="energyPill ${energy>maxE?'over':energy===0?'empty':''}" role="status" aria-label="${T('能量','Energy')} ${energy}/${maxE}">⚡ <b>${energy}</b>/${maxE}</span>
   ${comboPrimed?`<span class="comboReadyPill">✦ ${T('連段就緒','Combo Ready')}</span>`:''}</div>
   <div class="cmdRight">
+  ${canMull?btn('mulligan',T('重抽','Redraw'),'mullBtn','title="'+T('每場可免費重抽一次起手牌','One free opening redraw per battle')+'"'):''}
   ${canRedraw?btn('adRedraw','<span class="adTag">AD</span>'+T('重抽','Redraw'),'adBtn redrawBtn'):''}
   ${ally?.hp?btn('support',T('支援・','Aid: ')+(support?T('隊友','Ally'):T('自己','Self')),support?'active':'',active?'':'disabled'):ally&&!g.rescued?btn('rescue',T('救援','Rescue'),'',active?'':'disabled'):`<small class="deckMeta">${T('牌庫 ','Deck ')}${p.left}</small>`}
   ${btn('endTurn',T('結束回合','End Turn'),'endTurnBtn'+(!hasPlayable?' pulse':''),active?'':'disabled')}
   </div></div>
  ${window.BattleHints?BattleHints.bar(p,energy,comboPrimed,hasPlayable,active):''}
  <div class="hand size${p.h.length}">${p.h.map((key,j)=>{
- const f=K[key],ice=p.frozen===j,web=p.web===j,cost=Duel.cardCost(f),cantAfford=cost>energy;
- const good=f.d&&Duel.strong(C[p.cl].el,e.el);
+ const tc=TacticsUI.cardParts(p,key,g),f=tc.f,ice=p.frozen===j,web=p.web===j,cost=Duel.cardCost(f),cantAfford=cost>energy;
+ const good=f.d&&Duel.strong(tc.el||C[p.cl].el,e.el);
  const isComboReady=!ice&&!cantAfford&&!!f.d&&comboPrimed;
  const kName=window.I18n?I18n.cardName(f.name):f.name;
  const kDesc=window.I18n?I18n.cardDesc(f):f.desc;
@@ -255,19 +260,19 @@ function questBoard(r){
  const why=ice?T('冰封一輪，請選別張牌','Frozen for 1 turn'):cantAfford?T('能量不足，點「結束回合」補充能量','Not enough Energy — tap End Turn'):T('等待隊友出牌','Waiting');
  const isSel=selectedCardIdx===j;
  const cardTitle=ice?T('凍結','Frozen'):kName;
- return btn('cast:'+j,`${BattleUI.card(f,C[p.cl].el,good&&(!p.spent||ally),cost,isComboReady)}<b class="cardName">${cardTitle}</b>`,'playCard'+(cantAfford?' unaffordable':'')+(isComboReady?' comboReady':'')+(isSel?' selected':''),`data-kind="${cardKind(f)}" aria-pressed="${isSel}" `+(dis?`disabled data-why="${why}"`:''))
+ return btn('cast:'+j,`${BattleUI.card(f,tc.el||C[p.cl].el,good&&(!p.spent||ally),cost,isComboReady)}${tc.html}<b class="cardName">${cardTitle}${ice?'':tc.suffix}</b>`,'playCard'+tc.cls+(cantAfford?' unaffordable':'')+(isComboReady?' comboReady':'')+(isSel?' selected':''),`data-kind="${cardKind(f)}" aria-pressed="${isSel}" `+(dis?`disabled data-why="${why}"`:''))
  }).join('')}</div>${(()=>{
    if(selectedCardIdx<0||selectedCardIdx>=p.h.length||!active)return '';
-   const sk=p.h[selectedCardIdx],sf=K[sk];
+   const sk=p.h[selectedCardIdx],st=TacticsUI.cardParts(p,sk,g),sf=st.f;
    if(!sf)return '';
    const sIce=p.frozen===selectedCardIdx,sWeb=p.web===selectedCardIdx,sCost=Duel.cardCost(sf),sCant=sCost>energy;
-   const sGood=sf.d&&Duel.strong(C[p.cl].el,e.el)&&(!p.spent||ally);
+   const sGood=sf.d&&Duel.strong(st.el||C[p.cl].el,e.el)&&(!p.spent||ally);
    const sCombo=!sIce&&!sCant&&!!sf.d&&comboPrimed;
-   const sName=sIce?T('凍結','Frozen'):(window.I18n?I18n.cardName(sf.name):sf.name);
+   const sName=sIce?T('凍結','Frozen'):(window.I18n?I18n.cardName(sf.name):sf.name)+st.suffix;
    const sDesc=(sWeb?T('蛛網 −2 · ','Web -2 · '):'')+(window.I18n?I18n.cardDesc(sf):sf.desc)+(sf.ar&&ally&&[0,19,7].includes(p.cl)?T(' · 嘲諷',' · Taunt'):'')+(support&&(sf.ar||sf.bo||sf.heal)?T(' → 隊友',' → Ally'):'');
    const sDis=sIce||!active||sCant;
    const sWhy=sIce?T('冰封一輪，請選別張牌','Frozen for 1 turn'):sCant?T('能量不足，點「結束回合」補充能量','Not enough Energy — tap End Turn'):'';
-   return BattleUI.cardSheet({index:selectedCardIdx,f:sf,name:sName,desc:sDesc,el:C[p.cl].el,cost:sCost,comboReady:sCombo,edge:sGood,confirmAct:'castConfirm:'+selectedCardIdx,cancelAct:'castCancel',disabled:sDis,why:sWhy});
+   return BattleUI.cardSheet({index:selectedCardIdx,f:sf,name:sName,desc:sDesc,extra:TacticsUI.sheet(p,sk,g),el:st.el||C[p.cl].el,cost:sCost,comboReady:sCombo,edge:sGood,confirmAct:'castConfirm:'+selectedCardIdx,cancelAct:'castCancel',disabled:sDis,why:sWhy});
  })()}`;
  })()}</main>`
 }
@@ -301,6 +306,7 @@ function retryTip(s,g,c){
 }
 
 function questEnd(r,s){
+ if(r.wager)return Wager.endHtml(r,s);
  const g=r.game,a=r.reward,w=g.won,c=g.p[r.mine].cl;
  const showAds=!!window.PlatformSDK?.canShowRewarded();
  const canDouble=showAds&&w&&!r.adDoubled&&a?.stars>0;
@@ -312,6 +318,7 @@ function questEnd(r,s){
  ${!w?lastWords(r):''}${newlyRead(r)}
  ${a?.tutorialBonus?`<p class="tutRewardLine">✦ ${T('新手教學完成獎勵：星石 +','Tutorial Complete Bonus: +')}${a.tutorialBonus} ${T('（快去星石召喚！）','(Try Summoning now!)')}</p>`:''}
  ${a?.mark||a?.title||a?.egg?`<p>${[a.mark,a.title,a.egg?T('寵物蛋 · ','Pet Egg: ')+a.egg:''].filter(Boolean).join(' · ')}</p>`:''}
+ ${a?.relic?`<p class="relicDrop">${Wager.chip(a.relic)}</p>`:''}
  ${w&&r.quest<24?`<div class="fx-next"><div class="portrait">${monsterPic(Duel.stages[r.quest+1])}</div><b>${T('下一關 ','Next: ')}${sName(Duel.stages[r.quest+1])}</b></div>`:''}
  ${!w&&g.reason!=='主動認輸'?`<div class="fx-tip tactic">${retryTip(s,g,c)}</div>`:''}
  ${canDouble?btn('adDoubleStars','<span class="adTag">AD</span>'+T('看廣告星石 ×2','Watch Ad: 2x Starstones'),'adBtn wide'):''}
@@ -388,6 +395,8 @@ function adventureAction(a,n){
     act('completeTutorial',{skip:true});
     break;
   }
+  case 'tactics':dialog(T('戰鬥規則與相剋','Battle Rules'),TacticsUI.help(S?.room?.game));break;
+  case 'mulligan':act('mulligan');break;
   case 'support':support=!support;render();break;
   case 'part':part=n;render();break;
   case 'rescue':act('play',{rescue:true});break;
@@ -429,7 +438,7 @@ function refreshQuest(r){
    if(a&&b&&!a.isEqualNode(b))a.replaceWith(b)
  };
  if(!!board.querySelector('.split')!==!!t.content.querySelector('.split'))return false;
- for(const sel of ['.fightTop','.split','.tipLine','.enemyInfo','.command'])patch(sel);
+ for(const sel of ['.fightTop','.tacBar','.split','.tipLine','.enemyInfo','.command'])patch(sel);
  for(const id of ['#f2',...r.game.p.map((_,i)=>'#f'+i)]){
    const a=board.querySelector(id),b=t.content.querySelector(id);
    if(!a||!b)return false;

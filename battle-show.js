@@ -12,6 +12,8 @@ window.BattleShow = (() => {
   const enabled = () => !document.body.classList.contains('v3-no-battlefx')
     && window.DuelFXControl?.level() !== 0;
   const legacy = cl => Duel.C[cl]?.legacyEl || Duel.C[cl]?.el;
+  const FXEL={fire:'火',wind:'風',water:'水',ice:'水',lightning:'雷',earth:'地',nature:'地',light:'光',dark:'暗',void:'暗'};
+  const say = n => window.I18n?.isEn?.() ? n[1] : n[0];
   let board = null, playing = false;
 
   function mount(room) {
@@ -128,7 +130,7 @@ window.BattleShow = (() => {
     const {i,key,hits,cue}=ev,cl=previous.p[i].cl,card=Duel.K[key];
     const foe=previous.enemy?2:1-i,recipient=ev.to??i;
     const from=face(i),offensive=!!(hits.length || card.d || cue.dodge);
-    const to=face(offensive?foe:recipient),element=legacy(cl);
+    const to=face(offensive?foe:recipient),element=FXEL[ev.el]||legacy(cl);
     const kind=kindFor(cl,card,hits.length);
     const name=window.I18n?.cardName(card.name)||card.name;
     const portrait=cl<100?'./bust-'+cl+'.webp':'✦';
@@ -148,6 +150,8 @@ window.BattleShow = (() => {
         if(ev.poison)fx.status(face(foe),'poison');
         if(ev.weak)fx.pop(face(foe),T('削弱','Weakened'),'d');
         if(ev.burn)fx.status(face(foe),'burn');
+        if(ev.react)fx.bloom?.(face(foe));
+        (ev.notes||[]).forEach((n,k)=>setTimeout(()=>fx.pop(face(ev.react&&k===0?foe:i),say(n),'s'),k*160/pace()));
         if(cue.combo)fx.pop(from,window.I18n?.isEn()?cue.combo.en:cue.combo.zh,'s');
       }
     };
@@ -233,7 +237,8 @@ window.BattleShow = (() => {
       } else {
         for(const ev of events){
           if(ev.key)await cast(before,ev);
-          else if(ev.tick)await hit(2,null,{amount:ev.tick,hp:ev.hp});
+          else if(ev.self!=null){ fx.pop(face(ev.self),T(ev.zh,ev.en),'d'); await hit(ev.self,null,{amount:ev.amount,hp:ev.hp},false,true); }
+          else if('tick' in ev){ if(ev.zh)fx.pop(face(2),T(ev.zh,ev.en),'d'); await hit(2,null,{amount:ev.tick,block:ev.block||0,hp:ev.hp,ar:ev.ar}); }
           else if(ev.intent)await monster(before,g,ev);
         }
         if(!events.length&&g.rescued&&!before.rescued)fx.heal(face(1),g.p[1].hp);

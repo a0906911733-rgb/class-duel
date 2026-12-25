@@ -91,6 +91,7 @@
     off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="m16 9 5 6m0-6-5 6"/></svg>'
   };
   const MENU_SVG = {
+    wager: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M12 4a1.5 1.5 0 1 0 0-.1"/><path d="M5 7 2.5 13h5L5 7zM19 7l-2.5 6h5L19 7z"/></svg>',
     offer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
     checkin: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="m9.5 15 1.8 1.8 3.6-3.8"/></svg>',
     mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>',
@@ -129,9 +130,9 @@
     const heroSkinStyle = eqSkin ? ' style="filter:' + eqSkin.filter + '"' : '';
     const anyBadge = b.quests || b.ach || b.mail || b.checkin || b.events;
     const stageStr = (Math.floor(stIdx / 5) + 1) + '-' + (stIdx % 5 + 1);
-    const shortcuts = ['team', 'weapons', 'checkin'].map(key =>
+    const shortcuts = ['team', 'weapons', 'checkin', 'wager'].map(key =>
       '<button type="button" data-v3h="' + key + '">' + MENU_SVG[key] +
-      '<span>' + esc(t(key)) + '</span>' + (key==='checkin' && b.checkin ? '<i class="v3Dot"></i>' : '') + '</button>'
+      '<span>' + esc(key === 'wager' ? (isEn() ? 'Wager' : '賭桌') : t(key)) + '</span>' + (key==='checkin' && b.checkin ? '<i class="v3Dot"></i>' : '') + '</button>'
     ).join('');
     const battleLbl = isEn() ? 'Battle' : '開始戰鬥';
     return '<div class="v3Home v3HomeClean" id="v3Home">' +
@@ -362,6 +363,7 @@
         '<div class="v3MenuSec"><h4>' + esc(en ? 'Modes & Story' : '玩法與劇情') + '</h4>' +
           row('story', MENU_SVG.story, t('mainStory')) +
           row('hunt', MENU_SVG.hunt, t('hunt')) +
+          row('wager', MENU_SVG.wager, en ? 'Moonlit Table' : '月光賭桌', { sub: en ? 'Wager relics against rivals' : '押遺物對戰，贏家全拿' }) +
           row('arena', MENU_SVG.arena, t('arena'), { locked: !arenaOk, lockMsg: V3.modeUnlockLabel('arena', en), sub: arenaOk ? '' : V3.modeUnlockLabel('arena', en) }) +
           row('boss', MENU_SVG.boss, t('worldBoss'), { locked: !bossOk, lockMsg: V3.modeUnlockLabel('boss', en), sub: bossOk ? '' : V3.modeUnlockLabel('boss', en) }) +
           row('dungeon', MENU_SVG.dungeon, t('dungeon'), { locked: !dungOk, lockMsg: V3.modeUnlockLabel('dungeon', en), sub: dungOk ? '' : V3.modeUnlockLabel('dungeon', en) }) +
@@ -466,6 +468,7 @@
     try { window.DuelFXControl?.play('tap'); } catch (_) {}
     switch (a) {
       case 'menu': menuDrawer(); break;
+      case 'wager': homeDlg?.close(); window.Wager?.open(); break;
       case 'sound': {
         const C = window.DuelFXControl; const a = C?.getAudio?.() || { sfx: true, music: true };
         const turnOn = !(a.sfx !== false || a.music !== false);

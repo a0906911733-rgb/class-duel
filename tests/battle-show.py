@@ -133,7 +133,7 @@ with sync_playwright() as pw:
   assert e('document.querySelectorAll(".cdfx-canvas").length===1')
   assert all(d['lock'] for k,d in field()['events'] if k=='skill')
   if cl==41:
-   assert [d['amount'] for k,d in field()['events'] if k=='damage']==[2,2,2]
+   assert [d['amount'] for k,d in field()['events'] if k=='damage']==[6,2,2] # archer Aim: first attack each turn +4
   if cl==48:assert ['status','poison'] in field()['events']
  p.emulate_media(reduced_motion='reduce')
  e('fight(48)')

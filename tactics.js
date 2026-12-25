@@ -1,0 +1,274 @@
+'use strict';
+/* 策略玩法核心：月相、元素反應、職業機制、升級／覺醒、詛咒與淨化、月之遺物效果。
+   Pure rules, no DOM. local-engine.js calls these hooks; adventure.js reads the same data for display. */
+window.Tactics = (() => {
+  const K = Duel.K, C = Duel.C;
+  const LEG = { 火: 'fire', 水: 'water', 風: 'wind', 地: 'earth', 雷: 'lightning', 光: 'light', 暗: 'dark' };
+  const norm = (el) => LEG[el] || el || null;
+  const EL = {
+    fire: ['🔥', '火', 'Fire'], wind: ['🌪️', '風', 'Wind'], water: ['💧', '水', 'Water'], lightning: ['⚡', '雷', 'Thunder'],
+    ice: ['❄️', '冰', 'Ice'], earth: ['🪨', '岩', 'Earth'], light: ['✨', '光', 'Light'], dark: ['🌑', '暗', 'Dark'],
+    nature: ['🌿', '自然', 'Nature'], void: ['🌀', '虛空', 'Void']
+  };
+  // ---- elemental reactions: five fixed pairs, order does not matter ----
+  const PAIRS = [
+    { id: 'burn', a: 'fire', b: 'wind', zh: '火旋風', en: 'Firestorm', dz: '燃燒 3 回合，每回合 3 傷害', de: 'Burn: 3 dmg for 3 turns' },
+    { id: 'shock', a: 'water', b: 'lightning', zh: '感電', en: 'Shock', dz: '敵人下次攻擊減半', de: 'Next enemy attack halved' },
+    { id: 'shatter', a: 'ice', b: 'earth', zh: '碎冰', en: 'Shatter', dz: '清空護甲，這一擊 +50%', de: 'Remove armor, this hit +50%' },
+    { id: 'eclipse', a: 'light', b: 'dark', zh: '月蝕', en: 'Eclipse', dz: '回復這一擊傷害的一半（最多 6）', de: 'Heal half the damage (max 6)' },
+    { id: 'wither', a: 'nature', b: 'void', zh: '凋零', en: 'Wither', dz: '中毒 4 回合，並削弱 2', de: 'Poison 4 turns and Weaken 2' }
+  ];
+  const partner = (el) => { const p = PAIRS.find((x) => x.a === el || x.b === el); return p ? (p.a === el ? p.b : p.a) : null; };
+  const pairOf = (el) => PAIRS.find((x) => x.a === el || x.b === el) || null;
+  const reacts = (e, el) => !!(el && e?.mark && partner(e.mark) === el);
+
+  // ---- moon phases ----
+  const MOON = [
+    { zh: '新月', en: 'New', ico: '🌑', els: ['dark', 'ice', 'void'] },
+    { zh: '上弦', en: 'Waxing', ico: '🌓', els: ['wind', 'lightning'] },
+    { zh: '滿月', en: 'Full', ico: '🌕', els: ['light', 'fire'] },
+    { zh: '下弦', en: 'Waning', ico: '🌗', els: ['water', 'earth', 'nature'] }
+  ];
+  const phaseOf = (el) => MOON.findIndex((m) => m.els.includes(norm(el)));
+  const moonAt = (g, ahead = 0) => MOON[((g.moon0 || 0) + g.t - 1 + ahead) % 4];
+  const moonHas = (g, el) => !!el && moonAt(g).els.includes(norm(el));
+  // Starting phase: a monster never gets its own phase on its big-attack turn (every 4th).
+  function startPhase(el, q, boss) {
+    const own = phaseOf(el);
+    const turn = boss ? 2 : 2 + (Math.max(0, q) % 2);     // the turn on which the monster is empowered
+    return ((own - (turn - 1)) % 4 + 4) % 4;
+  }
+
+  // ---- extra cards ----
+  K.curse = { name: '月蝕詛咒', desc: '回合結束還在手上：失去 2 生命 · 花 1 能量燒掉', e: 1, curse: 1 };
+  K.shard = { name: '月光碎片', desc: '光屬性 · 用完消失', d: 4, e: 0, once: 1 };
+  K.purify = { name: '月光淨化', desc: '手上的詛咒全變成月光碎片 · 解除中毒和虛弱', heal: 3, e: 1, purify: 1 };
+  const CURSE_HURT = 2;
+
+  // Each hero mixes two elements: the hero's own, plus its reaction partner on one card, so any hero can react alone.
+  const elCache = {};
+  function cardEl(cl, key) {
+    if (key === 'shard' || key === 'purify') return 'light';
+    if (key === 'curse' || !K[key]) return null;
+    const own = norm(C[cl]?.v3El || C[cl]?.el);
+    if (/^s\d/.test(key)) return K[key].d ? own : null;
+    if (!elCache[cl]) {
+      const keys = [...new Set(C[cl]?.deck || [])].sort();
+      const alt = keys.slice(1).find((k) => K[k].d) || keys[1];
+      elCache[cl] = { alt };
+    }
+    if (elCache[cl].alt === key) return partner(own);
+    return K[key].d ? own : null;
+  }
+
+  // ---- upgrades: 3 plays → ＋, 6 plays → 覺醒 (per battle). Mastery gives a head start. ----
+  const LV_AT = [3, 6], MASTERY = [30, 80];
+  const masteryLv = (n) => (n >= MASTERY[1] ? 2 : n >= MASTERY[0] ? 1 : 0);
+  const plain = (key) => key === 'curse' || key === 'shard' || key === 'purify';
+  function lvOf(u, key) { if (plain(key)) return 0; const n = playsOf(u, key); return n >= LV_AT[1] ? 2 : n >= LV_AT[0] ? 1 : 0; }
+  const playsOf = (u, key) => (u.plays?.[key] || 0) + (u.head?.[key] || 0);
+  // The card as this unit would play it right now.
+  function view(u, key) {
+    const f = K[key]; if (!f) return f;
+    const lv = lvOf(u, key); if (!lv) return f;
+    const m = [1, 1.3, 1.6][lv], v = { ...f, up: lv };
+    if (f.d) { if ((f.hits || 1) > 1) { if (f.d <= 2) v.hits = f.hits + lv; else v.d = f.d + lv; } else v.d = Math.round(f.d * m); }
+    for (const k of ['ar', 'heal']) if (f[k]) v[k] = Math.round(f[k] * m);
+    if (f.bo) v.bo = f.bo + lv;
+    return v;
+  }
+
+  // ---- class mechanics ----
+  const MECH = {
+    warrior:    { zh: '戰意', en: 'Fury', max: 4, dz: '每打 1 張攻擊牌 +1，滿 4 自動放出「破軍」：6 傷害、護甲 +3', de: 'Each attack +1. At 4: 6 dmg and +3 Armor' },
+    spellblade: { zh: '刀意', en: 'Edge', max: 5, dz: '每打 1 張攻擊牌 +1，滿 5 自動放出「居合」：10 傷害', de: 'Each attack +1. At 5: Iai strike for 10' },
+    mage:       { zh: '法力', en: 'Mana', max: 2, dz: '回合結束沒用完的能量存起來（最多 2），下回合加回來', de: 'Unspent energy (max 2) carries to next turn' },
+    summoner:   { zh: '月精', en: 'Sprite', max: 2, dz: '每打 3 張牌召喚 1 隻月精（最多 2），每回合結束各打 4，持續 3 回合', de: 'Every 3 cards summon a sprite (max 2): 4 dmg each turn, 3 turns' },
+    assassin:   { zh: '影步', en: 'Shadow', max: 3, dz: '每打 3 張牌進入影步，下一張攻擊牌傷害 ×2', de: 'Every 3 cards: next attack deals ×2' },
+    knight:     { zh: '壁壘', en: 'Bulwark', max: 0, dz: '護甲不會隨回合減少；護甲 5 以上時攻擊 +4', de: 'Armor never decays; at 5+ Armor attacks +4' },
+    priest:     { zh: '信仰', en: 'Faith', max: 3, dz: '每打 3 張牌回復 3 生命，並淨化手上 1 張詛咒', de: 'Every 3 cards: heal 3 and cleanse a curse' },
+    archer:     { zh: '瞄準', en: 'Aim', max: 1, dz: '每回合第一張攻擊牌 +4 並且穿甲', de: 'First attack each turn: +4 and piercing' },
+    gunslinger: { zh: '彈匣', en: 'Ammo', max: 3, dz: '3 發子彈，每發讓攻擊 +4；每兩回合重新裝滿', de: '3 bullets, each gives +4; reloads every 2 turns' },
+    berserker:  { zh: '狂怒', en: 'Rage', max: 4, dz: '每失去 20% 生命，攻擊 +1（最多 +4）', de: 'Each 20% HP missing: attacks +1 (max +4)' }
+  };
+  const classOf = (cl) => C[cl]?.v3?.classKey || 'warrior';
+  const rageOf = (u) => Math.min(4, Math.floor((1 - u.hp / u.max) * 5 + 1e-9));
+  function mechView(u) {
+    const k = classOf(u.cl), m = MECH[k]; if (!m || !u.mech) return null;
+    const n = k === 'berserker' ? rageOf(u) : k === 'archer' ? (u.attacksThisTurn ? 0 : 1) : k === 'summoner' ? u.mech.fam.length : u.mech.n;
+    return { k, ...m, n, ready: k === 'assassin' && u.mech.shadow, fam: u.mech.fam, step: k === 'summoner' ? u.mech.n : 0,
+      on: k === 'knight' ? u.ar >= 5 : false };
+  }
+
+  // ---- stage tuning. The fights were balanced for plain cards, so monsters scale with the new tools. ----
+  const TUNE = [[1.25, 1], [1.7, 1.3], [1.9, 1.6], [2.05, 1.85], [2.25, 1.95]];
+  for (const s of Duel.stages) {
+    const [h, a] = s.index < 2 ? [1.1, 1] : TUNE[s.ch];
+    s.hp = Math.round(s.hp * h); s.partyHp = Math.round(s.partyHp * h);
+    s.attack = Math.round(s.attack * a * 2) / 2;
+    s.moves[3] = Math.round(s.moves[3] * a); s.partyBig = Math.round(s.partyBig * a);
+    s.curse = s.boss ? (s.ch ? 2 : 1) : (s.ch === 3 || s.ch > 0 && s.k >= 2) ? 1 : 0;
+  }
+
+  // ---- relics (used by wager.js) ----
+  const RELICS = [
+    ['amulet', '🌙', '月光護符', 'Moon Charm', 0, 10, { ar: 2 }, '開場護甲 +2', 'Start with 2 Armor'],
+    ['ring', '💍', '碎星指環', 'Starshard Ring', 0, 10, { first: 3 }, '每場第一張攻擊牌 +3', 'First attack of battle +3'],
+    ['sachet', '🍃', '銀葉香囊', 'Silverleaf Sachet', 0, 9, { hp: 2 }, '生命上限 +2', 'Max HP +2'],
+    ['coin', '🪙', '舊王幣', 'Old Crown Coin', 0, 12, { draw: 1 }, '開場多抽 1 張', 'Draw 1 extra at start'],
+    ['dew', '🧴', '夜露瓶', 'Nightdew Vial', 0, 11, { regen: 2 }, '每 4 回合回復 2', 'Heal 2 every 4 turns'],
+    ['flint', '🔥', '赤月燧石', 'Red Moon Flint', 0, 10, { els: ['fire', 'wind'], n: 1 }, '火、風攻擊牌 +1', 'Fire and Wind attacks +1'],
+    ['shell', '🐚', '潮汐貝', 'Tide Shell', 0, 10, { els: ['water', 'lightning'], n: 1 }, '水、雷攻擊牌 +1', 'Water and Thunder attacks +1'],
+    ['slate', '🪨', '霜岩片', 'Frost Slate', 0, 10, { els: ['ice', 'earth'], n: 1 }, '冰、岩攻擊牌 +1', 'Ice and Earth attacks +1'],
+    ['earring', '☯️', '雙月耳環', 'Twin Moon Earring', 1, 30, { els: ['light', 'dark'], n: 2 }, '光、暗攻擊牌 +2', 'Light and Dark attacks +2'],
+    ['seed', '🌱', '枯榮種子', 'Seed of Seasons', 1, 30, { els: ['nature', 'void'], n: 2 }, '自然、虛空攻擊牌 +2', 'Nature and Void attacks +2'],
+    ['badge', '🎖️', '守夜人徽章', 'Nightwatch Badge', 1, 28, { ar: 5 }, '開場護甲 +5', 'Start with 5 Armor'],
+    ['buckler', '🛡️', '騎士殘盾', 'Broken Buckler', 1, 28, { hp: 5 }, '生命上限 +5', 'Max HP +5'],
+    ['hourglass', '⏳', '凝時沙漏', 'Still Hourglass', 1, 34, { en: 1 }, '第一回合能量 +1', 'Turn 1 Energy +1'],
+    ['bell', '🔔', '淨月鈴', 'Pure Moon Bell', 1, 26, { ward: 1 }, '詛咒不會扣生命', 'Curses deal no damage'],
+    ['crystal', '💎', '共鳴水晶', 'Resonance Crystal', 2, 95, { react: 4 }, '觸發元素反應的那一擊 +4', 'Reaction hits +4'],
+    ['mask', '🎭', '滿月面具', 'Full Moon Mask', 2, 100, { moon: 3 }, '符合月相的攻擊牌 +3', 'Moon-boosted attacks +3'],
+    ['proof', '📜', '匠人之證', 'Proof of Mastery', 2, 85, { head: 2 }, '所有卡牌升級進度 +2', 'All cards start with 2 plays'],
+    ['brick', '🧱', '不落城磚', 'Unfallen Brick', 2, 85, { ar: 8, hp: 3 }, '開場護甲 +8、生命上限 +3', 'Start with 8 Armor, Max HP +3'],
+    ['crown', '👑', '破碎王冠', 'Shattered Crown', 3, 260, { turn1: 4 }, '每回合第一張攻擊牌 +4', 'First attack each turn +4'],
+    ['heart', '🌘', '月蝕之心', 'Heart of Eclipse', 3, 290, { all: 2, en: 1 }, '所有攻擊牌 +2，第一回合能量 +1', 'All attacks +2, turn 1 Energy +1']
+  ].map(([id, ico, zh, en, r, v, fx, dz, de]) => ({ id, ico, zh, en, r, v, fx, dz, de }));
+  const relicOf = (id) => RELICS.find((r) => r.id === id) || null;
+
+  // ---- engine hooks ----
+  const insertAt = (arr, x) => arr.splice(Math.floor(Math.random() * (arr.length + 1)), 0, x);
+  function initGame(g, s, me) {
+    g.moon0 = startPhase(g.enemy.el, s.index, s.boss || s.wager);
+    Object.assign(g.enemy, { mark: null, burn: 0, shock: false });
+    g.mull = 1;
+    g.p.forEach((u) => {
+      u.mech = { n: classOf(u.cl) === 'gunslinger' ? 3 : 0, fam: [], shadow: false };
+      u.plays = {}; u.head = {};
+      if (!s.wager) for (const [k, n] of Object.entries(me.mastery || {})) { const lv = masteryLv(n); if (lv) u.head[k] = lv; }
+      if (s.curse) insertAt(u.dk, 'purify');
+      const eq = !s.wager && (me.relics?.bag || []).find((r) => r.u === me.relics.equip?.[u.cl]);
+      const fx = eq && relicOf(eq.id)?.fx;
+      if (fx) {
+        u.relic = eq.id;
+        if (fx.hp) { u.max += fx.hp; u.hp += fx.hp; }
+        if (fx.ar) u.ar = Math.min(u.limit, u.ar + fx.ar);
+        if (fx.en) u.energy += fx.en;
+        if (fx.draw) Duel.draw(u, fx.draw, Math.random);
+        if (fx.head) for (const k of new Set([...u.dk, ...u.h])) u.head[k] = (u.head[k] || 0) + fx.head;
+      }
+      u.left = u.dk.length;
+    });
+    arm(g, s);
+  }
+  const fxOf = (u) => (u.relic && relicOf(u.relic)?.fx) || {};
+
+  // Decide the curse on this intent once, then keep the shown number equal to what will really land.
+  function arm(g, s) {
+    const a = g.next; if (!a) return;
+    a.curse = s.curse && g.t % 4 === 2 ? s.curse : 0;
+    if (a.curse) a.damage = Math.ceil(a.damage / 2);
+    a.base = a.damage; a.fixed = s.index === 14 && a.big;
+    refresh(g);
+  }
+  function refresh(g) {
+    const a = g.next, e = g.enemy; if (!a || a.base == null) return;
+    let n = a.base;
+    a.moon = n > 0 && moonHas(g, e.el);
+    if (a.moon) n = Math.round(n * 1.5);
+    if (!a.fixed) n = Math.max(0, n - (e.wk || 0));
+    if (e.shock) n = Math.round(n / 2);
+    a.damage = n;
+  }
+
+  // Called for each attack card before its damage. Returns flat bonus and flags.
+  function beforeAttack(g, u, key, f) {
+    const k = classOf(u.cl), el = cardEl(u.cl, key), r = fxOf(u), first = !(u.attacksThisTurn > 0);
+    const out = { el, add: 0, mult: 1, pierce: false, notes: [] };
+    if (k === 'knight' && u.ar >= 5) out.add += 4;
+    if (k === 'archer' && first) { out.add += 4; out.pierce = true; }
+    if (k === 'gunslinger' && u.mech.n > 0) { u.mech.n--; out.add += 4; }
+    if (k === 'berserker') out.add += rageOf(u);
+    if (r.first && !u.attacks) out.add += r.first;
+    if (r.turn1 && first) out.add += r.turn1;
+    if (r.all) out.add += r.all;
+    if (r.els?.includes(el)) out.add += r.n;
+    if (moonHas(g, el)) { out.mult *= 1.5; out.moon = true; out.add += r.moon || 0; }
+    if (k === 'assassin' && u.mech.shadow) { u.mech.shadow = false; out.mult *= 2; out.notes.push(['影步 ×2', 'Shadow ×2']); }
+    if (reacts(g.enemy, el)) {
+      out.react = pairOf(el); out.add += r.react || 0;
+      if (out.react.id === 'shatter') { g.enemy.ar = 0; out.mult *= 1.5; }
+      out.notes.push([out.react.zh + '！', out.react.en + '!']);
+    }
+    return out;
+  }
+  // After a card resolves: marks, reaction effects, upgrades, class counters. strike(n) deals extra damage.
+  function afterCard(g, u, key, f, info) {
+    const e = g.enemy, el = cardEl(u.cl, key), notes = info?.notes || [];
+    let healed = 0;
+    const heal = (n) => { const b = u.hp; u.hp = Math.min(u.max, u.hp + n); healed += u.hp - b; };
+    if (info?.react && info.hit) {
+      const id = info.react.id;
+      if (id === 'burn') e.burn = 3;
+      if (id === 'shock') e.shock = true;
+      if (id === 'eclipse') heal(Math.min(6, Math.ceil(info.dealt / 2)));
+      if (id === 'wither') { e.ps = Math.max(e.ps, 4); e.wk = Math.max(e.wk, 2); }
+      e.mark = null; g.reactions = (g.reactions || 0) + 1;
+    } else if (el && (!info || info.hit)) e.mark = el;
+    if (f.purify) {
+      let n = 0; u.h = u.h.map((k) => (k === 'curse' ? (n++, 'shard') : k)); u.ps = 0; u.wk = 0;
+      if (n) notes.push(['淨化 ' + n + ' 張詛咒', 'Purified ' + n]);
+    }
+    if (!plain(key)) {
+      const b = lvOf(u, key); u.plays[key] = (u.plays[key] || 0) + 1; const a = lvOf(u, key);
+      if (a > b) notes.push(a === 2 ? [f.name + ' 覺醒！', 'Awakened!'] : [f.name + ' 升級＋', 'Upgraded +']);
+    }
+    const k = classOf(u.cl), m = u.mech, extra = [];
+    if (k === 'warrior' && f.d && ++m.n >= 4) { m.n = 0; extra.push(6); u.ar = Math.min(u.limit, u.ar + 3); notes.push(['破軍！', 'Breaker!']); }
+    if (k === 'spellblade' && f.d && ++m.n >= 5) { m.n = 0; extra.push(10); notes.push(['居合！', 'Iai!']); }
+    if (k === 'assassin' && !m.shadow && ++m.n >= 3) { m.n = 0; m.shadow = true; notes.push(['進入影步', 'Shadow ready']); }
+    if (k === 'summoner' && ++m.n >= 3) { m.n = 0; if (m.fam.length < 2) m.fam.push(3); else m.fam = [3, 3]; notes.push(['召喚月精', 'Sprite!']); }
+    if (k === 'priest' && ++m.n >= 3) {
+      m.n = 0; heal(3); const i = u.h.indexOf('curse'); if (i >= 0) u.h[i] = 'shard';
+      notes.push(['信仰', 'Faith']);
+    }
+    refresh(g);
+    return { notes, extra, healed };
+  }
+  // Player side of the end of turn. Returns events: {hurt} on a unit, {tick} on the enemy.
+  function endTurn(g) {
+    const e = g.enemy, ev = [];
+    g.p.forEach((u, i) => {
+      if (u.hp <= 0) return;
+      const n = fxOf(u).ward ? 0 : u.h.filter((k) => k === 'curse').length;
+      if (n) { const b = u.hp; u.hp = Math.max(0, u.hp - n * CURSE_HURT); ev.push({ self: i, amount: b - u.hp, hp: u.hp, zh: '詛咒', en: 'Curse' }); }
+      if (classOf(u.cl) === 'mage') u.mech.n = Math.min(2, u.energy || 0);
+    });
+    if (e.burn > 0) { e.burn--; ev.push({ tick: 3, zh: '燃燒', en: 'Burn' }); }
+    g.p.forEach((u) => {
+      if (u.hp <= 0 || !u.mech.fam.length) return;
+      ev.push({ tick: 4 * u.mech.fam.length, zh: '月精', en: 'Sprite' });
+      u.mech.fam = u.mech.fam.map((t) => t - 1).filter((t) => t > 0);
+    });
+    return ev;
+  }
+  // After the monster acted. Curses enter the draw pile; class resources refill.
+  function afterEnemy(g, intent) {
+    if (intent.base > 0) g.enemy.shock = false;
+    if (intent.curse) for (const u of g.p) if (u.hp > 0) { for (let i = 0; i < intent.curse; i++) insertAt(u.dk, 'curse'); }
+  }
+  function startTurn(g, u) {
+    const k = classOf(u.cl);
+    if (k === 'mage' && u.mech.n) { u.energy += u.mech.n; u.mech.n = 0; }
+    if (k === 'gunslinger' && u.turns % 2 === 0) u.mech.n = 3;
+    if (fxOf(u).regen && u.turns % 4 === 0) u.hp = Math.min(u.max, u.hp + fxOf(u).regen);
+  }
+  const armorDecays = (u) => classOf(u.cl) !== 'knight';
+  // Which elements this enemy is weak to / resists (×1.25 / ×0.85), for display.
+  function matchup(el) {
+    const m = window.V3Heroes?.elemMultiplier, w = [], r = [];
+    if (m) for (const k of Object.keys(EL)) { const x = m(k, el); if (x > 1) w.push(k); else if (x < 1) r.push(k); }
+    return { weak: w, resist: r };
+  }
+  return { EL, PAIRS, MOON, MECH, RELICS, LV_AT, MASTERY, norm, partner, pairOf, reacts, moonAt, moonHas, cardEl, lvOf, playsOf, masteryLv, view, classOf, mechView,
+    relicOf, initGame, arm, refresh, beforeAttack, afterCard, endTurn, afterEnemy, startTurn, armorDecays, matchup, CURSE_HURT };
+})();

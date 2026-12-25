@@ -106,7 +106,7 @@ window.BattleUI=(()=>{
      .filter(seg=>!covered.some(re=>re.test(seg)));
    return keep.join(' · ');
  }
- function cardSheet({index,f,name,desc,el,cost,comboReady,edge,confirmAct,cancelAct,disabled,why}){
+ function cardSheet({index,f,name,desc,extra,el,cost,comboReady,edge,confirmAct,cancelAct,disabled,why}){
    const type=cardKind(f);
    const tName=typeNames()[type]||type;
    const costBadge=cost!=null?`<span class="sheetCost">⚡ ${cost}</span>`:'';
@@ -125,6 +125,7 @@ window.BattleUI=(()=>{
      </div>
      ${chips?`<div class="cardSheetStats">${chips}</div>`:''}
      ${(()=>{const d=sheetDesc(f,desc);return d?`<p class="cardSheetDesc">${colorizeKeywords(d)}</p>`:''})()}
+     ${extra?`<p class="cardSheetDesc tacLine">${extra}</p>`:''}
      <div class="cardSheetFoot">
        <span class="sheetHint">${disabled&&why?why:L('再點一次卡牌或按確認出牌','再点一次卡牌或按确认出牌','Tap card again or confirm to cast','もう一度タップまたは確定で発動','카드를 다시 탭하거나 확인하여 사용')}</span>
        <button type="button" class="gold sheetConfirm" data-do="${confirmAct||'castConfirm:'+index}" ${disabled?'disabled':''}>${confirmLbl}</button>
@@ -137,6 +138,8 @@ window.BattleUI=(()=>{
    const extras=[];
    if(a.shield&&!harmless)extras.push(`🛡 +${a.shield}`);
    if(a.heal&&!harmless)extras.push(`💚 +${a.heal}`);
+   if(a.curse)extras.push(`🌘 ${L('詛咒 ×','诅咒 ×','Curse ×','呪い ×','저주 ×')}${a.curse}`);
+   if(a.moon)extras.push(L('月相 +50%','月相 +50%','Moon +50%','月相 +50%','달 +50%'));
    if(a.debuff==='poison')extras.push(`☠ ${L('中毒','中毒','Poison','毒','독')}`);
    if(a.debuff==='weak')extras.push(`❄ ${L('削弱','削弱','Weak','弱体','약화')}`);
    if(a.debuff==='drain')extras.push(`🩸 ${L('吸血','吸血','Drain','吸収','흡혈')}`);
