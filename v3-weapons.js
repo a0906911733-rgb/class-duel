@@ -1,8 +1,11 @@
 'use strict';
 /* Class Duel V3.0 — Phase 4: 100 Signature Weapons, Lazy LRU SVG Art, Equipment, Stat-Diff, Recommend, Lock, Refine, Dismantle & Codex */
 (function () {
-  const DATA = window.V3_WEAPONS_DATA || [];
-  const BY_ID = new Map(DATA.map((w) => [w.id, w]));
+  const ALL = window.V3_WEAPONS_DATA || [];
+  // Only signature weapons of active heroes drop; BY_ID keeps all so owned weapons still resolve.
+  const ACTIVE = window.V3_ACTIVE_HEROES ? new Set(window.V3_ACTIVE_HEROES) : null;
+  const DATA = ACTIVE ? ALL.filter((w) => ACTIVE.has(w.ownerHeroId)) : ALL;
+  const BY_ID = new Map(ALL.map((w) => [w.id, w]));
   const RARITIES = ['R', 'SR', 'SSR', 'UR', 'LR'];
   const RARITY_COLOR = { R: '#7ec8ff', SR: '#c89bff', SSR: '#ffd46e', UR: '#ff8a6b', LR: '#ff6ce8' };
 

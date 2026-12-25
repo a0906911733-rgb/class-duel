@@ -111,10 +111,11 @@ with sync_playwright() as pw:
           count++;
         }
       }
-      return count;
+      return [count, W.DATA.length];
     }""")
     print('weapon owner equip + remove',counts)
-    assert counts==200
+    # Every active signature weapon is equipped and removed once (2 checks each).
+    assert counts[0]==2*counts[1] and counts[1]>0
     e('''ClassDuelV3.mutate(m=>{
       const w=V3Weapons.DATA.find(w=>w.exclusivePassive.kind==='healBoost');
       m.owned=[w.ownerHeroId];m.v3Weapons=[V3Weapons.makeInstance(w.id)];

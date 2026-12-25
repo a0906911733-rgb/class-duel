@@ -1,9 +1,12 @@
 'use strict';
 /* Class Duel V3.0 — Phase 3: 100 Playable Heroes, 10-Element Matrix, Team Synergy, Lazy LRU SVG Portraits, Progression & UI */
 (function () {
-  const DATA = window.V3_HEROES_DATA || [];
+  const ALL = window.V3_HEROES_DATA || [];
+  const ACTIVE = new Set(window.V3_ACTIVE_HEROES || ALL.map((h) => h.id));
+  // DATA = the active roster (gacha, lists, codex). ALL/BY_ID keep every hero so owned and story heroes still resolve.
+  const DATA = ALL.filter((h) => ACTIVE.has(h.id));
   const META = window.V3_HEROES_META || { CLASSES: {}, ELEMENTS: {}, FACTIONS: [] };
-  const BY_ID = new Map(DATA.map((h) => [h.id, h]));
+  const BY_ID = new Map(ALL.map((h) => [h.id, h]));
 
   const RARITIES = ['R', 'SR', 'SSR', 'UR', 'LR'];
   const RARITY_COLOR = { R: '#7ec8ff', SR: '#c89bff', SSR: '#ffd46e', UR: '#ff8a6b', LR: '#ff6ce8' };
@@ -44,7 +47,7 @@
     return rows;
   }
 
-  for (const h of DATA) {
+  for (const h of ALL) {
     if (!Duel.C[h.id]) {
       const hp = Math.max(22, Math.min(36, Math.round(h.baseStats.hp / 4.2)));
       Duel.add(h.nameZh, hp, h.classZh + '·' + h.elementZh, META.ELEMENTS[h.element]?.color || '#f6d27a', makeHeroCards(h), h.id);
@@ -54,9 +57,9 @@
     Duel.C[h.id].v3 = h;
     Duel.C[h.id].v3El = h.element;
   }
-  // Mutate Duel.roster in-place so destructured references (e.g. local-engine.js) see all 100 heroes
+  // Mutate Duel.roster in-place so destructured references (e.g. local-engine.js) see the active roster
   Duel.roster.length = 0;
-  for (let i = 0; i < 100; i++) Duel.roster.push(i);
+  for (const h of DATA) Duel.roster.push(h.id);
 
   // ---------- 2. 10-Element Advantage Matrix (1.25x / 0.85x) ----------
   const LEGACY_EL_MAP = { '火': 'fire', '水': 'water', '風': 'wind', '地': 'earth', '雷': 'lightning', '光': 'light', '暗': 'dark' };
@@ -596,7 +599,9 @@
 
   function getFilteredHeroes(m) {
     const owned = new Set(m.owned || []);
-    return DATA.filter((h) => {
+    // Active roster plus any retired hero this save already owns, so nothing a player has disappears.
+    const pool = ALL.filter((h) => ACTIVE.has(h.id) || owned.has(h.id));
+    return pool.filter((h) => {
       if (uiState.ownedOnly && !owned.has(h.id)) return false;
       if (uiState.rarity !== 'ALL' && h.rarity !== uiState.rarity) return false;
       if (uiState.classKey !== 'ALL' && h.classKey !== uiState.classKey) return false;
@@ -636,7 +641,7 @@
       '<span>' + (uiState.rosterPage + 1) + ' / ' + totalPages + ' (' + list.length + ')</span>' +
       '<button type="button" class="v3PgBtn" data-v3pg="1"' + (uiState.rosterPage >= totalPages - 1 ? ' disabled' : '') + '>' + nextLbl + '</button></div>';
 
-    showModal('🧙 ' + t('heroes') + ' (' + owned.size + '/100)',
+    showModal('🧙 ' + t('heroes') + ' (' + DATA.filter((h) => owned.has(h.id)).length + '/' + DATA.length + ')',
       filterBarHtml(true) + '<div class="v3CardGrid">' + (cards || '<p class="v3Note">' + esc(t('noMatches')) + '</p>') + '</div>' + pager,
       (dlg) => {
         dlg.querySelector('[data-v3f="owned"]')?.addEventListener('click', () => { uiState.ownedOnly = !uiState.ownedOnly; uiState.rosterPage = 0; openRosterModal(true); });
@@ -842,8 +847,8 @@
     if (!keepPage) uiState.codexPage = 0;
     const m = window.ClassDuelV3?.me?.() || window.S?.me || { owned: [], v3Weapons: [], pets: {} };
     const tabsHtml = '<div class="v3TabBar">' +
-      '<button type="button" class="' + (uiState.codexTab === 'heroes' ? 'on' : '') + '" data-v3ct="heroes">🧙 ' + esc(t('heroes')) + ' (' + (m.owned?.length || 0) + '/100)</button>' +
-      '<button type="button" class="' + (uiState.codexTab === 'weapons' ? 'on' : '') + '" data-v3ct="weapons">🗡️ ' + esc(t('weapons')) + ' (' + (new Set((m.v3Weapons || []).map((w) => w.weaponId)).size) + '/100)</button>' +
+      '<button type="button" class="' + (uiState.codexTab === 'heroes' ? 'on' : '') + '" data-v3ct="heroes">🧙 ' + esc(t('heroes')) + ' (' + DATA.filter((h) => (m.owned || []).includes(h.id)).length + '/' + DATA.length + ')</button>' +
+      '<button type="button" class="' + (uiState.codexTab === 'weapons' ? 'on' : '') + '" data-v3ct="weapons">🗡️ ' + esc(t('weapons')) + ' (' + (new Set((m.v3Weapons || []).map((w) => w.weaponId).filter((id) => (window.V3Weapons?.DATA || []).some((w) => w.id === id))).size) + '/' + (window.V3Weapons?.DATA || []).length + ')</button>' +
       '<button type="button" class="' + (uiState.codexTab === 'pets' ? 'on' : '') + '" data-v3ct="pets">🐾 ' + esc(t('petsTitle')) + ' (' + Object.keys(m.pets || {}).length + ')</button>' +
     '</div>';
 

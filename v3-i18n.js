@@ -190,7 +190,7 @@
     allElements: ['全部屬性', '全部属性', 'All Elements', '全属性', '전체 속성'],
     allWeaponTypes: ['全部武器種類', '全部武器种类', 'All Types', '全武器種', '전체 무기 종류'],
     ownedOnly: ['僅顯示已擁有', '仅显示已拥有', 'Owned Only', '所持のみ', '보유만 표시'],
-    allHeroes100: ['全部 100 名角色', '全部 100 名角色', 'All 100 Heroes', '全100キャラ', '전체 100명 영웅'],
+    allHeroes100: ['全部角色', '全部角色', 'All Heroes', '全キャラ', '전체 영웅'],
     noMatches: ['找不到符合條件的項目', '找不到符合条件的项目', 'No matching items', '一致する項目がありません', '일치하는 항목이 없습니다'],
     notOwned: ['尚未擁有此角色', '尚未拥有此角色', 'Hero not owned yet', '未所持のキャラです', '아직 보유하지 않은 영웅입니다'],
     setMainHero: ['設為主力角色', '设为主力角色', 'Set Main Hero', 'メインに設定', '메인 영웅 설정'],

@@ -902,7 +902,7 @@ window.LocalEngine = (() => {
 
     if (op === 'first') {
       if (store.me.starter) return snapshot();
-      const srPool = (window.V3_HEROES_DATA || []).filter((h) => h.rarity === 'SR').map((h) => h.id);
+      const srPool = (window.V3Heroes?.DATA || window.V3_HEROES_DATA || []).filter((h) => h.rarity === 'SR').map((h) => h.id);
       const poolIds = srPool.length ? srPool : roster;
       const cl = poolIds[Math.floor(Math.random() * poolIds.length)];
       store.me.starter = true;
