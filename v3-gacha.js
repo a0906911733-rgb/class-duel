@@ -414,6 +414,7 @@
     resize();
 
     let phase = reduced ? 'results' : 'circle'; // circle -> burst -> showcase -> results
+    const CHARGE = { LR: 2.3, UR: 2.0, SSR: 1.7 }[top.rarity] || 1.3; // seconds of build-up before the burst
     let t0 = performance.now();
 
     function renderResultsGrid() {
@@ -454,11 +455,18 @@
       const metaBadges = hObj
         ? '<div class="v3ShowBadges"><span>' + esc(window.V3Heroes.classLabel(hObj.classKey)) + '</span><span>' + esc(window.V3Heroes.elemLabel(hObj.element)) + '</span></div>'
         : '';
+      const stars = { SSR: 3, UR: 4, LR: 5 }[r.rarity] || 3;
+      const shift = r.kind === 'hero' ? (window.V3_ART_CENTER?.[r.itemId] || 0) : 0;
+      const sparks = Array.from({ length: 14 }, (_, k) =>
+        '<i style="--x:' + (8 + (k * 61) % 84) + '%;--d:' + (k * 0.23).toFixed(2) + 's;--s:' + (3 + (k % 4)) + 'px"></i>').join('');
       showcaseEl.innerHTML =
-        '<div class="v3ShowCard v3ShowDramatic" style="--rc:' + rc + '">' +
+        '<div class="v3ShowCard v3ShowDramatic cdReveal r' + r.rarity + '" style="--rc:' + rc + ';--shift:' + shift + '%">' +
           '<div class="v3ShowRays" aria-hidden="true"></div>' +
+          '<div class="cdPillar" aria-hidden="true"></div>' +
+          '<div class="cdSparks" aria-hidden="true">' + sparks + '</div>' +
           '<span class="v3ShowRar" style="background:' + rc + '">' + r.rarity + ' ✦ ' + esc(isEn() ? 'FEATURED REVEAL' : '高稀有登場') + '</span>' +
-          '<div class="v3ShowArt">' + itemArtHtml(r) + '</div>' +
+          '<div class="cdStars" aria-label="' + stars + ' stars">' + '<b>★</b>'.repeat(stars) + '</div>' +
+          '<div class="v3ShowArt">' + itemArtHtml(r) + '<div class="cdFlash" aria-hidden="true"></div></div>' +
           '<h2>' + esc(nm) + '</h2>' +
           '<p class="v3SubEn">' + esc(sub) + '</p>' +
           metaBadges +
@@ -523,10 +531,33 @@
       }
       ctx.restore();
 
+      // Counter-rotating outer rune ring and a charge glow that grows until the burst
+      if (phase === 'circle' || phase === 'burst') {
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(-dt * 0.7);
+        ctx.strokeStyle = topColor; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 10]); ctx.beginPath(); ctx.arc(0, 0, baseR * 1.18, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; ctx.beginPath(); ctx.arc(Math.cos(a) * baseR * 1.18, Math.sin(a) * baseR * 1.18, 3, 0, Math.PI * 2); ctx.fillStyle = topColor; ctx.fill(); }
+        ctx.restore();
+        const charge = Math.min(1, dt / CHARGE);
+        const glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, baseR * (0.4 + charge * 0.8));
+        glow.addColorStop(0, 'rgba(255,255,255,' + (0.15 + charge * 0.55) + ')'); glow.addColorStop(0.4, topColor); glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = 0.35 + charge * 0.45; ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h); ctx.globalAlpha = 1;
+      }
+      // Embers drifting up behind the showcase card
+      if (phase === 'showcase') {
+        for (const p of particles) {
+          const y = (h + 40) - ((now * 0.04 * p.sp + p.r * 3) % (h + 80));
+          const x = cx + Math.cos(p.a) * Math.min(w * 0.48, p.r * 1.2) + Math.sin(now / 700 + p.a) * 14;
+          ctx.globalAlpha = 0.55; ctx.fillStyle = top.rarity === 'LR' ? ('hsl(' + Math.round((now * 0.2 + p.a * 60) % 360) + ', 95%, 72%)') : topColor;
+          ctx.beginPath(); ctx.arc(x, y, p.sz * 0.7, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
       // Energy convergence particles
       for (const p of particles) {
-        const prog = phase === 'circle' ? Math.max(0, 1 - dt * 0.85) : 0.15;
-        const rad = p.r * prog + (phase === 'burst' ? (dt - 1.1) * 420 : 0);
+        const prog = phase === 'circle' ? Math.max(0, 1 - dt / CHARGE) : 0.15;
+        const rad = p.r * prog + (phase === 'burst' ? (dt - CHARGE) * 420 : 0);
         const ang = p.a + dt * p.sp;
         const px = cx + Math.cos(ang) * rad;
         const py = cy + Math.sin(ang) * rad;
@@ -541,10 +572,19 @@
       ctx.globalAlpha = 1;
 
       // Phase transitions
-      if (phase === 'circle' && dt >= 1.1) {
+      if (phase === 'circle' && dt >= CHARGE) {
         phase = 'burst';
+        if (!reduced) { ov.classList.remove('cdQuake'); void ov.offsetWidth; ov.classList.add('cdQuake'); }
       } else if (phase === 'burst') {
-        const bProg = Math.min(1, (dt - 1.1) / 0.6);
+        const bProg = Math.min(1, (dt - CHARGE) / 0.6);
+        // three shockwave rings
+        for (let k = 0; k < 3; k++) {
+          const q = Math.max(0, bProg - k * 0.15);
+          if (!q) continue;
+          ctx.strokeStyle = k === 1 ? '#ffffff' : topColor; ctx.lineWidth = 6 * (1 - q) + 1; ctx.globalAlpha = 1 - q;
+          ctx.beginPath(); ctx.arc(cx, cy, baseR * (0.3 + q * 3), 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
         const flash = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(w, h) * 0.7 * bProg);
         flash.addColorStop(0, '#ffffff');
         flash.addColorStop(0.35, topColor);
@@ -553,7 +593,7 @@
         ctx.fillStyle = flash;
         ctx.fillRect(0, 0, w, h);
         ctx.globalAlpha = 1;
-        if (dt >= 1.75) {
+        if (dt >= CHARGE + 0.65) {
           if (highItems.length > 0) showHighShowcase(0);
           else renderResultsGrid();
         }
@@ -762,6 +802,7 @@
   }
 
   window.V3Gacha = {
+    __show: showSummonAnimation, // test hook: play the reveal for a given result list
     BANNERS,
     BASE_RATES,
     SHARDS_BY_RARITY,

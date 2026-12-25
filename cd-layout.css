@@ -237,3 +237,42 @@ html #root main.journey .hand .playCard[data-kind] b.cardName{
   display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;
   line-height:1.15!important;max-height:2.32em!important;white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important
 }
+
+/* ===== Gacha reveal: centred art + staged, rarity-scaled entrance ===== */
+.v3ShowDramatic .v3ShowArt{width:100%!important;margin:8px auto!important;position:relative;justify-content:center}
+.v3ShowDramatic .v3ShowArt img{display:block;margin:0 auto;transform:translateX(var(--shift,0%))}
+.cdReveal{isolation:isolate;animation:cdCardIn .55s cubic-bezier(.2,1.4,.4,1) both}
+.cdReveal>*{position:relative;z-index:2}
+.cdReveal .v3ShowRays,.cdReveal .cdPillar,.cdReveal .cdSparks{position:absolute;z-index:0}
+.cdReveal .v3ShowRays{inset:-40%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc) 38%,transparent) 0 6deg,transparent 6deg 18deg);animation:cdSpin 14s linear infinite,cdFade .9s .2s both;mask:radial-gradient(circle at 50% 42%,#000 10%,transparent 62%);-webkit-mask:radial-gradient(circle at 50% 42%,#000 10%,transparent 62%)}
+.cdPillar{left:50%;top:-10%;width:46%;height:120%;transform:translateX(-50%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--rc) 55%,#fff0) 30%,#ffffffcc 50%,color-mix(in srgb,var(--rc) 55%,#fff0) 70%,transparent);filter:blur(6px);animation:cdPillar 1.3s ease-out both}
+.cdSparks{inset:0;pointer-events:none}
+.cdSparks i{position:absolute;left:var(--x);bottom:-8px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 8px 2px var(--rc);animation:cdRise 3.2s var(--d) linear infinite}
+.cdReveal .v3ShowRar{animation:cdStamp .45s .55s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 0 16px color-mix(in srgb,var(--rc) 70%,transparent)}
+.cdStars{display:flex;justify-content:center;gap:4px;margin:2px 0 0;font-size:22px;line-height:1}
+.cdStars b{color:var(--rc);text-shadow:0 0 10px var(--rc),0 0 2px #fff;animation:cdStar .4s cubic-bezier(.2,1.8,.4,1) both}
+.cdStars b:nth-child(1){animation-delay:.75s}.cdStars b:nth-child(2){animation-delay:.87s}.cdStars b:nth-child(3){animation-delay:.99s}.cdStars b:nth-child(4){animation-delay:1.11s}.cdStars b:nth-child(5){animation-delay:1.23s}
+.cdReveal .v3ShowArt img{animation:cdRiseIn .9s .15s cubic-bezier(.2,1,.3,1) both,cdHover 3.6s 1.2s ease-in-out infinite;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--rc) 80%,transparent)) drop-shadow(0 6px 14px rgba(0,0,0,.55))!important}
+.cdReveal .v3ShowArt::before{content:"";position:absolute;left:50%;bottom:2%;width:70%;height:14%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--rc) 75%,#fff0),transparent);animation:cdFade .6s .4s both;z-index:-1}
+.cdFlash{position:absolute;inset:-20%;background:radial-gradient(circle,#fff 0,#fff 20%,transparent 65%);pointer-events:none;animation:cdFlash .7s ease-out both}
+.cdReveal h2{animation:cdName .6s 1s both;letter-spacing:.04em;text-shadow:0 0 14px color-mix(in srgb,var(--rc) 70%,transparent)}
+.cdReveal .v3SubEn,.cdReveal .v3ShowBadges,.cdReveal .v3Note{animation:cdFade .5s 1.25s both}
+.cdReveal .v3ShowNextBtn{animation:cdFade .4s 1.5s both}
+.cdReveal.rLR .v3ShowRays{background:repeating-conic-gradient(from 0deg,#ff6fd866 0 6deg,transparent 6deg 12deg,#6fe6ff66 12deg 18deg,transparent 18deg 24deg)}
+.cdReveal.rLR h2{background:linear-gradient(90deg,#ff9be6,#fff3a8,#9ef0ff,#ff9be6);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cdName .6s 1s both,cdHue 3s linear infinite}
+.v3GachaAnim.cdQuake{animation:cdQuake .45s ease-out}
+@keyframes cdCardIn{from{opacity:0;transform:scale(.7) translateY(30px)}to{opacity:1;transform:none}}
+@keyframes cdSpin{to{transform:rotate(360deg)}}
+@keyframes cdFade{from{opacity:0}to{opacity:1}}
+@keyframes cdPillar{0%{opacity:0;transform:translateX(-50%) scaleX(.1)}25%{opacity:1;transform:translateX(-50%) scaleX(1.1)}100%{opacity:.35;transform:translateX(-50%) scaleX(.55)}}
+@keyframes cdRise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-520px);opacity:0}}
+@keyframes cdStamp{0%{opacity:0;transform:scale(2.4)}100%{opacity:1;transform:scale(1)}}
+@keyframes cdStar{0%{opacity:0;transform:scale(0) rotate(-90deg)}100%{opacity:1;transform:none}}
+@keyframes cdRiseIn{0%{opacity:0;transform:translateX(var(--shift,0%)) translateY(40px) scale(.85);filter:brightness(4) blur(4px)}60%{opacity:1;filter:brightness(1.6)}100%{opacity:1;transform:translateX(var(--shift,0%))}}
+@keyframes cdHover{0%,100%{transform:translateX(var(--shift,0%)) translateY(0)}50%{transform:translateX(var(--shift,0%)) translateY(-6px)}}
+@keyframes cdFlash{0%{opacity:1}100%{opacity:0}}
+@keyframes cdName{0%{opacity:0;letter-spacing:.5em;filter:blur(6px)}100%{opacity:1;letter-spacing:.04em;filter:none}}
+@keyframes cdHue{to{background-position:300% 0}}
+@keyframes cdQuake{0%,100%{transform:none}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-4px,3px)}80%{transform:translate(2px,-1px)}}
+body.v3-reduced-motion .cdReveal *,body.v3-reduced-motion .cdReveal{animation:none!important}
+body.v3-reduced-motion .cdPillar,body.v3-reduced-motion .cdSparks,body.v3-reduced-motion .cdFlash{display:none}
