@@ -1,0 +1,130 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Battle layout "對峙" (stacked duel):
+   enemy panel on top (info left, portrait right) · ornate VS seam ·
+   player panel below (portrait left, info right). Styles only: no game logic.
+   Loaded after moonlight.css; everything is scoped to the play field.
+   ───────────────────────────────────────────────────────────────────────── */
+html #root main.journey .moonField{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;
+  gap:46px!important;padding:8px 10px 6px!important;flex-basis:auto!important;min-height:0;position:relative
+}
+
+/* ── shared panel look: deep glass, double gold rule, corner jewels ── */
+html #root main.journey .moonField :is(#f2.enemy.pane, .team>.unit:only-child){
+  --panel-tint:#2b1a45;--panel-glow:#7c5cff33;
+  position:relative!important;inset:auto!important;width:auto!important;height:auto!important;margin:0!important;
+  border-radius:18px!important;padding:12px!important;isolation:isolate;
+  background:
+    radial-gradient(120% 90% at 0% 0%,#ffffff14,transparent 45%),
+    linear-gradient(160deg,var(--panel-tint) 0%,#140d24f2 62%,#0c0818f5 100%)!important;
+  border:1.5px solid #f1c983!important;
+  box-shadow:0 0 0 3px #2a1424,0 0 0 4px #b98345,0 10px 28px #000a,inset 0 0 0 1px #fff2,inset 0 0 26px var(--panel-glow)!important;
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)
+}
+
+/* ── enemy panel (top) ── */
+html #root main.journey .moonField #f2.enemy.pane{
+  order:1;--panel-tint:#4a1a35;--panel-glow:#ff4d6d22;
+  display:grid!important;grid-template-columns:minmax(0,1fr) 42%!important;grid-template-areas:"info art";
+  align-items:center!important;gap:12px!important
+}
+html #root main.journey .moonField #f2 .enemyInfo{
+  grid-area:info;position:static!important;inset:auto!important;width:auto!important;height:auto!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;text-align:left!important;padding:0!important
+}
+html #root main.journey .moonField #f2 .enemyInfo .tell{
+  order:-1;position:static!important;inset:auto!important;width:auto!important;margin:0 0 2px!important;
+  border-radius:10px!important;padding:7px 10px!important;text-align:left!important;
+  background:linear-gradient(#7a1f37,#4d1022)!important;border:1px solid #ff9db0aa!important;box-shadow:inset 0 1px 0 #fff3,0 3px 8px #0007!important
+}
+html #root main.journey .moonField #f2 .enemyInfo .tell .tellMain{font-size:13px!important;line-height:1.25!important;justify-content:flex-start!important;text-align:left!important}
+html #root main.journey .moonField #f2 .enemyInfo>small{position:static!important;width:auto!important;text-align:left!important;opacity:.82;font-size:12px!important}
+html #root main.journey .moonField #f2 .enemyInfo h2{
+  position:static!important;width:auto!important;margin:0!important;display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;
+  justify-content:flex-start!important;text-align:left!important;font-size:clamp(17px,5vw,21px)!important;line-height:1.15!important
+}
+html #root main.journey .moonField #f2 .vitals{position:relative!important;inset:auto!important;width:auto!important;margin:2px 0 0!important}
+html #root main.journey .moonField #f2 .frame{
+  grid-area:art;position:relative!important;inset:auto!important;margin:0!important;width:100%!important;height:auto!important;aspect-ratio:1/1!important;
+  border-radius:14px!important;overflow:hidden!important;border:2px solid #ffe2a0!important;
+  box-shadow:0 0 0 3px #3b1420,0 0 0 4px #e9a04f,0 6px 18px #000b,inset 0 0 20px #0009!important;background:#1a0f1a!important
+}
+html #root main.journey .moonField #f2 .frame .art.monster{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important;
+  margin:0!important;transform:none!important
+}
+html #root main.journey .moonField #f2 .frame::after{
+  /* glossy top-left sheen on the portrait glass */
+  content:""!important;display:block!important;position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(135deg,#ffffff2e 0,#fff0 38%)!important;box-shadow:none!important;border:0!important;transform:none!important
+}
+
+/* ── the VS seam between the two panels ── */
+html #root main.journey .moonField #f2.enemy.pane::after{
+  content:"VS"!important;position:absolute!important;left:50%!important;top:auto!important;right:auto!important;bottom:-41px!important;transform:translateX(-50%)!important;
+  border:0!important;box-shadow:none!important;opacity:1!important;z-index:4;pointer-events:none;
+  width:64px;height:34px;display:grid;place-items:center;
+  font:italic 900 26px/1 "Cinzel","Times New Roman",serif;letter-spacing:.02em;color:#ffe7a8;
+  text-shadow:0 2px 0 #6b3a10,0 0 12px #ffb84d,0 0 2px #000;
+  background:radial-gradient(closest-side,#ffd47a55,transparent);filter:drop-shadow(0 2px 4px #000c)
+}
+html #root main.journey .moonField .team{
+  order:2;position:relative!important;inset:auto!important;width:auto!important;height:auto!important;margin:0!important;
+  display:flex!important;flex-direction:row!important;gap:8px!important;align-items:stretch!important
+}
+html #root main.journey .moonField .team::before{
+  /* gold rules running out from the VS emblem, each ending in a diamond */
+  content:"";position:absolute;left:4px;right:4px;top:-24px;height:10px;pointer-events:none;z-index:3;
+  background:
+    linear-gradient(45deg,#ffe3a0 0 50%,transparent 0) calc(50% - 46px) 50%/7px 7px no-repeat,
+    linear-gradient(90deg,transparent,#f1c98399 18%,#f1c983 calc(50% - 50px),transparent calc(50% - 50px),transparent calc(50% + 50px),#f1c983 calc(50% + 50px),#f1c98399 82%,transparent) 0 50%/100% 1.5px no-repeat
+}
+
+/* ── player panel (bottom): portrait left, info right ── */
+html #root main.journey .moonField .team>.unit:only-child{
+  flex:1 1 auto!important;--panel-tint:#1a2a5a;--panel-glow:#4da3ff22;
+  display:grid!important;grid-template-columns:40% minmax(0,1fr)!important;grid-template-areas:"art text";align-items:center!important;gap:12px!important
+}
+html #root main.journey .moonField .team>.unit:only-child .frame.heroTallFrame{
+  grid-area:art;order:0!important;flex:none!important;align-self:center!important;margin:0!important;
+  width:100%!important;aspect-ratio:3/4!important;max-height:none!important;border-radius:14px!important;
+  box-shadow:0 0 0 3px #14234a,0 0 0 4px #e9a04f,0 6px 18px #000b,inset 0 0 20px #0009!important
+}
+html #root main.journey .moonField .team>.unit:only-child .frame.heroTallFrame img.combatHeroImg{object-position:50% 12%!important}
+html #root main.journey .moonField .team>.unit:only-child .unitText{
+  grid-area:text;position:static!important;inset:auto!important;width:auto!important;height:auto!important;
+  display:flex!important;flex-direction:column!important;gap:6px!important;text-align:left!important;padding:0!important;align-items:stretch!important
+}
+html #root main.journey .moonField .team>.unit:only-child .unitText small{justify-content:flex-start!important;text-align:left!important;display:flex!important;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px!important}
+html #root main.journey .moonField .team>.unit:only-child .unitText h3{text-align:left!important;margin:0!important;font-size:clamp(17px,5vw,21px)!important;line-height:1.15!important}
+html #root main.journey .moonField .team>.unit:only-child .vitals{position:relative!important;inset:auto!important;width:auto!important;margin:4px 0 0!important}
+/* acting glow: the panel whose turn it is breathes a little light */
+@keyframes cd-acting{0%,100%{box-shadow:0 0 0 3px #2a1424,0 0 0 4px #b98345,0 10px 28px #000a,inset 0 0 0 1px #fff2,inset 0 0 26px var(--panel-glow)}
+  50%{box-shadow:0 0 0 3px #2a1424,0 0 0 4px #ffd58a,0 0 22px #ffd58a55,inset 0 0 0 1px #fff3,inset 0 0 34px var(--panel-glow)}}
+html #root main.journey .moonField .team>.unit.acting:only-child{animation:cd-acting 2.4s ease-in-out infinite}
+
+/* ── hand cards: colour and label by type ── */
+html #root main.journey .hand .playCard{border-radius:14px!important;overflow:hidden}
+html #root main.journey .hand .playCard[data-kind]{--k1:#7a2a3a;--k2:#3a1220;--kl:#ffb3c1}
+html #root main.journey .hand .playCard[data-kind=hit]{--k1:#8a2436;--k2:#3c0f1c;--kl:#ffb0bd}
+html #root main.journey .hand .playCard[data-kind=guard]{--k1:#1f4f8f;--k2:#0e2142;--kl:#a9d4ff}
+html #root main.journey .hand .playCard[data-kind=boost]{--k1:#8a6418;--k2:#3e2a08;--kl:#ffe08a}
+html #root main.journey .hand .playCard[data-kind]{
+  background:linear-gradient(170deg,var(--k1) 0%,var(--k2) 78%)!important;
+  box-shadow:0 0 0 1.5px #f1c983,0 0 0 3px #00000066,0 6px 14px #000a,inset 0 1px 0 #fff4,inset 0 -18px 30px #0006!important
+}
+html #root main.journey .hand .playCard[data-kind] .cardName{color:#fff6e4!important;text-shadow:0 1px 0 #000,0 0 6px #0009!important}
+html #root main.journey .hand .playCard[data-kind] .card-top::after{
+  content:"攻擊";position:absolute;right:0;top:-4px;z-index:3;pointer-events:none;
+  font:800 8.5px/1 inherit;letter-spacing:.03em;color:var(--kl);text-shadow:0 1px 0 #000;
+  padding:3px 4px;border-radius:6px;background:#0008;border:1px solid color-mix(in srgb,var(--kl) 55%,transparent)
+}
+html #root main.journey .hand .playCard[data-kind=guard] .card-top::after{content:"防禦"}
+html #root main.journey .hand .playCard[data-kind=boost] .card-top::after{content:"強化"}
+html[lang^=en] #root main.journey .hand .playCard[data-kind=hit] .card-top::after{content:"ATK"}
+html[lang^=en] #root main.journey .hand .playCard[data-kind=guard] .card-top::after{content:"DEF"}
+html[lang^=en] #root main.journey .hand .playCard[data-kind=boost] .card-top::after{content:"BUFF"}
+html #root main.journey .hand .playCard .card-top{position:relative}
+
+@media (prefers-reduced-motion:reduce){html #root main.journey .moonField .team>.unit.acting{animation:none!important}}
+.v3-reduced-motion #root main.journey .moonField .team>.unit.acting{animation:none!important}

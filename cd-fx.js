@@ -295,11 +295,11 @@
     d.style.left=Math.max(54,Math.min(root.clientWidth-54,c.x+dx))+'px';
     d.unit=el;
     // The chain total sits in the open space beside the target, never over a face.
-    if (cls === 't') { d.style.top = (c.y - 10) + 'px'; d.style.left = Math.max(54, Math.min(root.clientWidth - 54, c.x + (c.x > root.clientWidth / 2 ? -1 : 1) * (c.w * .5 + 46))) + 'px'; }
+    if (cls === 't') { d.style.top = (c.y + c.h * .5 + 6) + 'px'; d.style.left = Math.max(54, Math.min(root.clientWidth - 54, c.x)) + 'px'; }
     else {
       // Each extra number on the same unit steps up 30px, so a chain reads like rising beats.
       const n = lane ?? [...root.querySelectorAll('.cdfx-float')].filter(x => x !== d && x.unit === el).length;
-      d.style.top = Math.max(40, c.y - Math.min(28, c.h * .18) - (n % 3) * 30) + 'px';
+      d.style.top = Math.max(40, c.y - Math.min(28, c.h * .18) - (n % 3) * 24) + 'px';
     }
     root.appendChild(d); setTimeout(() => d.remove(), (cls === 't' ? 1250 : 950) / speed());
   }
