@@ -196,6 +196,53 @@
       vx: rnd(-2.2, 2.2), vy: rnd(-3.5, -1), g: .16, drag: .99, rot: rnd(0, 6.3), vr: rnd(-.15, .15), max: rnd(800, 1200), size: rnd(3, 6), color: pick(cols), ph: rnd(0, 9) });
     add({ type: 'ring', x: (x0 + x1) / 2, y: r.y, r: 50, max: 380, color: '#bfe6ff', w: 3 });
   }
+  /* ── Ultimate set pieces ─────────────────────────────────────────── */
+  const el$ = (css, parent = root) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;pointer-events:none;' + css; parent.appendChild(d); return d; };
+  const play = (d, kf, ms, ease = 'ease-out') => d.animate(kf, { duration: ms / speed(), easing: ease, fill: 'forwards' });
+  /** Cinematic black bars that slide in from top and bottom. */
+  function letterbox(on) {
+    if (!root || reduce()) return;
+    root.querySelectorAll('.cdfx-lb').forEach(b => { play(b, [{ transform: b.style.transform }, { transform: b.dataset.out }], 260).finished.then(() => b.remove(), () => b.remove()); });
+    if (!on) return;
+    for (const top of [true, false]) {
+      const b = el$(`left:0;right:0;height:9%;${top ? 'top:0' : 'bottom:0'};background:#000;z-index:9100`);
+      b.className = 'cdfx-lb'; b.dataset.out = top ? 'translateY(-100%)' : 'translateY(100%)';
+      play(b, [{ transform: b.dataset.out }, { transform: 'translateY(0)' }], 260, 'cubic-bezier(.2,.9,.3,1)');
+    }
+  }
+  /** A spinning rune circle under the caster while power gathers. */
+  function runeCircle(target, color, ms) {
+    if (!target || reduce()) return;
+    const c = pos(target), r = Math.max(c.w, c.h) * .62;
+    const d = el$(`left:${c.x - r}px;top:${c.y - r}px;width:${r * 2}px;height:${r * 2}px;border-radius:50%;z-index:8998;mix-blend-mode:screen;
+      border:2px solid ${color};box-shadow:0 0 18px ${color},inset 0 0 22px ${color}88;
+      background:repeating-conic-gradient(from 0deg,${color}55 0 4deg,transparent 4deg 22deg),radial-gradient(circle,transparent 52%,${color}33 53%,transparent 60%,${color}44 61%,transparent 64%)`);
+    play(d, [{ opacity: 0, transform: 'scale(.4) rotate(0deg)' }, { opacity: 1, transform: 'scale(1) rotate(120deg)', offset: .3 }, { opacity: 1, transform: 'scale(1.04) rotate(300deg)', offset: .85 }, { opacity: 0, transform: 'scale(1.5) rotate(360deg)' }], ms, 'linear')
+      .finished.then(() => d.remove(), () => d.remove());
+  }
+  /** A vertical beam of light crashing down on a point. */
+  function pillar(x, y, color, w = 120) {
+    if (reduce()) return;
+    const d = el$(`left:${x - w / 2}px;top:0;width:${w}px;height:${y + 40}px;z-index:8999;mix-blend-mode:screen;transform-origin:50% 0;
+      background:linear-gradient(90deg,transparent,${color}66 25%,#fff 50%,${color}66 75%,transparent)`);
+    play(d, [{ opacity: 0, transform: 'scaleX(.2) scaleY(0)' }, { opacity: 1, transform: 'scaleX(1) scaleY(1)', offset: .25 }, { opacity: .9, transform: 'scaleX(.7) scaleY(1)', offset: .6 }, { opacity: 0, transform: 'scaleX(.1) scaleY(1)' }], 560)
+      .finished.then(() => d.remove(), () => d.remove());
+  }
+  /** A bright diagonal slash streak across the target. */
+  function streak(x, y, color, deg) {
+    if (reduce()) return;
+    const L = 260, d = el$(`left:${x - L / 2}px;top:${y - 4}px;width:${L}px;height:8px;border-radius:8px;z-index:9000;mix-blend-mode:screen;
+      background:linear-gradient(90deg,transparent,${color} 30%,#fff 50%,${color} 70%,transparent);box-shadow:0 0 16px ${color}`);
+    play(d, [{ opacity: 0, transform: `rotate(${deg}deg) scaleX(0)` }, { opacity: 1, transform: `rotate(${deg}deg) scaleX(1)`, offset: .35 }, { opacity: 0, transform: `rotate(${deg}deg) scaleX(1.1) scaleY(.2)` }], 300)
+      .finished.then(() => d.remove(), () => d.remove());
+  }
+  /** Whole-board punch-in: a quick zoom that settles, sold with the hit-stop. */
+  function punch(k = 1.05) { if (!stage || reduce()) return; play(stage, [{ scale: 1 }, { scale: k, offset: .25 }, { scale: 1 }], 380, 'cubic-bezier(.2,.9,.3,1)'); }
+  /** Embers that keep drifting up after the finisher. */
+  function embers(colors, n = 40) {
+    if (!root) return; const W = root.clientWidth, H = root.clientHeight;
+    for (let i = 0; i < n; i++) add({ type: 'spark', x: rnd(0, W), y: rnd(H * .35, H * .9), vx: rnd(-.4, .4), vy: rnd(-1.6, -.5), max: rnd(900, 1700), size: rnd(1.5, 3.5), color: pick(colors) });
+  }
   /** Energy drawn in toward the caster just before release. */
   function gather(el, colors, n = 22, ms = 260) {
     if (!el) return; const c = pos(el);
@@ -390,7 +437,14 @@
     if (kind === 'buff') { await cast(from); const c = pos(to||from);
       if (el === '雷') for (let i = 0; i < 4; i++) bolt(c.x + rnd(-50, 50), c.y - 90, c.x + rnd(-20, 20), c.y - 20, '#c8a8ff', 300);
       ring(c.x, c.y, C.c[0], 100, 500, 5); burst(c.x, c.y, { n: 24, color: C.c, type: 'spark', speed: 5, up: -2 }); await onHit(0); return; }
-    if (kind === 'ult') { await cutin(o.name || '奧義', { element: el, face: o.face || '' }); if (el === '暗' || el === '雷') layers.dark.style.opacity = 1; if (el === '水') layers.frost.style.opacity = 1; }
+    if (kind === 'ult') {
+      await cutin(o.name || '奧義', { element: el, face: o.face || '' });
+      if (el === '暗' || el === '雷') layers.dark.style.opacity = 1; if (el === '水') layers.frost.style.opacity = 1;
+      // Charge-up: bars slide in, the board dims, a rune circle spins under the caster and the world rushes inward.
+      letterbox(true); layers.dark.style.opacity = Math.max(.55, Number(layers.dark.style.opacity) || 0);
+      runeCircle(from, C.c[0], 900); gather(from, C.c, 46, 620); setTimeout(() => root && gather(from, ['#fff', ...C.c], 30, 420), 260 / speed());
+      shake(2.5, 600); await wait(620);
+    }
     const melee = style === 'melee';
     if (melee) { await windUp(from); dash(from, to); await wait(220); }
     else { gather(from, C.c); bloom(pos(from).x, pos(from).y, C.c[0], 70, 420); await cast(from); }
@@ -406,13 +460,22 @@
       burst(b.x, b.y, { n: heavy ? 26 : 14, color: C.c, type: el === '火' ? 'flame' : 'spark', speed: heavy ? 10 : 7, size: 5, drag: .9 });
       ring(b.x, b.y, C.c[1] || C.c[0], heavy ? 120 : 75, heavy ? 420 : 280, heavy ? 5 : 3);
       if (heavy) { shake(kind === 'ult' ? 14 : 9, 340); ring(b.x, b.y, C.c[0], 150, 450, 6); setTimeout(() => root && ring(b.x, b.y, '#fff', 190, 420, 2), 80 / speed()); }
+      if (kind === 'ult' && !heavy) streak(b.x, b.y, C.c[0], i % 2 ? 28 : -28);
+      if (kind === 'ult' && heavy) {
+        // Finisher: white-out, a pillar of light, three shockwaves, a giant bloom, a board punch-in.
+        flash('#fff', .95, 220); setTimeout(() => root && flash(C.c[0], .45, 320), 120 / speed());
+        pillar(b.x, b.y, C.c[0]); bloom(b.x, b.y, C.c[0], 230, 700); punch(1.06);
+        [0, 110, 230].forEach((t, k) => setTimeout(() => root && ring(b.x, b.y, k === 1 ? '#fff' : C.c[k % C.c.length], 160 + k * 70, 520, 6 - k), t / speed()));
+        burst(b.x, b.y, { n: 60, color: ['#fff', ...C.c], type: el === '火' ? 'flame' : 'spark', speed: 14, size: 7, drag: .91 });
+        streak(b.x, b.y, '#fff', -28); streak(b.x, b.y, C.c[0], 28);
+      }
       await onHit(i);
       // Multi-hits speed up 180 → 140 → 110ms, then the last one lingers a beat.
       await wait(kind === 'ult' ? 120 : hits > 1 ? (i === hits - 1 ? 120 : Math.max(100, 180 - 40 * i)) : 60);
     }
     if (chain.n > 1 && chain.sum > 0 && to) pop(to, chain.sum + '<small>' + T('總傷害', 'TOTAL') + '</small>', 't', 0);
-    if (kind === 'ult') { layers.dark.style.opacity = 0; layers.frost.style.opacity = 0; }
-    } finally { power = 1; }
+    if (kind === 'ult') { embers(['#fff', ...C.c], 44); await wait(260); layers.dark.style.opacity = 0; layers.frost.style.opacity = 0; letterbox(false); }
+    } finally { power = 1; if (kind === 'ult') letterbox(false); }
   }
 
   /** 怪物招式：'bite' 撲咬、'spit' 吐射、'spore' 孢子、'charge' 蓄力、'slam' 猛撞、'roar' 咆哮 */

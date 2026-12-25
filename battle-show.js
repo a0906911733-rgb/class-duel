@@ -275,8 +275,19 @@ window.BattleShow = (() => {
       n.dataset.fit=n.textContent;
     });
   }
+  // The framed hero window uses the bust portrait (face and shoulders, 4:5) rather than the tall
+  // full-body art, so the head is never cropped and the image is not stretched.
+  function useBusts(){
+    document.querySelectorAll('main.journey .moonField .team>.unit:only-child img.combatHeroImg').forEach(img=>{
+      const m=/full-(\d+)\.webp/.exec(img.getAttribute('src')||'');
+      if(!m||img.dataset.full)return;
+      img.dataset.full=img.getAttribute('src');
+      img.onerror=()=>{img.onerror=null;img.src=img.dataset.full;};
+      img.src=img.getAttribute('src').replace(/full-(\d+)\.webp/,'bust-$1.webp');
+    });
+  }
   let fitting=0;
-  new MutationObserver(()=>{if(!fitting)fitting=requestAnimationFrame(()=>{fitting=0;fitNames();if(trails.size&&board)reattachTrails();});})
+  new MutationObserver(()=>{if(!fitting)fitting=requestAnimationFrame(()=>{fitting=0;fitNames();useBusts();if(trails.size&&board)reattachTrails();});})
     .observe(document.documentElement,{childList:true,subtree:true});
   return {mount,play,turn,get playing(){return playing;}};
 })();
