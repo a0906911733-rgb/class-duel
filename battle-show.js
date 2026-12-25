@@ -269,10 +269,12 @@ window.BattleShow = (() => {
   // Shrink long card names until they fit two lines (min 10px). Runs after each hand render.
   function fitNames(){
     document.querySelectorAll(':is(.journey,.battle) .hand .playCard b.cardName').forEach(n=>{
-      if(n.dataset.fit===n.textContent)return;
+      // Re-fit when the text or the card's font changes (styles can swap fonts).
+      const key=n.textContent+'|'+getComputedStyle(n).fontFamily;
+      if(n.dataset.fit===key)return;
       n.style.fontSize='';let size=parseFloat(getComputedStyle(n).fontSize)||14;
       while(n.scrollHeight>n.clientHeight+1&&size>10){size-=.5;n.style.setProperty('font-size',size+'px','important');}
-      n.dataset.fit=n.textContent;
+      n.dataset.fit=key;
     });
   }
   // The framed hero window uses the bust portrait (face and shoulders, 4:5) rather than the tall

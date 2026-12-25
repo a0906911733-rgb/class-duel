@@ -171,3 +171,69 @@ html #root main.journey .moonField .vitals .ward{flex:none!important;position:re
 @keyframes cd-capsule-low{0%,100%{box-shadow:inset 0 1px 0 #fff3,inset 0 -6px 10px #0007,0 0 6px #ff3a5a55}50%{box-shadow:inset 0 1px 0 #fff3,inset 0 -6px 10px #0007,0 0 16px #ff3a5acc}}
 html #root main.journey .moonField .vitals.danger .meter{animation:cd-capsule-low 1.6s ease-in-out infinite!important}
 .v3-reduced-motion #root main.journey .moonField .vitals.danger .meter{animation:none!important}
+
+/* ── Skill bar style "12 暗黑魔典": black grimoire cards, blood-red runes, smouldering base ── */
+html #root main.journey .hand .playCard[data-kind]{
+  --gk:#ff5a6a;
+  border-radius:6px!important;overflow:hidden!important;border:0!important;
+  background:radial-gradient(circle at 50% 40%,#2a0a10,#0b0306 70%)!important;
+  box-shadow:0 0 0 1px #3a0a12,0 0 0 3px #12040a,0 0 0 4px #6b1020,0 8px 18px #000!important
+}
+html #root main.journey .hand .playCard[data-kind=guard]{--gk:#a9b8ff}
+html #root main.journey .hand .playCard[data-kind=boost]{--gk:#ffb36a}
+html #root main.journey .hand .playCard[data-kind]::before{
+  content:""!important;position:absolute;inset:5px;border:1px solid #7a1a2a88;border-radius:3px;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 50% 38%,#ff2a3a2e,transparent 48%)!important
+}
+html #root main.journey .hand .playCard[data-kind]::after{
+  content:""!important;position:absolute;left:0;right:0;bottom:-22%;height:60%;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 50% 100%,#ff3a1a55,transparent 65%)!important;animation:cd-smolder 2.6s ease-in-out infinite
+}
+@keyframes cd-smolder{0%,100%{opacity:.45}50%{opacity:1}}
+html #root main.journey .hand .playCard[data-kind]>*{position:relative;z-index:1}
+/* cost: a crimson ribbon tag hanging from the top edge */
+html #root main.journey .hand .playCard[data-kind] .energyCost{
+  position:absolute!important;left:50%!important;top:-6px!important;right:auto!important;transform:translateX(-50%)!important;z-index:3!important;
+  font:900 13px/1 "Cinzel","Times New Roman",serif!important;color:#ffcbb0!important;padding:4px 10px 5px!important;border:0!important;border-radius:0!important;
+  background:linear-gradient(#8a1428,#5a0c18)!important;clip-path:polygon(0 0,100% 0,85% 100%,15% 100%);box-shadow:none!important;text-shadow:0 1px 0 #000!important
+}
+/* type label sits under the ribbon */
+html #root main.journey .hand .playCard[data-kind] .card-top::after{
+  right:auto!important;left:50%!important;top:20px!important;transform:translateX(-50%)!important;
+  font:700 9px/1 "Times New Roman",serif!important;letter-spacing:.3em!important;color:var(--gk)!important;
+  background:none!important;border:0!important;padding:0!important;text-shadow:0 0 6px #000,0 1px 0 #000!important
+}
+/* the card art becomes a glowing blood-red rune */
+html #root main.journey .hand .playCard[data-kind] .arcanaArt{
+  margin-top:12px!important;filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-38deg) brightness(.92) contrast(1.15) drop-shadow(0 0 6px #ff1a2a) drop-shadow(0 0 2px #ffb0a0)!important;
+  border-radius:50%!important
+}
+html #root main.journey .hand .playCard[data-kind] .cardName{
+  font-family:"Cinzel","Times New Roman","Songti TC",serif!important;color:#f6d6cc!important;letter-spacing:.05em;text-shadow:0 1px 0 #000,0 0 8px #ff1a2a66!important
+}
+html #root main.journey .hand .playCard[data-kind] .cardBase{color:#e0a090!important;background:#1a0508cc!important;border:1px solid #6b1020!important;box-shadow:none!important}
+html #root main.journey .hand .playCard[data-kind] .cardBase svg{color:var(--gk)!important}
+/* selected / ready: the runes flare */
+html #root main.journey .hand .playCard[data-kind][aria-pressed=true]{
+  box-shadow:0 0 0 1px #3a0a12,0 0 0 3px #12040a,0 0 0 4px #ff3a4a,0 0 22px #ff1a2a99,0 8px 18px #000!important
+}
+.v3-reduced-motion #root main.journey .hand .playCard[data-kind]::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){html #root main.journey .hand .playCard[data-kind]::after{animation:none!important}}
+/* grimoire: no type label on cards (the value line already carries a type icon) */
+html #root main.journey .hand .playCard[data-kind] .card-top::after{display:none!important}
+html #root main.journey .hand .playCard[data-kind] .arcanaArt{margin-top:16px!important}
+/* grimoire command row: crimson energy, dark crimson End Turn with pale gold lettering */
+html #root main.journey .fightTop.command .energyPill{
+  background:radial-gradient(circle at 30% 30%,#5a0c18,#1a0508 75%)!important;border:1px solid #8a1428!important;color:#ffcbb0!important;
+  box-shadow:0 0 12px #ff1a2a44,inset 0 1px 0 #ff9a9a33!important
+}
+html #root main.journey .fightTop.command .energyPill b{color:#ffdccb!important;text-shadow:0 0 8px #ff1a2a!important}
+html #root main.journey .fightTop.command .endTurnBtn{
+  background:linear-gradient(#3a0a12,#12040a)!important;color:#ffcbb0!important;border:1px solid #6b1020!important;border-radius:6px!important;
+  font-family:"Cinzel","Times New Roman",serif!important;letter-spacing:.12em!important;box-shadow:0 0 0 1px #12040a,0 0 14px #ff1a2a55,inset 0 1px 0 #ff9a9a22!important;text-shadow:0 1px 0 #000!important
+}
+html #root main.journey .fightTop.command .logIconBtn{border-color:#6b1020!important;color:#e0a090!important;background:#12040a!important}
+html #root main.journey .hand .playCard[data-kind] b.cardName{
+  display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;
+  line-height:1.15!important;max-height:2.32em!important;white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important
+}
