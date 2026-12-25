@@ -282,8 +282,10 @@ window.BattleShow = (() => {
       const m=/full-(\d+)\.webp/.exec(img.getAttribute('src')||'');
       if(!m||img.dataset.full)return;
       img.dataset.full=img.getAttribute('src');
-      img.onerror=()=>{img.onerror=null;img.src=img.dataset.full;};
-      img.src=img.getAttribute('src').replace(/full-(\d+)\.webp/,'bust-$1.webp');
+      // hd/ holds sharpened 640×800 copies; fall back to the plain bust, then to the full art.
+      const plain='bust-'+m[1]+'.webp';
+      img.onerror=()=>{img.onerror=img.src.includes('hd/')?()=>{img.onerror=null;img.src=img.dataset.full;}:null;img.src=img.src.includes('hd/')?plain:img.dataset.full;};
+      img.src='hd/'+plain;
     });
   }
   let fitting=0;

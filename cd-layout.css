@@ -89,7 +89,8 @@ html #root main.journey .moonField .team>.unit:only-child .frame.heroTallFrame{
   width:100%!important;aspect-ratio:3/4!important;max-height:none!important;border-radius:14px!important;
   box-shadow:0 0 0 3px #14234a,0 0 0 4px #e9a04f,0 6px 18px #000b,inset 0 0 20px #0009!important
 }
-html #root main.journey .moonField .team>.unit:only-child .frame.heroTallFrame{aspect-ratio:4/5!important}
+html #root main.journey .moonField .team>.unit:only-child .frame.heroTallFrame{aspect-ratio:4/5!important;
+  background:radial-gradient(circle at 50% 34%,#9b7fc4 0,#4b3274 42%,#1b1030 86%)!important}
 /* Crisp portrait: no filter, no scale animation (both make the browser resample it), smooth downscaling. */
 html #root main.journey .moonField .team>.unit:only-child .frame.heroTallFrame img.combatHeroImg{
   object-fit:cover!important;object-position:50% 0%!important;filter:none!important;animation:none!important;
