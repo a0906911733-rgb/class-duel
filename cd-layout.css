@@ -91,7 +91,7 @@ html #root main.journey .moonField .team>.unit:only-child .frame.heroTallFrame{
 html #root main.journey .moonField .team>.unit:only-child .frame.heroTallFrame{aspect-ratio:4/5!important;
   background:radial-gradient(circle at 50% 34%,#9b7fc4 0,#4b3274 42%,#1b1030 86%)!important}
 /* Crisp portrait: no filter, no scale animation (both make the browser resample it), smooth downscaling. */
-html #root main.journey .moonField .team>.unit:only-child .frame.heroTallFrame img.combatHeroImg{
+html #root main.journey .moonField .team>.unit:only-child .frame.heroTallFrame :is(img,canvas).combatHeroImg{
   object-fit:cover!important;object-position:50% 0%!important;filter:none!important;animation:none!important;
   image-rendering:auto;transform:none!important;scale:none!important
 }
@@ -522,3 +522,6 @@ dialog#modal .v3Wide>.v3PanelHead{min-height:84px;background:linear-gradient(90d
 dialog#modal .v3Wide>.v3PanelHead h2{font-size:23px!important;color:#fff3cf!important;text-shadow:0 2px 0 #3a1c08,0 0 12px #000,0 0 4px #000}
 dialog#modal .v3TeamSlot{background:linear-gradient(#0d082000,#0d0820b0),url(arena.webp) 50% 40%/cover!important}
 dialog#modal .v3TeamSlot.empty{background:linear-gradient(135deg,#3b2a70,#1f1744)!important;border-color:#b99bff88!important;color:#e9dfff!important}
+/* ===== 會動的角色：畫布取代靜態圖 ===== */
+html body img.heroStill.heroStill.heroStill.heroStill{display:none!important}
+html body canvas.heroLive.heroLive.heroLive.heroLive{filter:none!important;animation:none!important;pointer-events:none}

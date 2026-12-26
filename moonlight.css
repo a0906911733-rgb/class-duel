@@ -167,7 +167,7 @@ body.v3-home-on #root,body #root:has(main:is(.journey,.battle)){padding:0!import
  border:none;box-shadow:none;border-radius:0;overflow:visible;margin:0;background:none
 }
 #root .moonField .frame:after,#root .moonField .frame:before{display:none}
-#root .moonField .unit img.combatHeroImg{position:absolute;inset:0 0 6%;height:94%!important;width:100%!important;object-position:center bottom;object-fit:contain!important;filter:drop-shadow(0 4px 4px #0e081aa3)}
+#root .moonField .unit :is(img,canvas).combatHeroImg{position:absolute;inset:0 0 6%;height:94%!important;width:100%!important;object-position:center bottom;object-fit:contain!important;filter:drop-shadow(0 4px 4px #0e081aa3)}
 #root .moonField .unit .frame:after{content:"";display:block;position:absolute;top:88%;bottom:3%;left:10%;right:10%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse,#1b0c14 12%,#19101ba8 48%,#fec87488 55%,transparent 60%)}
 #root .moonField .enemy .frame{
  order:2;width:min(81%,24dvh,270px)!important;aspect-ratio:1!important;
@@ -366,7 +366,7 @@ dialog .v3FilterPanel .v3Sel{background:#17192a;border-color:#a68a64;font-size:1
 dialog .v3FilterBar :is(button,.v3Chip),dialog .v3ShopTab,dialog .v3GachaTabs .v3TabBtn {font-weight:650;font-size:14px!important;border-color:#b691605e;background:#161829;border-radius:5px;color:#f8e9d4}
 dialog .v3FilterBar button.on,dialog .v3ShopTab.on,dialog .v3GachaTabs .v3TabBtn.on{background:linear-gradient(#553b2b,#301e1c);border-color:#eca94f;color:#ffda90}
 dialog .v3DetailPort{border-radius:6px;max-height:36dvh}
-dialog .v3DetailPort img{object-fit:contain!important}
+dialog .v3DetailPort :is(img,canvas){object-fit:contain!important}
 dialog .v3IntroArt {height:clamp(125px,38dvh,350px);width:min(100%,340px);border:1px solid var(--brass);margin:0 auto 10px}
 dialog .v3IntroBody .v3Quote{display:block;position:static;transform:none;opacity:1;color:#e4d9d0;font-size:15px;background:none;text-wrap:balance;white-space:normal;margin:6px auto 14px}
 dialog .v3IntroBody h3{font-size:22px;color:var(--ivory)}

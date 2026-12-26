@@ -688,7 +688,7 @@ button.audioRetry{display:none!important}
   border-radius:14px;overflow:hidden;position:relative;flex:none;
   border:2px solid var(--rc,#f6d27a);background:radial-gradient(circle at 50% 24%,rgba(130,110,220,.25),rgba(10,16,36,.95))
 }
-.v3DetailPort img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:top center!important;display:block}
+.v3DetailPort :is(img,canvas){width:100%!important;height:100%!important;object-fit:cover!important;object-position:top center!important;display:block}
 .v3DetailMeta{width:100%;min-width:0;display:flex;flex-direction:column;gap:6px}
 .v3DetailTitleRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .v3DetailTitleRow h3{margin:0;font-size:19px;color:#fff4d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
