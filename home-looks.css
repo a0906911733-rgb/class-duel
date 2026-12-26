@@ -1,4 +1,4 @@
-/* Home screen fixes (all looks) and four trial looks chosen with ?home=a..d */
+/* Home screen fixes (all looks) and trial looks chosen with ?home=a..j */
 .hmX,.hmPic,.hmCircle,.hmBigName,.hmStage{display:none}
 #v3Home.v3HomeClean .v3StageCta{width:auto!important;max-width:none!important;align-self:center!important}
 #v3Home.v3HomeClean .v3Profile{max-width:none!important;flex:0 0 auto!important;overflow:visible!important;width:auto!important}
@@ -21,9 +21,9 @@
 }
 @media (orientation:portrait){
 /* shared pieces */
-html:is([data-home=a],[data-home=b],[data-home=c],[data-home=d]) .hmPic{display:block}
-html:is([data-home=a],[data-home=b],[data-home=c],[data-home=d]) #v3Home .moonLinks button>svg{display:none}
-html:is([data-home=a],[data-home=b],[data-home=c],[data-home=d]) .hmX{display:flex;position:relative;z-index:8;align-items:center;gap:12px}
+html[data-home] .hmPic{display:block}
+html[data-home] #v3Home .moonLinks button>svg{display:none}
+html[data-home] .hmX{display:flex;position:relative;z-index:8;align-items:center;gap:12px}
 .hmRank{display:flex;align-items:center;gap:8px}
 .hmRank b{font:900 19px/1 Georgia,serif;color:#1c0f2c;background:linear-gradient(#fff,var(--rc) 45%);border-radius:8px;padding:5px 10px;border:1px solid #fff}
 .hmRank i{font-style:normal;color:#ffd84d;font-size:18px;letter-spacing:1px;text-shadow:0 2px 3px #000,0 0 5px #000}
@@ -115,3 +115,160 @@ html:lang(en)[data-home=d] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{word-bre
 }
 .hmNb{white-space:nowrap}
 @media (max-width:480px){#v3Home.v3HomeClean .v3PName{max-width:92px!important}}
+
+/* ===== 第二批：E～J ===== */
+.hmDeco{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.hmDeco img{display:block}
+@media (orientation:portrait){
+/* 小圖示共用排法：左右各兩個 */
+html:is([data-home=e],[data-home=g],[data-home=h]) #v3Home .moonLinks{inset:0;left:0;top:0;display:block;pointer-events:none;z-index:9;transform:none}
+html:is([data-home=e],[data-home=g],[data-home=h]) #v3Home .moonLinks button{position:absolute;pointer-events:auto;width:clamp(58px,16vw,104px);font-size:clamp(14px,3.5vw,18px);color:#fff}
+html:is([data-home=e],[data-home=g],[data-home=h]) .moonLinks .hmPic{width:clamp(48px,13vw,84px);height:clamp(48px,13vw,84px);object-fit:cover;object-position:50% 14%}
+html:is([data-home=e],[data-home=g],[data-home=h]) .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain;padding:6px}
+
+/* ---------- E 命運塔羅 ---------- */
+html[data-home=e] #v3Home.v3HomeClean{background:#0d0820!important}
+.dkBlur{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;filter:blur(26px) saturate(1.5) brightness(.55)}
+.dkCard{position:absolute;left:18%;right:18%;top:2.5%;bottom:clamp(82px,20vw,118px);border-radius:26px;background:linear-gradient(color-mix(in srgb,var(--ec) 55%,#fff),color-mix(in srgb,var(--ec) 75%,#1b0d3d) 45%,#160b33);border:5px solid #f3cf86;outline:2px solid #7b4a18;box-shadow:inset 0 0 0 4px #5a3412,inset 0 0 0 6px #ffe9b0,0 18px 40px #000c,0 0 44px color-mix(in srgb,var(--ec) 60%,transparent);overflow:hidden}
+.dkRays{position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,#ffffff2e 0 5deg,transparent 5deg 15deg);animation:cdSpin 90s linear infinite}
+.dkFoil{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff70 48%,transparent 60%) 220% 0/260% 100%;animation:dkFoil 6s ease-in-out infinite}
+@keyframes dkFoil{0%,55%{background-position:220% 0}100%{background-position:-120% 0}}
+html[data-home=e] #v3Home.v3HomeClean .v3Hero{padding:7% 13% clamp(178px,42vw,250px)!important}
+html[data-home=e] #v3Home.v3HomeClean .v3HeroTag{order:2;width:58%;margin:0 0 clamp(20px,5vw,36px)!important;padding:8px 6px 10px;background:linear-gradient(#f8dfa4,#c8923e);border:2px solid #6b3f14;border-radius:12px;box-shadow:0 4px 12px #0009,inset 0 0 0 2px #fff3cf;align-items:center;text-align:center}
+html[data-home=e] #v3Home.v3HomeClean .v3HeroTag b{color:#3b1d08;text-shadow:none;font-size:clamp(20px,5.6vw,34px)}html[data-home=e] #v3Home.v3HomeClean .v3HeroTag small{color:#5a3010;text-shadow:none;font-size:clamp(13px,3.3vw,17px)}
+html[data-home=e] #v3Home .v3HeroTag small:before,html[data-home=e] #v3Home .v3HeroTag small:after{content:none!important}
+html[data-home=e] .hmX{order:1;margin-bottom:4px}html[data-home=e] .hmSkills{display:none}html[data-home=e] #v3Home.v3HomeClean .v3StageCta{order:3}
+html[data-home=e] .moonLinks .hmPic{border-radius:12px;border:2.5px solid #f3cf86;background:linear-gradient(#5b3aa0,#1d1040);box-shadow:0 5px 12px #000a}
+html:is([data-home=e]) .moonLinks .hm-team{left:1%;top:8%}html[data-home=e] .moonLinks .hm-weapons{left:1%;top:36%}html[data-home=e] .moonLinks .hm-checkin{right:1%;top:8%}html[data-home=e] .moonLinks .hm-wager{right:1%;top:36%}
+
+/* ---------- F 漫畫分鏡 ---------- */
+html[data-home=f] #v3Home.v3HomeClean{background:#fff!important}
+.dkP{position:absolute;overflow:hidden;background:#111}
+.dkP img{width:100%;height:100%;object-fit:cover}
+.dkP.p1{left:0;top:0;width:100%;bottom:0;clip-path:polygon(1.5% 1%,66% 1%,56% 78%,1.5% 78%);background:radial-gradient(circle,color-mix(in srgb,var(--ec) 60%,#000) 22%,transparent 24%) 0 0/11px 11px,repeating-conic-gradient(from 0deg at 34% 34%,#fff 0 2deg,color-mix(in srgb,var(--ec) 55%,#fff) 2deg 9deg)}
+.dkP.p2{left:0;top:0;width:100%;height:100%;clip-path:polygon(68% 1%,98.5% 1%,98.5% 27%,64.6% 27%);background:#ffd84d}.dkP.p2 img{position:absolute;left:62%;top:0;width:39%;height:30%;object-position:50% 16%}
+.dkP.p3{left:0;top:0;width:100%;height:100%;clip-path:polygon(64.2% 28.200%,98.5% 28.200%,98.5% 52%,61% 52%)}.dkP.p3 img{position:absolute;left:59%;top:27%;width:42%;height:26%}
+.dkP.p4{left:0;top:0;width:100%;height:100%;clip-path:polygon(60.6% 53.200%,98.5% 53.200%,98.5% 78%,57.500% 78%)}.dkP.p4 img{position:absolute;left:55%;top:52%;width:46%;height:27%}
+html[data-home=f] #v3Home.v3HomeClean .v3Hero{padding:3% 40% 0 0!important;inset:0 0 21.500% 0!important;height:auto!important;overflow:hidden}
+html[data-home=f] #v3Home.v3HomeClean .v3Hero .v3HeroImg{filter:drop-shadow(0 0 0 #fff) drop-shadow(3px 4px 0 #0008)!important}
+html[data-home=f] #v3Home .v3Stage{padding:0 10px 10px!important;isolation:isolate}
+html[data-home=f] #v3Home.v3HomeClean .v3HeroTag{position:absolute!important;left:3%!important;right:auto!important;bottom:23%!important;top:auto!important;border-radius:0!important;z-index:8;margin:0!important;padding:5px 14px 7px;background:#fff;border:3px solid #111!important;transform:rotate(-3deg);align-items:flex-start;box-shadow:5px 5px 0 #111!important;max-width:58%}
+html[data-home=f] #v3Home.v3HomeClean .v3HeroTag b{color:#111;text-shadow:none;font-size:clamp(23px,6.6vw,42px)}html[data-home=f] #v3Home.v3HomeClean .v3HeroTag small{color:#c21f3a;text-shadow:none;font-weight:800;font-size:clamp(13px,3.4vw,18px)}
+html[data-home=f] #v3Home .v3HeroTag small:before,html[data-home=f] #v3Home .v3HeroTag small:after{content:none!important}
+html[data-home=f] .hmX{position:absolute!important;left:3.500%;top:2.500%}html[data-home=f] .hmSkills{display:none}
+html[data-home=f] #v3Home .moonLinks{position:relative;inset:auto;transform:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-self:stretch;order:1;margin-bottom:9px}
+html[data-home=f] #v3Home .moonLinks button{width:auto;display:flex;align-items:center;justify-content:center;gap:4px;height:clamp(42px,11vw,70px);background:#fff;border:3px solid #111;border-radius:4px;color:#111;text-shadow:none;font-size:clamp(14px,3.6vw,20px);font-weight:900}
+html[data-home=f] .moonLinks .hmPic{width:clamp(26px,7vw,52px);height:clamp(26px,7vw,52px);object-fit:cover;object-position:50% 14%;border-radius:4px}html[data-home=f] .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain}
+html:lang(en)[data-home=f] .moonLinks .hmPic{display:none}
+html[data-home=f] #v3Home.v3HomeClean .v3StageCta{order:2;align-self:stretch!important}
+html[data-home=f] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{width:100%!important;background:#e5203f!important;color:#fff!important;border:4px solid #111!important;border-radius:4px!important;box-shadow:inset 0 0 0 3px #fff!important;text-shadow:2px 2px 0 #111!important;font-size:clamp(20px,5.6vw,32px)!important}
+html[data-home=f] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:before{content:none!important}html[data-home=f] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:after{content:none!important}
+
+/* ---------- G 晴空繪本：明亮色系 ---------- */
+html[data-home=g] #v3Home.v3HomeClean{background:url(ui/sky.svg?v=1) 50% 100%/cover!important}
+html[data-home=g] #v3Home.v3HomeClean .v3Top{background:#fffdf5f2!important;border-bottom:3px solid #ffd58a}
+html[data-home=g] #v3Home.v3HomeClean :is(.v3PName,.v3MenuBtn,.v3SoundBtn){color:#3a2c5c!important}html[data-home=g] #v3Home.v3HomeClean .v3PInfo small{color:#5d4e80!important;text-shadow:none}
+html[data-home=g] #v3Home.v3HomeClean .v3Pill{background:#fff;border:2px solid #ffd58a;border-radius:99px;color:#3a2c5c}html[data-home=g] #v3Home.v3HomeClean .v3Pill b{color:#3a2c5c!important}
+html[data-home=g] .moonLinks .hmPic{border-radius:50%;border:4px solid #fff;background:#ffe9c4;box-shadow:0 5px 0 #7aa6d8,0 8px 14px #2a4a8a55}
+html[data-home=g] #v3Home .moonLinks button{color:#2d2354;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff,0 0 6px #fff}
+html[data-home=g] .moonLinks .hm-team{left:3%;top:5%}html[data-home=g] .moonLinks .hm-weapons{left:3%;top:calc(5% + clamp(84px,24vw,138px))}html[data-home=g] .moonLinks .hm-checkin{right:3%;top:5%}html[data-home=g] .moonLinks .hm-wager{right:3%;top:calc(5% + clamp(84px,24vw,138px))}
+html[data-home=g] #v3Home.v3HomeClean .v3Hero{padding-bottom:clamp(168px,40vw,230px)!important}
+html[data-home=g] .hmX{order:1;margin-bottom:-13px;z-index:9!important}html[data-home=g] .hmSkills{display:none}
+html[data-home=g] .hmRank{background:#fff;border-radius:99px;padding:3px 12px 3px 4px;box-shadow:0 3px 0 #e2b765}html[data-home=g] .hmRank i{color:#f39a12;text-shadow:none}
+html[data-home=g] #v3Home.v3HomeClean .v3HeroTag{order:2;margin:0 0 12px!important;padding:16px 34px 9px;background:#fffdf5;border-radius:22px!important;box-shadow:0 5px 0 #e2b765,0 10px 20px #2a4a8a44!important}
+html[data-home=g] #v3Home.v3HomeClean .v3HeroTag b{color:#3a2c5c;text-shadow:none}html[data-home=g] #v3Home.v3HomeClean .v3HeroTag small{color:#a04a1c;text-shadow:none}
+html[data-home=g] #v3Home.v3HomeClean .v3StageCta{order:3}
+html[data-home=g] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{border:0!important;border-radius:99px!important;background:linear-gradient(#ffb03d,#ff7a2f)!important;color:#fff!important;text-shadow:0 2px 0 #a63c08!important;box-shadow:0 6px 0 #c04d12,0 12px 20px #7a2c0855,inset 0 3px 0 #ffe0a3!important}
+html[data-home=g] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:before{content:none!important}html[data-home=g] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:after{content:none!important}
+html[data-home=g] #v3Home.v3HomeClean .v3Bottom.v3Nav4{background:#fffdf5;border-top:3px solid #ffd58a}
+html[data-home=g] #v3Home.v3HomeClean .v3Nav4 .v3NavBtn{color:#5d4e80!important}html[data-home=g] #v3Home.v3HomeClean .v3Nav4 .v3NavBtn.active{color:#c04d12!important;background:linear-gradient(#ffd58a88,transparent);box-shadow:inset 0 3px #ff8a2f!important}
+html[data-home=g] .v3Sparks{display:none}
+
+/* ---------- H 三人集結 ---------- */
+html[data-home=h] #v3Home.v3HomeClean{background:linear-gradient(0deg,#0b0620 4%,transparent 40%),linear-gradient(100deg,transparent 40%,#fff3c433 47% 53%,transparent 60%),radial-gradient(70% 50% at 50% 30%,color-mix(in srgb,var(--ec) 45%,transparent),transparent),url(moon-court.webp) 50% 40%/cover!important}
+.dkMate{position:absolute;bottom:clamp(150px,36vw,214px);height:66%;width:56%}
+.dkMate.m0{left:-9%}.dkMate.m1{right:-9%}.dkMate.m1 img{transform:scaleX(-1)}
+.dkMate img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:brightness(.72) drop-shadow(0 0 10px #0009)}
+.dkMate b{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(14px,3.6vw,20px);color:#fff;background:#150d30d9;border:1px solid #ffe2a0;border-radius:99px;padding:2px 12px}
+.dkMate.none b{bottom:34%;font-size:44px;line-height:1.2;border-style:dashed;padding:14px 26px;border-radius:18px}
+html[data-home=h] #v3Home.v3HomeClean .v3Hero{padding-bottom:clamp(148px,36vw,206px)!important;z-index:2}
+html[data-home=h] .hmX{display:none}
+html[data-home=h] #v3Home.v3HomeClean .v3HeroTag{order:2;margin:0 0 9px!important;padding:6px 26px 8px;background:linear-gradient(90deg,transparent,#150c2ff0 22% 78%,transparent);z-index:8}
+html[data-home=h] #v3Home.v3HomeClean .v3StageCta{order:3}
+html[data-home=h] .moonLinks .hmPic{border-radius:14px;border:2.5px solid #ffe2a0;background:linear-gradient(#4a3a9c,#1a1040);box-shadow:0 4px 10px #000a}
+html[data-home=h] #v3Home .moonLinks button{top:2%}
+html[data-home=h] .moonLinks .hm-team{left:2%}html[data-home=h] .moonLinks .hm-weapons{left:calc(3% + clamp(58px,16vw,104px))}html[data-home=h] .moonLinks .hm-checkin{right:calc(3% + clamp(58px,16vw,104px))}html[data-home=h] .moonLinks .hm-wager{right:2%}
+
+/* ---------- I 冒險地圖 ---------- */
+html[data-home=i] #v3Home.v3HomeClean{background:url(ui/map.svg?v=1) 50% 50%/cover!important}
+.dkPath{position:absolute;inset:0;width:100%;height:calc(100% - clamp(150px,38vw,230px))}
+.dkPath path{fill:none;stroke:#5b3413;stroke-width:9;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.55}
+html[data-home=i] .hmDeco{bottom:clamp(150px,38vw,230px)}.hmDeco .dkPath{height:100%}
+.dkPath path.on{stroke:#ffcf4a;stroke-width:9;opacity:1}
+.dkNode{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center}
+.dkNode>b{display:grid;place-items:center;width:clamp(46px,12.500vw,82px);aspect-ratio:1;border-radius:50%;background:linear-gradient(#d9c39a,#a5814e);border:4px solid #5b3413;color:#4a2a0e;font:900 clamp(20px,5.5vw,34px)/1 Georgia,serif;box-shadow:0 5px 0 #4a2a0e}
+.dkNode.done>b{background:linear-gradient(#ffe58a,#f0a22e)}.dkNode.now>b{background:linear-gradient(#ff8a6b,#d62a46);color:#fff;border-color:#fff}.dkNode.boss>b{background:linear-gradient(#a26bff,#4a1aa0);color:#ffe58a}
+.dkNode small{color:#ffb000;font-size:clamp(14px,3.8vw,20px);letter-spacing:1px;text-shadow:0 0 2px #3a1c05,0 1px 2px #3a1c05,0 0 3px #3a1c05;margin-top:4px}
+.dkNode em{position:absolute;bottom:92%;width:clamp(56px,15vw,100px);aspect-ratio:1;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);overflow:hidden;border:4px solid #fff;background:var(--ec);box-shadow:0 4px 10px #0008;animation:dkPin 1.8s ease-in-out infinite}
+.dkNode em img{width:116%;height:116%;margin:-8%;object-fit:cover;object-position:50% 12%;transform:rotate(45deg)}
+@keyframes dkPin{50%{translate:0 -7px}}
+html[data-home=i] #v3Home.v3HomeClean .v3Hero{display:none!important}
+html[data-home=i] #v3Home .v3Stage{padding:0 12px 12px!important}
+html[data-home=i] .hmX,html[data-home=i] #v3Home.v3HomeClean .v3HeroTag{display:none}
+html[data-home=i] #v3Home .moonLinks{position:relative;inset:auto;transform:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-self:stretch;order:2;margin-top:10px}
+html[data-home=i] #v3Home .moonLinks button{width:auto;height:clamp(66px,17.500vw,108px);background:linear-gradient(#fbeecb,#e3c58c);border:2.5px solid #6b3f14;border-radius:12px;color:#40200a;text-shadow:none;font-size:clamp(14px,3.6vw,19px);font-weight:800;align-content:center;gap:1px;box-shadow:0 4px 0 #6b3f14}
+html[data-home=i] .moonLinks .hmPic{width:clamp(38px,10vw,68px);height:clamp(38px,10vw,68px);object-fit:cover;object-position:50% 14%;border-radius:10px}html[data-home=i] .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain}
+html[data-home=i] #v3Home.v3HomeClean .v3StageCta{order:1;align-self:stretch!important;display:flex!important;align-items:center;gap:10px;background:linear-gradient(#fff6da,#efd9a6);border:2.5px solid #6b3f14;border-radius:16px;padding:8px 10px 8px 16px;box-shadow:0 5px 0 #6b3f14}
+html[data-home=i] .hmStage{display:grid;gap:3px;flex:1;min-width:0;color:#40200a}html[data-home=i] .hmStage small{color:#9a3a12}
+html[data-home=i] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{width:auto!important;flex:none;font-size:clamp(17px,4.700vw,27px)!important;border-radius:12px!important;background:linear-gradient(#ff8a5b,#d4304a)!important;color:#fff!important;border:2px solid #6b1420!important;padding:8px 14px!important;box-shadow:0 4px 0 #6b1420!important}
+html[data-home=i] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:before{content:none!important}html[data-home=i] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:after{content:none!important}
+html[data-home=i] .hmNb{display:none}html[data-home=i] #v3Home .v3CtaStam{font-size:13px!important}
+
+/* ---------- J 雜誌封面 ---------- */
+html[data-home=j] #v3Home.v3HomeClean{background:radial-gradient(60% 40% at 58% 42%,#fff,transparent),linear-gradient(160deg,#f7f1e6,color-mix(in srgb,var(--ec) 34%,#f3ebdd))!important}
+.dkMast{position:absolute;left:0;right:0;top:1.2%;text-align:center;font:900 15.200vw/1 "Didot","Bodoni 72",Georgia,serif;letter-spacing:-.055em;color:color-mix(in srgb,var(--ec) 72%,#2a0f3a)}
+.dkIssue,.dkLine{position:absolute;left:5%;color:#2a1c33;font-weight:800;font-size:clamp(14px,3.7vw,21px)}.dkIssue{top:calc(2% + 17vw)}.dkLine{top:calc(2% + 17vw + clamp(22px,5.500vw,32px));color:#a3203c}
+.dkBar{position:absolute;right:5%;bottom:clamp(90px,23vw,136px);width:clamp(66px,17vw,112px);height:clamp(38px,9.500vw,62px);border:5px solid #fff;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 5px,#fff 5px 9px,#111 9px 12px,#fff 12px 14px)}
+html[data-home=j] #v3Home.v3HomeClean .v3Hero{padding:7vw 0 clamp(84px,21vw,120px) 22%!important}
+html[data-home=j] #v3Home.v3HomeClean .v3HeroTag{align-self:flex-start!important;align-items:flex-start;margin:0 0 6px 5%!important;order:1;z-index:8;max-width:70%}
+html[data-home=j] #v3Home.v3HomeClean .v3HeroTag b{color:#1f1328;text-shadow:0 0 6px #fff,0 0 10px #fff,0 0 3px #fff;font-size:clamp(34px,10vw,72px);line-height:1.05;letter-spacing:0;text-align:left}html[data-home=j] #v3Home.v3HomeClean .v3HeroTag small{color:#a3203c;text-shadow:0 0 4px #fff,0 0 6px #fff;font-weight:800}
+html[data-home=j] #v3Home .v3HeroTag small:before,html[data-home=j] #v3Home .v3HeroTag small:after{content:none!important}
+html[data-home=j] .hmX{order:2;align-self:flex-start;margin:0 0 12px 5%}html[data-home=j] .hmSkills{display:none}html[data-home=j] .hmRank i{color:#c98a12;text-shadow:0 0 3px #fff,0 0 5px #fff}
+html[data-home=j] #v3Home.v3HomeClean .v3StageCta{order:3;align-self:stretch!important;margin:0 5%!important}
+html[data-home=j] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{width:100%!important;background:#1f1328!important;color:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html[data-home=j] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:before{content:none!important}html[data-home=j] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:after{content:none!important}
+html[data-home=j] #v3Home .moonLinks{left:5%;top:calc(3% + 17vw + clamp(56px,14vw,84px));gap:clamp(8px,2.400vw,18px);transform:none}
+html[data-home=j] #v3Home .moonLinks button{display:flex;align-items:center;gap:8px;width:auto;color:#1f1328;text-shadow:0 0 4px #fff,0 0 6px #fff;font:900 clamp(17px,4.700vw,28px)/1.2 "Noto Serif TC","Songti TC",Georgia,serif}
+html[data-home=j] .moonLinks .hmPic{width:clamp(38px,10vw,66px);height:clamp(38px,10vw,66px);object-fit:cover;object-position:50% 14%;border-radius:50%;border:2px solid #1f1328;background:#fff}html[data-home=j] .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain;padding:4px}
+html[data-home=j] .v3Sparks{display:none}
+}
+.v3-reduced-motion .hmDeco *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.hmDeco *{animation:none!important}}
+
+@media (orientation:portrait){
+html:is([data-home=f],[data-home=g],[data-home=i],[data-home=j]) #v3Home.v3HomeClean .v3Stage:is(*)::before,html:is([data-home=f],[data-home=g],[data-home=i],[data-home=j]) #v3Home.v3HomeClean .v3Stage::after{content:none!important;background:none!important}
+html[data-home=f] #v3Home.v3HomeClean .v3HeroTag small{white-space:nowrap}
+}
+@media (orientation:portrait){
+html:is([data-home=f],[data-home=i],[data-home=j]) #v3Home.v3HomeClean .v3StageCta{width:100%!important;margin:0!important}
+html[data-home=j] #v3Home.v3HomeClean .v3StageCta{width:90%!important}
+html[data-home=i] #v3Home.v3HomeClean .v3StageCta{flex-direction:row!important;flex-wrap:nowrap!important;justify-content:space-between!important;box-sizing:border-box}
+html[data-home=g] #v3Home.v3HomeClean .v3Nav4 .v3NavBtn :is(.v3Lbl,.v3Ico,svg){color:#4a3c6e!important;opacity:1}
+html[data-home=g] #v3Home.v3HomeClean .v3Nav4 .v3NavBtn.active :is(.v3Lbl,.v3Ico,svg){color:#b8430c!important}
+html[data-home=j] #v3Home .moonLinks .v3Dot{right:auto;left:clamp(30px,8vw,54px);top:-2px}
+}
+@media (orientation:portrait){
+html[data-home] #v3Home .moonLinks button span{white-space:nowrap}
+html[data-home=f] #v3Home.v3HomeClean[data-long] .v3HeroTag b{font-size:clamp(18px,5vw,32px)!important;text-align:left}
+html[data-home=e] #v3Home.v3HomeClean[data-long] .v3HeroTag b{font-size:clamp(17px,4.600vw,29px)!important}
+html[data-home=g] #v3Home.v3HomeClean[data-long] .v3HeroTag b,html[data-home=h] #v3Home.v3HomeClean[data-long] .v3HeroTag b{font-size:clamp(21px,5.400vw,36px)!important}
+html[data-home=j] #v3Home.v3HomeClean[data-long] .v3HeroTag b{font-size:clamp(22px,6.200vw,48px)!important}
+html[data-home=j] #v3Home.v3HomeClean .v3StageCta{align-self:center!important}
+html[data-home=j] #v3Home .moonLinks{justify-items:start;gap:clamp(5px,1.600vw,18px)}
+}
+@media (orientation:portrait) and (max-width:480px){
+html[data-home=j] .moonLinks .hmPic{width:36px;height:36px}
+html[data-home=j] #v3Home .moonLinks{top:calc(2% + 17vw + 50px)}
+}
+html[data-home=c] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:not(.continueAdv):before{content:"免費召喚"}
+html:lang(en)[data-home=c] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:not(.continueAdv):before{content:"Free summon"}

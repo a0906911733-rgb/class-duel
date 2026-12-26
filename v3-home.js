@@ -119,13 +119,33 @@
   }
   function isEn() { return I.lang === 'en' || window.I18n?.isEn?.(); }
   const ELC = { fire: '#ff7a3c', wind: '#3fe0ac', water: '#3fa2ff', lightning: '#b07bff', ice: '#86d6ff', earth: '#e09a3e', light: '#ffd66b', dark: '#ff3d74', nature: '#7ddc4f', void: '#b45cff' };
-  // Home layout trial: ?home=a|b|c|d picks one and remembers it; ?home=0 goes back.
+  // Home layout trial: ?home=a..j picks one and remembers it; ?home=0 goes back.
   const homeLook = (() => {
     let v = new URLSearchParams(location.search).get('home')?.toLowerCase();
     try { if (v) localStorage.setItem('cd-home-look', v); else v = localStorage.getItem('cd-home-look'); } catch (_) {}
-    return /^[abcd]$/.test(v || '') ? v : '';
+    return /^[a-j]$/.test(v || '') ? v : '';
   })();
   if (homeLook) document.documentElement.dataset.home = homeLook;
+  // Extra pictures for the trial looks that need more than the main hero.
+  function decoHtml(id, m, h, hasArt, stIdx, stageName) {
+    const im = (src, c = '') => '<img' + (c ? ' class="' + c + '"' : '') + ' src="' + src + '" alt="" draggable="false">';
+    const skill = (k) => hasArt ? 'skill/c' + id + '_' + k + '.webp?v=1' : 'bust-' + id + '.webp';
+    let x = '';
+    if (homeLook === 'e') x = im('bust-' + id + '.webp', 'dkBlur') + '<div class="dkCard"><i class="dkRays"></i><i class="dkFoil"></i></div>';
+    if (homeLook === 'f') x = '<div class="dkP p1"></div><div class="dkP p2">' + im('hd/bust-' + id + '.webp') + '</div><div class="dkP p3">' + im(skill(0)) + '</div><div class="dkP p4">' + im(skill(2)) + '</div>';
+    if (homeLook === 'h') {
+      const side = [...new Set([...(m.v3Team || []), ...(m.owned || [])].map(Number))].filter((i) => i !== id && FULL.has(i)).slice(0, 2);
+      x = [0, 1].map((k) => side[k] === undefined ? '<div class="dkMate m' + k + ' none"><b>＋</b></div>' : '<div class="dkMate m' + k + '">' + im('full-' + side[k] + '.webp') + '<b>' + esc(heroName(side[k])) + '</b></div>').join('');
+    }
+    if (homeLook === 'i') {
+      const ch = Math.floor(stIdx / 5), at = stIdx % 5, P = [[78, 88], [40, 72], [70, 54], [34, 38], [66, 20]];
+      const segs = ['M78 88C60 92 34 86 40 72', 'M40 72C46 58 76 68 70 54', 'M70 54C64 40 28 54 34 38', 'M34 38C40 22 62 38 66 20'];
+      x = '<svg class="dkPath" viewBox="0 0 100 100" preserveAspectRatio="none">' + segs.map((d, k) => '<path' + (k < at ? ' class="on"' : '') + ' d="' + d + '"/>').join('') + '</svg>' +
+        P.map((p, k) => '<span class="dkNode' + (k < at ? ' done' : k === at ? ' now' : '') + (k === 4 ? ' boss' : '') + '" style="left:' + p[0] + '%;top:' + p[1] + '%"><b>' + (k === 4 ? '♛' : k + 1) + '</b>' + (k === at ? '<em>' + im('bust-' + id + '.webp') + '</em>' : '') + (k < at ? '<small>' + '★'.repeat(m.journey?.score?.[ch * 5 + k] || 1) + '</small>' : '') + '</span>').join('');
+    }
+    if (homeLook === 'j') x = '<b class="dkMast">MOONLIGHT</b><span class="dkIssue">' + (isEn() ? 'Vol. ' : '第 ') + (stIdx + 1) + (isEn() ? '' : ' 期') + '</span><span class="dkLine">' + (isEn() ? 'Cover hero' : '本期封面人物') + '</span><i class="dkBar"></i>';
+    return x ? '<div class="hmDeco" aria-hidden="true">' + x + '</div>' : '';
+  }
   function homeHtml() {
     const m = me(), b = badges(), st = stamina(), id = mainHero();
     const free = !m.starter;
@@ -149,7 +169,7 @@
       '<span class="hmRank"><b>' + h.rarity + '</b><i>' + Array.from({ length: 6 }, (_, i) => i < (prog?.star || 1) ? '★' : '☆').join('') + '</i></span>' +
       (hasArt ? '<span class="hmSkills">' + [0, 1, 2].map((k) => '<button type="button" data-v3shard="' + id + '" aria-label="' + esc(isEn() ? 'Skill ' + (k + 1) : '技能 ' + (k + 1)) + '"><img src="skill/c' + id + '_' + k + '.webp?v=1" alt="" draggable="false"></button>').join('') + '</span>' : '') + '</div>' : '';
     const battleLbl = isEn() ? 'Battle' : '開始戰鬥';
-    return '<div class="v3Home v3HomeClean" id="v3Home" style="--ec:' + (ELC[h?.element] || '#ffd46e') + '">' +
+    return '<div class="v3Home v3HomeClean" id="v3Home"' + (heroName(id).length > (isEn() ? 13 : 5) ? ' data-long' : '') + ' style="--ec:' + (ELC[h?.element] || '#ffd46e') + '">' +
       '<header class="v3Top">' +
         '<button type="button" class="v3Profile' + (eqBg ? ' hasCustomBg' : '') + '"' + profStyle + ' data-v3h="profile" aria-label="' + esc(name) + '">' +
           '<span class="v3Avatar">' + (eqAvaSvg || (window.V3Heroes ? window.V3Heroes.bustHtml(id, 'v3AvaBust') : pic(id, m.load?.[id]?.skin || 0))) + '</span>' +
@@ -164,7 +184,7 @@
       '</header>' +
       '<section class="v3Stage" aria-label="' + esc(t('mainHero')) + '">' +
         '<aside class="moonLinks">' + shortcuts + '</aside>' +
-        '<div class="v3Aura" aria-hidden="true"></div><div class="hmCircle" aria-hidden="true"><i></i><i></i></div><b class="hmBigName" aria-hidden="true">' + esc(heroName(id)) + '</b>' +
+        '<div class="v3Aura" aria-hidden="true"></div><div class="hmCircle" aria-hidden="true"><i></i><i></i></div><b class="hmBigName" aria-hidden="true">' + esc(heroName(id)) + '</b>' + decoHtml(id, m, h, hasArt, stIdx, stageName) +
         '<div class="v3Hero' + (eqSkin ? ' hasSkin' : '') + '" data-v3h="taphero" role="img" aria-label="' + esc(heroName(id)) + '"><span class="v3Float"><span class="v3Breath"' + heroSkinStyle + '>' + artHtml(id) + '<i class="v3Shim" aria-hidden="true"></i></span></span><span class="v3Shadow" aria-hidden="true"></span></div>' +
         '<div class="v3Sparks" aria-hidden="true">' + Array.from({ length: 8 }, (_, i) => '<i style="--i:' + i + '"></i>').join('') + '</div>' +
         '<div class="v3Quote" role="status" aria-live="polite"></div>' +
@@ -207,7 +227,7 @@
       // Patch top/docks/tag/cta without tearing down the live hero <img>
       const tmp = document.createElement('template'); tmp.innerHTML = html;
       const n = tmp.content.firstElementChild;
-      for (const selQ of ['.v3Top', '.moonLinks', '.v3Left', '.v3Right', '.v3HeroTag', '.hmX', '.v3StageCta', '.v3Bottom']) {
+      for (const selQ of ['.v3Top', '.moonLinks', '.v3Left', '.v3Right', '.v3HeroTag', '.hmX', '.hmDeco', '.v3StageCta', '.v3Bottom']) {
         const a = curHome.querySelector(selQ), b = n.querySelector(selQ);
         if (a && b && a.outerHTML !== b.outerHTML) a.replaceWith(b);
       }
