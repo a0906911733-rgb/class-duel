@@ -449,3 +449,76 @@ html #root main.journey .hand:is(.size5,.size6) .playCard[data-kind] .arcanaArt.
 @keyframes cdNewStar{from{transform:scale(6) rotate(-120deg);opacity:0;filter:brightness(4)}to{transform:none;opacity:1}}
 .v3-reduced-motion .cdStarShow *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.cdStarShow *{animation:none!important}}
+/* ===== 面板：插畫橫幅、主題色、彩繪獎勵 ===== */
+.v3Panel[tabindex]{outline:none!important}
+#v3HomeDlg .cdPanel{border:1.5px solid color-mix(in srgb,var(--ac) 70%,#fff2c8)!important;box-shadow:0 0 34px color-mix(in srgb,var(--ac) 40%,transparent),0 20px 60px #000b!important;
+  background:radial-gradient(130% 70% at 50% 0,color-mix(in srgb,var(--ac) 34%,#1b1338),#17102f 62%,#0f0b22)!important}
+#v3HomeDlg .cdHead{position:relative;height:132px;min-height:132px;flex:none;align-items:flex-end!important;padding:0 14px 14px!important;overflow:hidden;border-bottom:1.5px solid color-mix(in srgb,var(--ac) 75%,#fff)!important;
+  background:linear-gradient(90deg,#0d0820d9 4%,#0d082066 55%,transparent),linear-gradient(0deg,#0d0820cc,transparent 60%),var(--scene) var(--pos)/cover!important}
+#v3HomeDlg .cdHead::before{content:none!important}
+.cdHeadHero{position:absolute;right:34px;top:2px;height:215px;width:auto;pointer-events:none;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--ac) 75%,transparent));animation:cdHeadIn .5s cubic-bezier(.2,1,.3,1) both}
+@keyframes cdHeadIn{from{transform:translateX(26px);opacity:0}}
+.cdHeadText{position:relative;z-index:1;max-width:58%}
+#v3HomeDlg .cdHead h2{font-size:25px!important;line-height:1.2;color:#fff3cf!important;text-shadow:0 2px 0 #3a1c08,0 0 14px #000,0 0 4px #000}
+.cdHeadText p{margin:4px 0 0;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000}
+#v3HomeDlg .cdHead .v3X{position:absolute;right:10px;top:10px;z-index:2;background:#120b26cc!important}
+.cdIco{width:22px;height:22px;flex:none}
+.cdRewards{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 2px}
+.cdRewards>span{display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 4px;border-radius:999px;background:#0006;border:1px solid #ffffff26;font-size:14px;font-weight:800;color:#fff3cf}
+/* 簽到 */
+.cdTrack{height:8px;border-radius:9px;background:#0007;border:1px solid #ffffff22;overflow:hidden;margin:2px 0 12px}
+.cdTrack i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff8a4c,#ffe38a);box-shadow:0 0 10px #ffb45e}
+#v3HomeDlg .v3Days{gap:9px}
+#v3HomeDlg .v3Day{position:relative;display:grid;justify-items:center;gap:1px;padding:7px 4px 9px;border-radius:14px;font-size:13px;border:1.5px solid #ffffff2e;overflow:hidden;opacity:1}
+#v3HomeDlg .v3Day.kgold{background:linear-gradient(#7a4a1c,#3a1f12)}
+#v3HomeDlg .v3Day.kgem{background:linear-gradient(#2c4fa8,#171f57)}
+#v3HomeDlg .v3Day small{font-size:13px;color:#fff;opacity:.92;font-weight:700}
+#v3HomeDlg .v3Day b{font-size:17px;margin:0;color:#fff3cf;text-shadow:0 1px 2px #000}
+.cdDayPic{width:52px;height:52px}
+#v3HomeDlg .v3Day.grand{grid-column:span 2;background:radial-gradient(circle at 50% 45%,#ffcf6a99,transparent 62%),linear-gradient(120deg,#8a2b6a,#4a1c86);border-color:#ffd36a}
+.v3Day.grand .cdDayPic{width:58px;height:58px}
+.v3Day.grand .cdRewards{margin:0;flex-wrap:nowrap;justify-content:center}
+.v3Day.grand .cdRewards>span{font-size:13px;padding:1px 7px 1px 3px}.v3Day.grand .cdIco{width:18px;height:18px}
+#v3HomeDlg .v3Day.today{border-color:#fff0b0;animation:cdToday 1.8s ease-in-out infinite}
+#v3HomeDlg .v3Day.today small{color:#2a1405;background:#ffe08a;border-radius:99px;padding:0 9px}
+.v3Day.today .cdDayPic{animation:cdBob 1.8s ease-in-out infinite}
+@keyframes cdToday{0%,100%{box-shadow:0 0 0 2px #ffd36a66,0 0 14px #ffd36a88}50%{box-shadow:0 0 0 3px #ffd36aaa,0 0 26px #ffd36a}}
+@keyframes cdBob{0%,100%{transform:none}50%{transform:translateY(-4px) scale(1.07)}}
+.v3Day.got>:not(.cdStamp){filter:saturate(.45) brightness(.62)}
+.cdStamp{position:absolute;inset:0;margin:auto;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#2fbf7a;border:3px solid #d9ffe9;color:#fff;font:900 22px/1 system-ui,sans-serif;transform:rotate(-12deg);box-shadow:0 2px 8px #0009}
+.cdDone{margin:14px 0 4px;text-align:center;font-size:15px;color:#fff3cf}
+#v3HomeDlg .cdWide{width:100%;min-height:52px;font-size:18px!important}
+/* 清單 */
+.cdPic{width:54px;height:54px;flex:none}
+#v3HomeDlg .cdPanel .v3Item{padding:11px;border-radius:14px;background:linear-gradient(100deg,color-mix(in srgb,var(--ac) 26%,#221a44),#1b1438)!important;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent)!important}
+#v3HomeDlg .cdPanel .v3Item.ready{border-color:#ffe08a!important;box-shadow:0 0 16px color-mix(in srgb,var(--ac) 45%,transparent)!important}
+#v3HomeDlg .cdPanel .v3Item b{font-size:16px}.cdPanel .v3Item small{font-size:13px;color:#e4def4}
+/* 背包 */
+.cdTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.cdTile{display:grid;justify-items:center;gap:2px;padding:10px 4px;border-radius:14px;text-align:center;border:1.5px solid color-mix(in srgb,var(--tc) 60%,transparent);background:radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--tc) 48%,transparent),transparent 68%),#1c1540}
+.cdTilePic{width:54px;height:54px}.cdTile b{font-size:18px;color:#fff3cf}.cdTile small{font-size:13px;color:#e4def4;line-height:1.25}
+.cdShards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#v3HomeDlg .cdShard{position:relative;display:grid;gap:4px;padding:0 6px 8px;border-radius:14px;overflow:hidden;text-align:center;color:#fff;border:1.5px solid var(--tc);background:linear-gradient(color-mix(in srgb,var(--tc) 45%,#1c1540),#1c1540 70%);font:inherit;min-width:0}
+.cdShard img{width:calc(100% + 12px);margin:0 -6px;height:84px;object-fit:cover;object-position:50% 12%;display:block}
+.cdShard b{font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cdShard u{position:absolute;top:5px;right:5px;text-decoration:none;font-size:12px;font-weight:800;color:#2a1405;background:#ffd36a;border-radius:7px;padding:1px 6px}
+.cdShard.ready{box-shadow:0 0 16px #ffd36a99}
+/* 競技場 */
+.cdModes{display:grid;gap:12px}
+#v3HomeDlg .cdModes button{position:relative;height:124px;border-radius:16px;overflow:hidden;border:1.5px solid #ffd9a0;padding:0;background:linear-gradient(90deg,transparent 30%,#0d0820cc 80%),var(--scene) 50% 40%/cover;box-shadow:0 6px 16px #0009}
+.cdModes img{position:absolute;left:4px;top:-4px;height:190px;filter:drop-shadow(0 0 10px #000a)}
+.cdModes img.r{left:104px;transform:scaleX(-1)}
+.cdModes b{position:absolute;right:14px;bottom:14px;font-size:20px;color:#fff3cf;text-shadow:0 2px 4px #000,0 0 10px #000}
+/* 選單：每列圖示各有顏色 */
+#v3HomeDlg .v3MenuSec:nth-child(1){--mc:#ffb45e}#v3HomeDlg .v3MenuSec:nth-child(2){--mc:#ff6b7e}#v3HomeDlg .v3MenuSec:nth-child(3){--mc:#5fc8ff}#v3HomeDlg .v3MenuSec:nth-child(4){--mc:#8be0a4}
+#v3HomeDlg .v3MenuSec h4{color:var(--mc)!important;font-size:15px}
+#v3HomeDlg .v3MenuRow{background:linear-gradient(100deg,color-mix(in srgb,var(--mc) 24%,#1e1740),#1a1336)!important;border:1px solid color-mix(in srgb,var(--mc) 42%,transparent)!important}
+#v3HomeDlg .v3MenuRow .v3MrIco{background:linear-gradient(color-mix(in srgb,var(--mc) 85%,#fff),color-mix(in srgb,var(--mc) 70%,#30104a))!important;color:#1c0f2c!important;border-color:#fff6!important}
+.v3-reduced-motion #v3HomeDlg *{animation:none!important}
+@media (prefers-reduced-motion:reduce){#v3HomeDlg *{animation:none!important}}
+/* 角色、編隊、圖鑑、武器視窗：同一套橫幅 */
+dialog#modal .v3Wide{background:radial-gradient(130% 60% at 50% 0,#4a2f7c,#1a1236 60%,#0f0b22)!important;border-color:#d9b46c!important}
+dialog#modal .v3Wide>.v3PanelHead{min-height:84px;background:linear-gradient(90deg,#0d0820cc,#0d082022 70%),linear-gradient(0deg,#0d0820aa,transparent),url(moon-court.webp) 50% 24%/cover!important;border-bottom:1.5px solid #f1c983!important}
+dialog#modal .v3Wide>.v3PanelHead h2{font-size:23px!important;color:#fff3cf!important;text-shadow:0 2px 0 #3a1c08,0 0 12px #000,0 0 4px #000}
+dialog#modal .v3TeamSlot{background:linear-gradient(#0d082000,#0d0820b0),url(arena.webp) 50% 40%/cover!important}
+dialog#modal .v3TeamSlot.empty{background:linear-gradient(135deg,#3b2a70,#1f1744)!important;border-color:#b99bff88!important;color:#e9dfff!important}

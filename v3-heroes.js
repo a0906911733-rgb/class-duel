@@ -545,7 +545,7 @@
   function showModal(title, html, onBind) {
     const dlg = document.getElementById('modal');
     if (!dlg) return;
-    dlg.innerHTML = '<div class="v3Panel v3Wide"><div class="v3PanelHead"><h2>' + title + '</h2><button type="button" class="v3Close" data-v3x="1" aria-label="' + esc(t('close')) + '">✕</button></div><div class="v3PanelBody">' + html + '</div></div>';
+    dlg.innerHTML = '<div class="v3Panel v3Wide" tabindex="-1" autofocus><div class="v3PanelHead"><h2>' + title + '</h2><button type="button" class="v3Close" data-v3x="1" aria-label="' + esc(t('close')) + '">✕</button></div><div class="v3PanelBody">' + html + '</div></div>';
     if (!dlg.open) dlg.showModal();
     dlg.querySelector('[data-v3x]')?.addEventListener('click', () => dlg.close());
     if (onBind) onBind(dlg);
