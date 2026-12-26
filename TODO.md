@@ -10,7 +10,7 @@ Codex 和 Claude 共用。做完一步就打勾，並在底下寫一行：做了
 ## 程式接入（Codex）
 
 - [x] 1. 戰鬥演出：接 `codex-handoff/04-戰鬥演出/cd-fx.js`，出牌與怪物行動改播動畫
-- [ ] 2. 血條：換成玻璃藥水管血條與護甲盾牌（`05-血條與打擊特效`）
+- [x] 2. 血條：換成玻璃藥水管血條與護甲盾牌（`05-血條與打擊特效`）
 - [ ] 3. 戰鬥畫面版面：怪物在上、玩家在下、分色手牌、意圖標籤（參考 `06-參考示範/battle-v2-版面示範.html`）
 - [ ] 4. 開場頁面：換成 `01-開場頁面/title.html`
 - [ ] 5. 開場故事：第一次進遊戲播 `02-開場故事/intro.html`
@@ -34,6 +34,7 @@ Codex 和 Claude 共用。做完一步就打勾，並在底下寫一行：做了
 - Claude：放上交接資料，建立 `AGENTS.md` 與 `TODO.md`。
 - Codex 第 0 步：匯入戰鬥演出接入前的 V3.4.1（來源 `a9ee3d1`），含 `index.html`、JS、CSS、212 張 WebP、遊戲資料與測試。執行 `python3 -m http.server 8765 --bind 127.0.0.1`，開啟 http://127.0.0.1:8765/ 測試載入及進入戰鬥。
 - Codex 第 1 步：接入 `cd-fx.js` 和 `battle-show.js`，調整 `index.html`、`ui.js`、`adventure.js`、`moon-v3.js`、`fx.js`、`local-engine.js`、`rules.js`，更新 `tests/battle-show.py`、`tests/guide.py`。以 390×844 出牌，檢查連擊、護甲、魔物回合、連點鎖定及減少動態效果。執行 `python3 tests/battle-show.py results/battle` 可重測。
+- Codex 第 2 步：在 `battle.js`、`battle-show.js`、`cd-layout.css`、`index.html` 接上玻璃藥水管與護甲盾牌，沿用受傷殘影。執行 `python3 tests/battle-show.py results/battle` 檢查扣血、補血、護甲與減少動態效果，390×844 截圖見 `docs/screenshots/`。
 
 ## 角色精簡（Claude）
 - [x] 角色從 100 名精簡為 50 名：名單在 `v3-roster.js`（`window.V3_ACTIVE_HEROES`）。抽卡、角色列表、圖鑑、隨機對手、專武掉落都只用這 50 名；其餘角色資料保留，劇情與舊存檔照常運作，已擁有的退役角色仍顯示在角色列表。

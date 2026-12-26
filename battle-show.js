@@ -19,6 +19,7 @@ window.BattleShow = (() => {
       ? document.querySelector('main.journey,main.battle') : null;
     if (board===next) return;
     if (board) fx.unmount();
+    trails.clear();
     board = next;
     if (!board) return;
     try {
@@ -66,7 +67,7 @@ window.BattleShow = (() => {
     const now=performance.now();
     for(const [i,t] of trails){
       const elapsed=(now-t.t0)*pace();
-      if(elapsed>=TRAIL_MS){trails.delete(i);continue;}
+      if(still()||elapsed>=TRAIL_MS){trails.delete(i);continue;}
       const meter=unit(i)?.querySelector('.meter');
       if(meter&&!meter.querySelector('.fx-trail'))trail(meter,t.from/t.max,t.to/t.max,elapsed);
     }
@@ -81,11 +82,13 @@ window.BattleShow = (() => {
   function showMeter(i,{hp,ar}) {
     const meter=unit(i)?.querySelector('.meter');
     if(!meter)return;
+    const vitals=meter.closest('.vitals');
     if(hp!=null){
       const max=Number(meter.getAttribute('aria-valuemax'))||1,old=Number(meter.getAttribute('aria-valuenow'));
       meter.setAttribute('aria-valuenow',hp);
       roll(meter.querySelector('b').firstChild,Number.isFinite(old)?old:hp,hp);
-      const bar=meter.querySelector('span');
+      vitals.classList.toggle('danger',hp>0&&hp/max<.25);
+      const bar=meter.querySelector('.cd-fill');
       bar.style.transform='scaleX('+hp/max+')';
       // Two-stage drain: the fill drops at once, a pale trail lingers then slides after it.
       if(Number.isFinite(old)&&hp<old&&!still()&&bar.animate){
@@ -100,12 +103,28 @@ window.BattleShow = (() => {
         // Chosen style "C 水晶碎片": the lost slice shatters into crystal with a glassy chime.
         fx.crystal?.(bar.parentElement||meter,old/max,hp/max,i===2?'#ffb3c1':'#b9ffe0');
         sound('glass');
+      }else if(hp>old){
+        trails.delete(i);
+        meter.querySelector('.fx-trail')?.remove();
+        if(!still())bar.animate([
+          {transform:'scaleX('+old/max+')'},
+          {filter:'brightness(1.6)',offset:.6},
+          {transform:'scaleX('+hp/max+')',filter:'none'}
+        ],{duration:300,easing:'ease-out'});
       }
     }
     if(ar!=null){
-      const vitals=meter.closest('.vitals');
+      const shield=vitals.querySelector('.ward'),label=shield.querySelector('strong');
+      const before=Number(label.textContent);
       vitals.classList.toggle('warded',ar>0);
-      vitals.querySelector('.ward strong').textContent=ar;
+      shield.setAttribute('aria-label',T('護甲','Armor')+' '+ar);
+      label.textContent=ar;
+      if(ar!==before&&!still()){
+        const frames=ar>before
+          ? [{scale:1},{scale:1.25},{scale:1}]
+          : [{rotate:'0deg',opacity:1},{rotate:'-12deg'},{rotate:'10deg'},{rotate:'0deg'}];
+        shield.animate(frames,{duration:300,easing:'ease-out'});
+      }
     }
   }
 
@@ -135,7 +154,7 @@ window.BattleShow = (() => {
     sound('flip');
     const onHit=async j=>{
       if(j===0){
-        if(ev.units)ev.units.forEach((u,k)=>showMeter(k,u));
+        ev.units?.forEach((u,k)=>{if(u)showMeter(k,u);});
         if(cue.armor>0){ sound('shield');fx.pop(face(recipient),T('護甲 +','Armor +')+cue.armor,'b'); }
         if(cue.boost)fx.pop(face(recipient),T('強化 +','Boost +')+cue.boost,'s');
         if(cue.heal>0){sound('heal');fx.heal(face(recipient),cue.heal);}
@@ -196,7 +215,9 @@ window.BattleShow = (() => {
       remaining-=amount; hp-=amount; ar-=h.block;
       return {...h,amount,hp,ar};
     });
-    return {i,key,cue,hits,poison:target.ps>old.ps||(!cue.dodge&&Duel.K[key].ps&&target.hp>0),
+    // Duels only record the target's hits. Read support changes from the resolved actor.
+    const units=g.p.map((p,k)=>k===i?p:null);
+    return {i,key,cue,hits,units,poison:target.ps>old.ps||(!cue.dodge&&Duel.K[key].ps&&target.hp>0),
       weak:target.wk>old.wk,burn:target.burn>old.burn};
   }
 
@@ -223,6 +244,7 @@ window.BattleShow = (() => {
           const from=face(1),to=face(0),card=Duel.K[event.key];
           const move=moveFor({name:card.name});
           await fx.monster(move,{from,to,element:legacy(g.p[1].cl),onHit:async()=>{
+            showMeter(1,event.units[1]);
             if(event.cue.dodge)fx.pop(to,T('閃避','Dodge'),'b');
             for(const h of event.hits)await hit(0,from,h,false,true);
             if(event.poison)fx.status(to,'poison');
