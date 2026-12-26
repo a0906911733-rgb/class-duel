@@ -66,7 +66,7 @@ with sync_playwright() as pw:
       s.battlePass.claimedTiers,Object.values(s.monthlySpentUsd),s.transactions.map(t=>t.cost)]}"""
     state=e(check)
     print('BP daily+tiers and limit',state)
-    assert state==[870,3510,300,10,10,20,16,29,[1,2,3,4,5],[14.98],[9.99,4.99]]
+    assert state==[670,3510,300,10,10,20,16,29,[1,2,3,4,5],[14.98],[9.99,4.99]]
     reload()
     assert not e('V3Shop.claimMonthlyDaily()') and not e('V3Shop.claimBattlePassTier(5)')
     assert state==e(check)
@@ -136,7 +136,7 @@ with sync_playwright() as pw:
           let r=[(i+.5)/10000,.5];
           counts[g._rollOne(id,{pity:{}},()=>r.shift()).rarity]++;
         }
-        const limits=[{sr:9},{ssr:49},{ur:99}].map(p=>g._rollOne(id,{pity:{[id]:p}},()=>0).rarity);
+        const limits=[{sr:9},{ssr:69},{ur:149}].map(p=>g._rollOne(id,{pity:{[id]:p}},()=>0).rarity);
         if(id==='newbie')limits.push(g._rollOne(id,{pity:{},newbiePulls:9},()=>0).rarity);
         return [id,Object.values(counts),limits];
       });
@@ -144,9 +144,9 @@ with sync_playwright() as pw:
     print('10000 fresh pity quantiles + minimum tiers',result)
     assert len(result)==5
     for name,counts,limits in result:
-        assert counts==[5000,3500,1200,250,50]
+        assert counts==[7000,2400,500,80,20]
         assert limits==['SR','SSR','UR']+(['SSR'] if name=='newbie' else [])
-    e('ClassDuelV3.mutate(m=>{m.gacha.pity.limited.ur=99})')
+    e('ClassDuelV3.mutate(m=>{m.gacha.pity.limited.ur=149})')
     e("V3Gacha.open('limited')")
     tap('[data-v3gsub=rates]')
     shot('4-pity')

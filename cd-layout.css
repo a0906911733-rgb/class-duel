@@ -72,10 +72,9 @@ html #root main.journey .moonField .team{
   display:flex!important;flex-direction:row!important;gap:8px!important;align-items:stretch!important
 }
 html #root main.journey .moonField .team::before{
-  /* gold rules running out from the VS emblem, each ending in a diamond */
+  /* gold rules running out from the VS emblem, fading at the edges */
   content:"";position:absolute;left:4px;right:4px;top:-24px;height:10px;pointer-events:none;z-index:3;
   background:
-    linear-gradient(45deg,#ffe3a0 0 50%,transparent 0) calc(50% - 46px) 50%/7px 7px no-repeat,
     linear-gradient(90deg,transparent,#f1c98399 18%,#f1c983 calc(50% - 50px),transparent calc(50% - 50px),transparent calc(50% + 50px),#f1c983 calc(50% + 50px),#f1c98399 82%,transparent) 0 50%/100% 1.5px no-repeat
 }
 
@@ -288,7 +287,7 @@ body.v3-reduced-motion .cdPillar,body.v3-reduced-motion .cdSparks,body.v3-reduce
 .tMoon.now{opacity:1;font-weight:800;color:#ffe7a8;font-size:13px}
 .tMoon.now b{filter:drop-shadow(0 0 5px #ffe7a8)}
 .tMoon u{color:#ffd36a}
-.tacBar q{quotes:none;position:absolute;right:0;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;border:1px solid #f1c98388;font-size:11px;font-weight:800}
+.tacBar q{quotes:none;flex:none;margin-left:2px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;border:1px solid #f1c98388;font-size:11px;font-weight:800}
 .tacBar q::before,.tacBar q::after{content:none}
 .tacBar .pairs{justify-content:space-between;gap:2px}
 .tPair{display:grid;justify-items:center;gap:1px;flex:1;padding:2px 0;border-radius:7px;font-size:11px}
@@ -404,3 +403,49 @@ html #root main.journey.withAlly .moonField .team::before{top:-17px!important}
 html #root main.journey.withAlly .moonField .team .frame.heroTallFrame{height:clamp(84px,17dvh,190px)!important;aspect-ratio:auto!important;min-height:0!important}
 html #root main.journey.withAlly .moonField .team .unit{height:auto!important}
 html #root main.journey.withAlly .battleHint{font-size:12px!important;padding:2px 8px!important}
+
+/* ===== 每張技能牌自己的圖：滿版卡面，下緣融進黑色魔典 ===== */
+.arcanaArt.skillArt{background-position:center;background-size:cover}
+html #root main.journey .hand .playCard[data-kind]:has(.hasArt){justify-content:flex-end!important}
+html #root main.journey .hand .playCard[data-kind]>.card-top.hasArt{position:absolute!important;inset:0!important;grid-area:1/1/-1/-1!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;container-type:normal!important;display:block!important;z-index:0!important}
+html #root main.journey .hand .playCard[data-kind] .arcanaArt.skillArt{
+  position:absolute!important;left:0;right:0;top:0;width:100%!important;height:78%!important;aspect-ratio:auto!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;
+  -webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)
+}
+html #root main.journey .hand .playCard[data-kind]:has(.hasArt) .energyCost{top:0!important}
+#cardDetailSheet .cardSheetIcon:has(.skillArt){width:84px;height:84px}
+#cardDetailSheet .arcanaArt.skillArt{width:84px;border-radius:12px;border:1px solid #f1c983;box-shadow:0 0 14px #0008}
+/* 有專屬圖的牌：能量移到右上角，讓圖露出來；5、6 張手牌改放左下 */
+html #root main.journey .hand .playCard[data-kind]:has(.hasArt) .energyCost{left:auto!important;right:0!important;top:0!important;transform:none!important;padding:4px 6px 4px 9px!important;clip-path:polygon(0 0,100% 0,100% 100%,30% 100%)}
+html #root main.journey .hand .playCard:has(.hasArt) .tTag{right:auto!important;left:5px!important;top:28px!important;bottom:auto!important;transform:none!important;font-size:10px!important;padding:2px 4px!important}
+html #root main.journey .hand:is(.size5,.size6) .playCard[data-kind]:has(.hasArt) .energyCost{left:0!important;right:auto!important;top:auto!important;bottom:0!important;padding:4px 10px 4px 6px!important;clip-path:polygon(0 0,70% 0,100% 100%,0 100%)}
+html #root main.journey .hand:is(.size5,.size6) .playCard[data-kind]:has(.hasArt) .tTag{left:3px!important;top:22px!important;bottom:auto!important}
+html #root main.journey .hand:is(.size5,.size6) .playCard[data-kind] .arcanaArt.skillArt{right:auto;width:50%!important;height:100%!important;-webkit-mask:linear-gradient(90deg,#000 62%,transparent);mask:linear-gradient(90deg,#000 62%,transparent)}
+/* ===== 重複角色 → 碎片 → 升星 ===== */
+.cdStarUp{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;margin:10px 0;padding:12px;border-radius:12px;border:1px solid #f1c98355;background:linear-gradient(#241a42,#120d24)}
+.cdStarUp.ready{border-color:#ffd36a;box-shadow:0 0 16px #ffd36a55}
+.cdStarUp.max{display:block;text-align:center}
+.cdStarUp b{font-size:18px;color:#ffe7a8}.cdStarUp small{display:block;font-size:13px;color:#d9f7d0;margin:2px 0 6px}
+.cdStarUp p{grid-column:1/-1;margin:0;font-size:13px;color:#cfc8e6}
+.cdStarUp button{min-width:84px;min-height:48px;font-size:16px}
+.cdStarUp button:disabled{opacity:.45;filter:grayscale(.6)}
+.cdShardBar{position:relative;display:block;height:22px;border-radius:999px;background:#0008;border:1px solid #b58aff66;overflow:hidden}
+.cdShardBar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7b3cff,#d08bff);border-radius:999px}
+.cdShardBar em{position:absolute;inset:0;display:grid;place-items:center;font:700 12px/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+.cdCardStars{display:block;margin-top:2px;font-size:12px;line-height:1.3;color:#ffd874}
+.cdCardStars em{font-style:normal;font-weight:800;color:#2a1405;background:#ffd36a;border-radius:6px;padding:1px 5px}
+.cdDup{margin:6px 0 10px;padding:6px 12px;border-radius:999px;display:inline-block;font-size:14px;font-weight:700;color:#fff;background:#6b35c9;border:1px solid #d08bff}
+.v3GachaCardMeta small{font-size:12px!important;white-space:normal!important}
+.cdStarShow{border:0;background:none;color:#fff;text-align:center;max-width:100vw;max-height:100dvh;padding:20px;overflow:hidden;margin:auto}
+.cdStarShow::backdrop{background:#05030ce6}
+.cdStarShow>*{position:relative}
+.cdStarShow .cdStarBust{display:block;width:240px;height:auto;margin:0 auto 10px;border-radius:18px;box-shadow:0 0 40px var(--rc);animation:cdCardIn .5s cubic-bezier(.2,1.4,.4,1) both}
+.cdStarShow .cdStarRays{position:absolute;left:50%;top:40%;width:150vmax;height:150vmax;margin:-75vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc) 30%,transparent) 0 6deg,transparent 6deg 18deg);animation:cdSpin 14s linear infinite;-webkit-mask:radial-gradient(#000,transparent 45%);mask:radial-gradient(#000,transparent 45%)}
+.cdStarShow .cdStars{font-size:36px}
+.cdStarShow .cdStars b{animation:none;color:#ffd36a}
+.cdStarShow .cdStars b.off{color:#ffffff30;text-shadow:none}
+.cdStarShow .cdStars b.new{animation:cdNewStar .7s .45s cubic-bezier(.2,1.6,.4,1) both}
+.cdStarShow h2{margin:10px 0 2px;color:#ffe7a8}.cdStarShow p{font-size:17px;margin:0 0 16px}
+@keyframes cdNewStar{from{transform:scale(6) rotate(-120deg);opacity:0;filter:brightness(4)}to{transform:none;opacity:1}}
+.v3-reduced-motion .cdStarShow *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.cdStarShow *{animation:none!important}}

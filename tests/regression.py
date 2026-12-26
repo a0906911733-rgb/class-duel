@@ -35,7 +35,7 @@ with sync_playwright() as pw:
   click('[data-v3shop-tab=featured]')
   click('[data-v3shop-firsttopup]')
   print('claim locked',e(state));shot('claim')
-  assert e(state)==[True,False,[],450,10,0]
+  assert e(state)==[True,False,[],250,10,0]
   p.reload()
   p.wait_for_timeout(400)
   e('window.M=()=>ClassDuelV3.me();V3Shop.open("records")')
@@ -46,7 +46,7 @@ with sync_playwright() as pw:
   click('[data-v3shop-firsttopup]')
   print('reward',e(state))
   shot('reward')
-  assert e(state)==[False,True,['w78'],750,2010,1]
+  assert e(state)==[False,True,['w78'],550,2010,1]
   assert e('M().owned.includes(78)&&M().shop.transactions[0].simulated')
   assert not p.locator('[data-v3shop-firsttopup]').count()
   e('V3Settings.open("other")')

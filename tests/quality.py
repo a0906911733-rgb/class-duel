@@ -114,7 +114,7 @@ with sync_playwright() as pw:
         reload()
         assert state==e(snap)
         if not baseline:
-            assert state==dict(bag=['w0','w1','w2','w4','w78'],ore=45,core=12,owned=[78],stars=750,coins=2010,spent=[.99],orders=1)
+            assert state==dict(bag=['w0','w1','w2','w4','w78'],ore=45,core=12,owned=[78],stars=550,coins=2010,spent=[.99],orders=1)
             assert not e("V3Shop.executeOrder('repeat','first_topup_099').then(x=>x.ok)")
             assert state==e(snap)
             e('V3Shop.open("records")')

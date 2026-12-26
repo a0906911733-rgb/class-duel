@@ -250,7 +250,7 @@
     banner_daily_free: ['免費每日召喚', '免费每日召唤', 'Daily Free Summon', '毎日無料召喚', '일일 무료 소환'],
     gachaTestNotice: ['基礎機率（不含保底）{rates}', '基础概率（不含保底）{rates}', 'Base odds before pity · {rates}', '天井を除く基本確率 {rates}', '천장 적용 전 기본 확률 {rates}'],
     paidGachaOffBadge: ['測試預覽・免費召喚體驗 · 僅可使用免費星石與召喚券', '测试预览・免费召唤体验 · 仅可使用免费星石与召唤券', 'Beta Preview · Free Summons Only (Starstones & Tickets)', 'ベータプレビュー・無料召喚のみ', '베타 프리뷰 · 무료 소환 전용'],
-    limitedInheritRule: ['保底繼承規則：本限定池之 10 / 50 / 100 抽保底計數將完整繼承至下一期限定角色召喚，不與常駐／武器／新手池共享。', '保底继承规则：本限定池之 10 / 50 / 100 抽保底计数将完整继承至下一期限定角色召唤，不与常驻/武器/新手池共享。', 'Pity Carry-Over: 10 / 50 / 100 pity counters carry over to the next Limited Hero Banner (separate from Standard / Weapon / Newbie).', '天井引継ぎ：本限定ガチャの10/50/100回天井は次の限定キャラ召喚へ引き継がれます（他ガチャとは独立）。', '천장 이월 규칙: 한정 픽업의 10/50/100회 천장은 다음 한정 영웅 소환으로 이월됩니다(타 배너와 별도 계산).'],
+    limitedInheritRule: ['保底繼承規則：本限定池之 10 / 70 / 150 抽保底計數將完整繼承至下一期限定角色召喚，不與常駐／武器／新手池共享。', '保底继承规则：本限定池之 10 / 70 / 150 抽保底计数将完整继承至下一期限定角色召唤，不与常驻/武器/新手池共享。', 'Pity Carry-Over: 10 / 70 / 150 pity counters carry over to the next Limited Hero Banner (separate from Standard / Weapon / Newbie).', '天井引継ぎ：本限定ガチャの10/50/100回天井は次の限定キャラ召喚へ引き継がれます（他ガチャとは独立）。', '천장 이월 규칙: 한정 픽업의 10/50/100회 천장은 다음 한정 영웅 소환으로 이월됩니다(타 배너와 별도 계산).'],
     pityProgress: ['目前保底進度', '当前保底进度', 'Pity Progress', '現在の天井進捗', '현재 천장 진행도'],
     pityLeftSr: ['距 SR+ 保底', '距 SR+ 保底', 'SR+ Pity', 'SR+天井まで', 'SR+ 천장까지'],
     pityLeftSsr: ['距 SSR+ 保底', '距 SSR+ 保底', 'SSR+ Pity', 'SSR+天井まで', 'SSR+ 천장까지'],

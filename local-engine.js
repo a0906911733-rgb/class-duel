@@ -135,7 +135,7 @@ window.LocalEngine = (() => {
 
   function defaultMe() {
     return {
-      coins: 10, guestCoins: 10, stars: 450, wins: 0, played: 0,
+      coins: 10, guestCoins: 10, stars: StarGain.start, wins: 0, played: 0,
       owned: [], xp: {}, skills: {}, pets: {}, wardrobe: {}, load: {}, bonds: {},
       pity: [0, 0], rev: 1,
       journey: { open: 0, score: {}, loss: {}, titles: [], stamps: 0, streak: 0, food: 0, fp: 0, rolls: 0, paired: [] },
@@ -250,9 +250,9 @@ window.LocalEngine = (() => {
       store.me.first = false;
       store.me.claimed = false;
       store.me.adPulls = 0;
-      store.me.stars += 50;
+      store.me.stars += StarGain.login;
       persist();
-      return window.I18n?.t('每日登入獎勵 +50 星石', 'Daily Login Bonus: +50 Starstones') || '+50 Starstones';
+      return window.I18n?.t('每日登入獎勵 +' + StarGain.login + ' 星石', 'Daily Login Bonus: +' + StarGain.login + ' Starstones') || '+' + StarGain.login + ' Starstones';
     }
     return null;
   }
@@ -779,7 +779,7 @@ window.LocalEngine = (() => {
         if (prevLv < milestone && newLv >= milestone) reward.newPages.push(milestone);
       }
 
-      let earnedStars = won ? (20 + s.ch * 5) : 10;
+      let earnedStars = won ? StarGain.stageWin + s.ch * StarGain.stageWinPerChapter : StarGain.loss;
       if (won) {
         let sc = 1;
         if (g.t <= 10) sc++;
@@ -789,7 +789,7 @@ window.LocalEngine = (() => {
         store.me.journey.score[s.index] = Math.max(store.me.journey.score[s.index] || 0, sc);
         store.me.journey.open = Math.min(24, Math.max(store.me.journey.open, s.index + 1));
         if (firstClear) {
-          earnedStars += 50;
+          earnedStars += StarGain.stageFirst;
           if (s.boss) {
             const eggId = s.egg;
             store.me.pets[eggId] = Math.min(5, (store.me.pets[eggId] || 0) + 1);
@@ -802,7 +802,7 @@ window.LocalEngine = (() => {
         if (chStages.every((st) => (store.me.journey.score[st.index] || 0) === 3) && !store.me.journey.titles.includes(s.title)) {
           store.me.journey.titles.push(s.title);
           reward.title = s.title;
-          earnedStars += 100;
+          earnedStars += StarGain.chapterFull;
         }
         // Lucky Bunny bonus
         if (p0.pet === 8) {
@@ -867,11 +867,11 @@ window.LocalEngine = (() => {
       if (isFirstWin) reward.mark = window.I18n?.t('每日首勝經驗 ×2', 'First Win 2x XP') || '2x XP';
       store.me.xp[cl] = (store.me.xp[cl] || 0) + reward.xp; syncHeroLv(cl);
       reward.lv = lvl(cl);
-      let stars = room.mode === 'hunt' ? (win ? 20 + 5 * room.stage : 10) : (win ? 20 : 10);
+      let stars = room.mode === 'hunt' ? (win ? StarGain.huntWin + StarGain.huntPerStage * room.stage : StarGain.loss) : (win ? StarGain.botWin : StarGain.loss);
       if (room.mode === 'hunt' && win) {
         if (!store.me.firstClears.includes(room.stage)) {
           store.me.firstClears.push(room.stage);
-          stars += 50;
+          stars += StarGain.huntFirst;
         }
         store.me.hunt = Math.min(4, Math.max(store.me.hunt, room.stage + 1));
       }
@@ -936,13 +936,11 @@ window.LocalEngine = (() => {
         out.push(item);
         store.history.unshift({ at: Date.now(), pool: 1, name: item.name });
       } else {
-        const missing = roster.filter((id) => !store.me.owned.includes(id));
-        const poolIds = missing.length ? missing : roster;
-        const cl = poolIds[Math.floor(Math.random() * poolIds.length)];
+        const cl = window.V3Gacha.rollHero();
         const isNew = !store.me.owned.includes(cl);
         if (isNew) { store.me.owned.push(cl); syncHeroLv(cl); }
-        else { store.me.xp[cl] = (store.me.xp[cl] || 0) + 60; syncHeroLv(cl); }
-        let suffix = isNew ? '新英雄' : '經驗 +60';
+        const dup = isNew ? null : window.V3Heroes.addDuplicate(store.me, cl);
+        let suffix = isNew ? '新英雄' : dup.gold ? '金幣 +' + dup.gold : '碎片 +' + dup.shards;
         if (tier === 1) { store.me.wardrobe[cl + '-1'] = 1; suffix = '琥珀造型'; }
         if (tier === 2) { store.me.wardrobe[cl + '-2'] = 1; suffix = '極光造型'; }
         const item = { pool: 2, tier, cl, name: C[cl].n + ' · ' + suffix };
@@ -1258,10 +1256,10 @@ window.LocalEngine = (() => {
     if (op === 'claim') {
       if (store.me.claimed || !store.me.daily) return { error: window.I18n?.t('無法領取', 'Cannot claim yet') || 'Cannot claim' };
       store.me.claimed = true;
-      store.me.stars += 50;
+      store.me.stars += StarGain.dailyBattle;
       if ((store.me.skills[0] || 0) < 3) store.me.skills[0] = (store.me.skills[0] || 0) + 1;
       persist();
-      return snapshot({ note: window.I18n?.t('已領取 +50 星石', 'Claimed +50 Starstones!') || '+50 Starstones' });
+      return snapshot({ note: window.I18n?.t('已領取 +' + StarGain.dailyBattle + ' 星石', 'Claimed +' + StarGain.dailyBattle + ' Starstones!') || '+' + StarGain.dailyBattle + ' Starstones' });
     }
 
     // ---------- 4 REWARDED AD ACTIONS ----------
@@ -1373,10 +1371,10 @@ window.LocalEngine = (() => {
       const def = COMMISSION_POOL.find((x) => x.id === q.id);
       if (!def || q.progress < def.target) return { error: window.I18n?.t('尚未達成條件', 'Quest not completed yet') || 'Not complete' };
       q.claimed = true;
-      store.me.stars += 50;
+      store.me.stars += StarGain.quest;
       store.me.commissions.weeklyDone = Math.min(15, (store.me.commissions.weeklyDone || 0) + 1);
       persist();
-      return snapshot({ note: window.I18n?.t('委託完成！獲得 +50 星石', 'Commission Claimed! +50 Starstones') || '+50 Starstones' });
+      return snapshot({ note: window.I18n?.t('委託完成！獲得 +' + StarGain.quest + ' 星石', 'Commission Claimed! +' + StarGain.quest + ' Starstones') || '+' + StarGain.quest + ' Starstones' });
     }
 
     if (op === 'claimDailyBonus') {
@@ -1386,9 +1384,9 @@ window.LocalEngine = (() => {
         return { error: window.I18n?.t('需先完成並領取全部 3 個每日委託', 'Claim all 3 daily quests first') || 'Not ready' };
       }
       c.bonusClaimed = true;
-      store.me.stars += 100;
+      store.me.stars += StarGain.questAll;
       persist();
-      return snapshot({ note: window.I18n?.t('每日全勤獎勵！獲得 +100 星石', 'All Daily Quests Bonus! +100 Starstones') || '+100 Starstones' });
+      return snapshot({ note: window.I18n?.t('每日全勤獎勵！獲得 +' + StarGain.questAll + ' 星石', 'All Daily Quests Bonus! +' + StarGain.questAll + ' Starstones') || '+' + StarGain.questAll + ' Starstones' });
     }
 
     if (op === 'rerollQuest') {
@@ -1416,7 +1414,7 @@ window.LocalEngine = (() => {
         return { error: window.I18n?.t('每週進度尚未達 15 項', 'Complete 15 weekly quests first') || 'Not ready' };
       }
       c.weeklyClaimed = true;
-      store.me.stars += 300;
+      store.me.stars += StarGain.weekly;
       // Award 1 SR Pet (prefer unowned or lowest-level SR pet; fallback to any pet)
       const srIds = pets.map((p, i) => ({ i, tier: p[3] })).filter((x) => x.tier === 2).map((x) => x.i);
       const targetIds = srIds.length ? srIds : [2, 5];
@@ -1425,7 +1423,7 @@ window.LocalEngine = (() => {
       store.me.pets[petId] = Math.min(5, (store.me.pets[petId] || 0) + 1);
       persist();
       const pTitle = window.I18n ? window.I18n.petName(petId, pets[petId][0]) : pets[petId][0];
-      return snapshot({ note: window.I18n?.t('每週委託達成！+300 星石 & SR 寵物 ' + pTitle, 'Weekly Milestone! +300 Starstones & SR Pet ' + pTitle) || '+300 Starstones' });
+      return snapshot({ note: window.I18n?.t('每週委託達成！+' + StarGain.weekly + ' 星石 & SR 寵物 ' + pTitle, 'Weekly Milestone! +' + StarGain.weekly + ' Starstones & SR Pet ' + pTitle) || '+' + StarGain.weekly + ' Starstones' });
     }
 
     if (op === 'adDoubleStars') {

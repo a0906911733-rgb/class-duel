@@ -39,17 +39,17 @@
   const ACH = [
     { id: 'tutorial', goal: (m) => (m.tutorialDone ? 1 : 0), target: 1, stars: 30, gold: 0 },
     { id: 'first_hero', goal: (m) => (m.owned || []).length, target: 1, stars: 30, gold: 100 },
-    { id: 'collect5', goal: (m) => (m.owned || []).length, target: 5, stars: 80, gold: 200 },
-    { id: 'collect15', goal: (m) => (m.owned || []).length, target: 15, stars: 200, gold: 500 },
+    { id: 'collect5', goal: (m) => (m.owned || []).length, target: 5, stars: 40, gold: 200 },
+    { id: 'collect15', goal: (m) => (m.owned || []).length, target: 15, stars: 80, gold: 500 },
     { id: 'clear1', goal: (m) => Object.keys(m.journey?.score || {}).length, target: 1, stars: 40, gold: 100 },
-    { id: 'clear10', goal: (m) => Object.keys(m.journey?.score || {}).length, target: 10, stars: 150, gold: 400 },
-    { id: 'clear25', goal: (m) => Object.keys(m.journey?.score || {}).length, target: 25, stars: 500, gold: 1000 },
-    { id: 'win10', goal: (m) => m.wins || 0, target: 10, stars: 100, gold: 300 },
-    { id: 'checkin7', goal: (m) => m.checkin?.total || 0, target: 7, stars: 120, gold: 300 }
+    { id: 'clear10', goal: (m) => Object.keys(m.journey?.score || {}).length, target: 10, stars: 60, gold: 400 },
+    { id: 'clear25', goal: (m) => Object.keys(m.journey?.score || {}).length, target: 25, stars: 200, gold: 1000 },
+    { id: 'win10', goal: (m) => m.wins || 0, target: 10, stars: 40, gold: 300 },
+    { id: 'checkin7', goal: (m) => m.checkin?.total || 0, target: 7, stars: 50, gold: 300 }
   ];
   const achState = (a, m) => { const p = Math.min(a.target, a.goal(m)); return { p, done: p >= a.target, claimed: !!m.achievements?.[a.id]?.claimed }; };
   const CHECKIN = [
-    { gold: 200 }, { stars: 30 }, { gold: 400 }, { stars: 50 }, { gold: 600 }, { stars: 80 }, { stars: 150, gold: 1000 }
+    { gold: 200 }, { stars: 15 }, { gold: 400 }, { stars: 20 }, { gold: 600 }, { stars: 30 }, { stars: 60, gold: 1000 }
   ];
   const rewardText = (r) => [r.stars ? '💎 ' + r.stars : '', r.gold ? '🪙 ' + r.gold : ''].filter(Boolean).join('  ');
   function grant(m, r) { if (r.stars) m.stars = (m.stars || 0) + r.stars; if (r.gold) m.coins = (m.coins || 0) + r.gold; }
@@ -278,7 +278,7 @@
     panel(() => {
       const m = me();
       const launch = '<div class="v3Item ' + (m.events?.launchClaimed ? 'claimed' : 'ready') + '"><div class="v3ItemMain"><b>' + esc(t('launchEvent')) + '</b><small>' + esc(t('launchEventBody')) + '</small></div>' + (m.events?.launchClaimed ? '<span class="v3Tag">' + t('claimed') + '</span>' : '<button type="button" class="v3Gold" data-v3event="launch">' + t('claim') + '</button>') + '</div>';
-      const daily = '<div class="v3Item"><div class="v3ItemMain"><b>' + esc(t('dailyLogin')) + '</b><small>💎 50</small></div>' + (m.claimed ? '<span class="v3Tag">' + t('claimed') + '</span>' : m.daily ? '<button type="button" class="v3Gold" data-v3legacy="claim">' + t('claim') + '</button>' : '<span class="v3Tag dim">' + esc(legacyT('先完成一場對戰', 'Play 1 battle first')) + '</span>') + '</div>';
+      const daily = '<div class="v3Item"><div class="v3ItemMain"><b>' + esc(t('dailyLogin')) + '</b><small>💎 ' + StarGain.dailyBattle + '</small></div>' + (m.claimed ? '<span class="v3Tag">' + t('claimed') + '</span>' : m.daily ? '<button type="button" class="v3Gold" data-v3legacy="claim">' + t('claim') + '</button>' : '<span class="v3Tag dim">' + esc(legacyT('先完成一場對戰', 'Play 1 battle first')) + '</span>') + '</div>';
       showPanel('🎉 ' + t('events'), '<div class="v3List">' + launch + daily + '</div>');
     });
   }

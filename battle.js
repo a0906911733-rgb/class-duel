@@ -32,7 +32,16 @@ window.BattleUI=(()=>{
      <strong>${p.ar}</strong></div></div>`
  }
  // Shared art and unmodified base effects for the hand and detail sheet.
- function cardArt(f,el){
+ // Every hero card has its own picture (skill/<key>.webp); shared cards keep the arcana tile.
+ // Heroes outside the active 50 have no picture of their own.
+ let artIds;
+ const SKILL_ART={test(key){
+   const m=/^c(\d+)_[0-2]$/.exec(key);if(!m)return false;
+   artIds||=new Set((window.V3Heroes?.DATA||[]).map(h=>h.id));
+   return artIds.has(+m[1]);
+ }};
+ function cardArt(f,el,key){
+   if(SKILL_ART.test(key||''))return `<i aria-hidden="true" class="arcanaArt skillArt" style="background-image:url(skill/${key}.webp?v=1)"></i>`;
    // Keep the same tile for a card in both places, independent of the UI language.
    let tile;
    if(f.d){
@@ -44,11 +53,11 @@ window.BattleUI=(()=>{
    }else tile=f.ar?1:f.heal?2:f.bo?3:f.dg?5:4;
    return `<i aria-hidden="true" class="arcanaArt" style="--sx:${tile%3*50}%;--sy:${[0,47,100][Math.floor(tile/3)]}%"></i>`;
  }
- function card(f,el,edge,cost,comboReady){
+ function card(f,el,edge,cost,comboReady,key){
    const costHtml=cost!=null?`<span class="energyCost" aria-label="${t('能量 ','Energy ')}${cost}">⚡${cost}</span>`:'';
    const base=f.d ? icon('sword',15)+f.d+((f.hits||1)>1?'×'+f.hits:'')
      : f.ar?icon('shield',15)+'+'+f.ar:f.heal?icon('heart',15)+'+'+f.heal:f.bo?icon('up',15)+'+'+f.bo:f.ps?'☠ '+f.ps:f.wk?'↓ '+f.wk:f.draw?'▤ +'+f.draw:'✧';
-   return `<div class="card-top">${costHtml}${cardArt(f,el)}</div><span class="cardBase">${base}</span>`
+   return `<div class="card-top${SKILL_ART.test(key||'')?' hasArt':''}">${costHtml}${cardArt(f,el,key)}</div><span class="cardBase">${base}</span>`
  }
  function colorizeKeywords(text){
    if(!text)return '';
@@ -106,7 +115,7 @@ window.BattleUI=(()=>{
      .filter(seg=>!covered.some(re=>re.test(seg)));
    return keep.join(' · ');
  }
- function cardSheet({index,f,name,desc,extra,el,cost,comboReady,edge,confirmAct,cancelAct,disabled,why}){
+ function cardSheet({index,key,f,name,desc,extra,el,cost,comboReady,edge,confirmAct,cancelAct,disabled,why}){
    const type=cardKind(f);
    const tName=typeNames()[type]||type;
    const costBadge=cost!=null?`<span class="sheetCost">⚡ ${cost}</span>`:'';
@@ -116,7 +125,7 @@ window.BattleUI=(()=>{
    const confirmLbl=L('確認出牌','确认出牌','Play Card','カードを使う','카드 사용');
    return `<div id="cardDetailSheet" class="cardSheet" data-kind="${type}" role="dialog" aria-label="${name}">
      <div class="cardSheetHead">
-       <div class="cardSheetIcon" data-kind="${type}">${cardArt(f,el)}</div>
+       <div class="cardSheetIcon" data-kind="${type}">${cardArt(f,el,key)}</div>
        <div class="cardSheetTitle">
          <div class="cardSheetRow"><b>${name}</b><span class="sheetType" data-kind="${type}">${tName}</span>${costBadge}</div>
          <div class="cardSheetMeta">${badge(el)}${comboBadge}${edgeBadge}</div>

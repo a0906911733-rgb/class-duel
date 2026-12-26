@@ -88,7 +88,7 @@ function mapBook(ch=Math.floor(S.me.journey.open/5)){
  const id=t.index,locked=id>a.open;
  return btn('mission:'+id,`<div class="portrait">${monsterPic(t)}</div><span><small>${numStage(t)} ${t.boss?T('首領 ','Boss '):''}Lv.${t.lv}</small><b>${sName(t)}</b></span>${stars(a.score[id])}${window.Stamina?Stamina.nodeBadge(id):''}${icon(locked?'lock':'arrow',17)}`,'pathNode '+(id===a.open?'current':'')+(t.boss?' boss':''),locked?`disabled data-why="${T('通過前一關後解鎖','Clear previous stage to unlock')}"`:'')
  }).join('')}</div>
- <p>${T('每關首勝 +50 星石。全章滿星得「'+s.title+'」和 100 星石。','First clear: +50 Starstones. 15★ chapter bonus: +100 Starstones.')}</p>
+ <p>${T('每關首勝 +'+StarGain.stageFirst+' 星石。全章滿星得「'+s.title+'」和 '+StarGain.chapterFull+' 星石。','First clear: +'+StarGain.stageFirst+' Starstones. 15★ chapter bonus: +'+StarGain.chapterFull+' Starstones.')}</p>
  ${a.score[s.index]?btn('fog:'+s.index,T('重溫 · 章末殘響','Replay · Chapter Echo'),'wide'):''}
  <div class="two mapFooter">${btn('classic',T('經典討伐 ','Classic Hunt ')+S.me.firstClears.length+'/5')}${btn('world',T('王都手記','Lore'))}</div>`)
 }
@@ -137,7 +137,7 @@ function mission(n){
  <div class="atlas">${monsterPic(s)}</div></div>
  <p>${sTip(s)}${s.boss?T('。半血以下進入第二階段。','. Enters Phase 2 below 50% HP.'):''}${s.ch?T('第 12 輪起每輪攻擊 +2。',' Enrages (+2 ATK/turn) from Turn 12.'):''}</p>
  <div class="loadInfo"><div>${badge(c.el)} ${cName(sel)} Lv.${lvl(sel)} · ${edgeHint(c.el,s.el)} </div><div>${pet>=0?pName(pet)+' Lv.'+S.me.pets[pet]+' '+(Duel.link(sel,pet)>=0?(window.I18n?I18n.bondName(Duel.link(sel,pet),Duel.bonds[Duel.link(sel,pet)][2]):Duel.bonds[Duel.link(sel,pet)][2]):''):T('未攜帶寵物','No Pet Equipped')}</div></div>
- <p>★ ${T('過關','Clear')} · ★ ${T('10 輪內','≤10 Turns')} · ★ ${T('半血以上','≥50% HP')} · ${a.score[n]?T('已首通','First Clear Claimed'):T('首通 +50 星石','First Clear: +50 Starstones')+(s.boss?T('，取得'+pName(s.egg)+'蛋',' + '+pName(s.egg)+' Egg'):'')}</p>
+ <p>★ ${T('過關','Clear')} · ★ ${T('10 輪內','≤10 Turns')} · ★ ${T('半血以上','≥50% HP')} · ${a.score[n]?T('已首通','First Clear Claimed'):T('首通 +'+StarGain.stageFirst+' 星石','First Clear: +'+StarGain.stageFirst+' Starstones')+(s.boss?T('，取得'+pName(s.egg)+'蛋',' + '+pName(s.egg)+' Egg'):'')}</p>
  ${storyIndex(n)}
  ${window.Stamina?Stamina.missionLine(n):''}
  ${btn('solo:'+n,icon('sword')+T('單人討伐','Solo Hunt'),'gold')}
@@ -260,7 +260,7 @@ function questBoard(r){
  const why=ice?T('冰封一輪，請選別張牌','Frozen for 1 turn'):cantAfford?T('能量不足，點「結束回合」補充能量','Not enough Energy — tap End Turn'):T('等待隊友出牌','Waiting');
  const isSel=selectedCardIdx===j;
  const cardTitle=ice?T('凍結','Frozen'):kName;
- return btn('cast:'+j,`${BattleUI.card(f,tc.el||C[p.cl].el,good&&(!p.spent||ally),cost,isComboReady)}${tc.html}<b class="cardName">${cardTitle}${ice?'':tc.suffix}</b>`,'playCard'+tc.cls+(cantAfford?' unaffordable':'')+(isComboReady?' comboReady':'')+(isSel?' selected':''),`data-kind="${cardKind(f)}" aria-pressed="${isSel}" `+(dis?`disabled data-why="${why}"`:''))
+ return btn('cast:'+j,`${BattleUI.card(f,tc.el||C[p.cl].el,good&&(!p.spent||ally),cost,isComboReady,key)}${tc.html}<b class="cardName">${cardTitle}${ice?'':tc.suffix}</b>`,'playCard'+tc.cls+(cantAfford?' unaffordable':'')+(isComboReady?' comboReady':'')+(isSel?' selected':''),`data-kind="${cardKind(f)}" aria-pressed="${isSel}" `+(dis?`disabled data-why="${why}"`:''))
  }).join('')}</div>${(()=>{
    if(selectedCardIdx<0||selectedCardIdx>=p.h.length||!active)return '';
    const sk=p.h[selectedCardIdx],st=TacticsUI.cardParts(p,sk,g),sf=st.f;
@@ -272,7 +272,7 @@ function questBoard(r){
    const sDesc=(sWeb?T('蛛網 −2 · ','Web -2 · '):'')+(window.I18n?I18n.cardDesc(sf):sf.desc)+(sf.ar&&ally&&[0,19,7].includes(p.cl)?T(' · 嘲諷',' · Taunt'):'')+(support&&(sf.ar||sf.bo||sf.heal)?T(' → 隊友',' → Ally'):'');
    const sDis=sIce||!active||sCant;
    const sWhy=sIce?T('冰封一輪，請選別張牌','Frozen for 1 turn'):sCant?T('能量不足，點「結束回合」補充能量','Not enough Energy — tap End Turn'):'';
-   return BattleUI.cardSheet({index:selectedCardIdx,f:sf,name:sName,desc:sDesc,extra:TacticsUI.sheet(p,sk,g),el:st.el||C[p.cl].el,cost:sCost,comboReady:sCombo,edge:sGood,confirmAct:'castConfirm:'+selectedCardIdx,cancelAct:'castCancel',disabled:sDis,why:sWhy});
+   return BattleUI.cardSheet({index:selectedCardIdx,key:sk,f:sf,name:sName,desc:sDesc,extra:TacticsUI.sheet(p,sk,g),el:st.el||C[p.cl].el,cost:sCost,comboReady:sCombo,edge:sGood,confirmAct:'castConfirm:'+selectedCardIdx,cancelAct:'castCancel',disabled:sDis,why:sWhy});
  })()}`;
  })()}</main>`
 }

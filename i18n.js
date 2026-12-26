@@ -36,15 +36,15 @@ window.I18n = (() => {
   };
   const EL_BADGE = {
     '水': '💧 Water', '火': '🔥 Fire', '風': '🌪️ Wind', '地': '🪨 Earth', '岩': '🪨 Earth',
-    '雷': '⚡ Lightning', '光': '✨ Light', '暗': '🌑 Dark', '自然': '🌿 Nature', '冰': '❄️ Ice', '虛空': '🌌 Void', '無': '✦',
+    '雷': '⚡ Lightning', '光': '✨ Light', '暗': '🌑 Dark', '自然': '🌿 Nature', '冰': '❄️ Ice', '虛空': '🌀 Void', '無': '✦',
     water: '💧 Water', fire: '🔥 Fire', wind: '🌪️ Wind', earth: '🪨 Earth',
-    lightning: '⚡ Lightning', light: '✨ Light', dark: '🌑 Dark', nature: '🌿 Nature', ice: '❄️ Ice', void: '🌌 Void'
+    lightning: '⚡ Lightning', light: '✨ Light', dark: '🌑 Dark', nature: '🌿 Nature', ice: '❄️ Ice', void: '🌀 Void'
   };
   const EL_BADGE_ZH = {
     '水': '💧 水', '火': '🔥 火', '風': '🌪️ 風', '地': '🪨 岩', '岩': '🪨 岩',
-    '雷': '⚡ 雷', '光': '✨ 光', '暗': '🌑 暗', '自然': '🌿 自然', '冰': '❄️ 冰', '虛空': '🌌 虛空', '無': '✦',
+    '雷': '⚡ 雷', '光': '✨ 光', '暗': '🌑 暗', '自然': '🌿 自然', '冰': '❄️ 冰', '虛空': '🌀 虛空', '無': '✦',
     water: '💧 水', fire: '🔥 火', wind: '🌪️ 風', earth: '🪨 岩',
-    lightning: '⚡ 雷', light: '✨ 光', dark: '🌑 暗', nature: '🌿 自然', ice: '❄️ 冰', void: '🌌 虛空'
+    lightning: '⚡ 雷', light: '✨ 光', dark: '🌑 暗', nature: '🌿 自然', ice: '❄️ 冰', void: '🌀 虛空'
   };
 
   const CLASSES = {

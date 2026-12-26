@@ -5,10 +5,11 @@
   const RARITIES = ['R', 'SR', 'SSR', 'UR', 'LR'];
   const RARITY_RANK = { R: 0, SR: 1, SSR: 2, UR: 3, LR: 4 };
   const RARITY_COLOR = { R: '#5bb8ff', SR: '#b87aff', SSR: '#ffd452', UR: '#ff6448', LR: '#ff6ce8' };
-  const SHARDS_BY_RARITY = { R: 5, SR: 10, SSR: 20, UR: 30, LR: 50 };
 
   // Initial development test probabilities (must total 1.0)
-  const BASE_RATES = Object.freeze({ R: 0.50, SR: 0.35, SSR: 0.12, UR: 0.025, LR: 0.005 });
+  const BASE_RATES = Object.freeze({ R: 0.70, SR: 0.24, SSR: 0.05, UR: 0.008, LR: 0.002 });
+  const PITY = Object.freeze({ SR: 10, SSR: 70, UR: 150 });
+  const pct = (x) => +(x * 100).toFixed(2) + '%';
 
   const BANNERS = Object.freeze([
     {
@@ -141,9 +142,9 @@
   function nextOdds(banner, state) {
     const p = state.pity[banner.id] || {};
     const newbie = banner.id === 'newbie' && !state.newbieGotSsr && state.newbiePulls >= 9;
-    const [trigger, floor] = p.ur >= 99 ? ['UR_100', 'UR']
+    const [trigger, floor] = p.ur >= PITY.UR - 1 ? ['UR_' + PITY.UR, 'UR']
       : newbie ? ['NEWBIE_10', 'SSR']
-      : p.ssr >= 49 ? ['SSR_50', 'SSR']
+      : p.ssr >= PITY.SSR - 1 ? ['SSR_' + PITY.SSR, 'SSR']
       : p.sr >= 9 ? ['SR_10', 'SR'] : [null, 'R'];
     const tiers = RARITIES.slice(RARITY_RANK[floor]);
     const total = tiers.reduce((sum, r) => sum + BASE_RATES[r], 0);
@@ -276,10 +277,7 @@
               pityTrigger: rolled.pityTrigger,
             };
           } else {
-            const shards = SHARDS_BY_RARITY[it.rarity] || 5;
-            window.V3Heroes.ensureProg(m, it.id);
-            m.v3Heroes[it.id].shards = (Number(m.v3Heroes[it.id].shards) || 0) + shards;
-            m.materials['shard_' + it.id] = (Number(m.materials['shard_' + it.id]) || 0) + shards;
+            const dup = window.V3Heroes.addDuplicate(m, it.id);
             entry = {
               id: 'gh_' + Date.now().toString(36) + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
               at: Date.now(),
@@ -290,7 +288,10 @@
               nameEn: it.nameEn,
               rarity: it.rarity,
               isNew: false,
-              shardsGained: shards,
+              shardsGained: dup.shards,
+              goldGained: dup.gold,
+              shardHave: dup.have,
+              shardNeed: dup.need,
               pityTrigger: rolled.pityTrigger,
             };
           }
@@ -329,6 +330,14 @@
       return { error: errKey };
     }
     return out;
+  }
+
+  // One line for a duplicate: shards and progress to the next star, or gold at six stars.
+  function dupText(r) {
+    if (r.goldGained) return isEn() ? 'Max stars · +' + r.goldGained + ' Gold' : '已滿星 · 金幣 +' + r.goldGained;
+    if (!r.shardsGained) return '';
+    const ready = r.shardNeed && r.shardHave >= r.shardNeed;
+    return (isEn() ? 'Shards +' : '碎片 +') + r.shardsGained + (r.shardNeed ? ' · ' + (ready ? (isEn() ? 'Star up ready!' : '可以升星！') : r.shardHave + '/' + r.shardNeed) : '');
   }
 
   // ---------- Audio Chime (Web Audio, zero external files) ----------
@@ -430,7 +439,7 @@
           : (r.shardsGained ? '<span class="v3ShardBadge">✨+' + r.shardsGained + '</span>' : '');
         return '<div class="v3GachaCard' + (results.length === 1 ? ' single' : '') + '" style="--rc:' + esc(rc) + '">' +
           '<div class="v3GachaCardArt">' + (r.kind === 'hero' && window.V3Heroes?.bustHtml ? window.V3Heroes.bustHtml(r.itemId, 'v3GachaBust') : itemArtHtml(r)) + '<span class="v3RarTag" style="background:' + rc + '">' + r.rarity + '</span>' + badge + '</div>' +
-          '<div class="v3GachaCardMeta"><b>' + esc(nm) + '</b><small>' + (r.kind === 'weapon' ? '🗡️ ' : '🛡️ ') + (r.shardsGained ? esc(t('shardConverted', { n: r.shardsGained })) : r.rarity) + '</small></div>' +
+          '<div class="v3GachaCardMeta"><b>' + esc(nm) + '</b><small>' + (r.kind === 'weapon' ? '🗡️ ' : '🛡️ ') + esc(dupText(r) || r.rarity) + '</small></div>' +
         '</div>';
       }).join('');
       resultsEl.innerHTML =
@@ -470,7 +479,7 @@
           '<h2>' + esc(nm) + '</h2>' +
           '<p class="v3SubEn">' + esc(sub) + '</p>' +
           metaBadges +
-          (r.shardsGained ? '<p class="v3Note">' + esc(t('shardConverted', { n: r.shardsGained })) + '</p>' : '') +
+          (dupText(r) ? '<p class="cdDup">' + (isEn() ? 'Duplicate · ' : '重複角色 · ') + esc(dupText(r)) + '</p>' : '') +
           '<button type="button" class="v3Gold v3ShowNextBtn" data-v3gnext>' + (idx + 1 < highItems.length ? (isEn() ? 'Next Reveal ▶' : '下一位登場 ▶') : esc(t('summonResultTitle'))) + '</button>' +
         '</div>';
       showcaseEl.querySelector('[data-v3gnext]')?.addEventListener('click', () => showHighShowcase(idx + 1));
@@ -623,8 +632,8 @@
     const p = g.pity[banner.id] || { sr: 0, ssr: 0, ur: 0 };
     const srLeft = Math.max(1, 10 - p.sr);
     const newbiePity = banner.id === 'newbie' && !g.newbieGotSsr;
-    const ssrLeft = Math.max(1, newbiePity ? 10 - g.newbiePulls : 50 - p.ssr);
-    const urLeft = Math.max(1, 100 - p.ur);
+    const ssrLeft = Math.max(1, newbiePity ? 10 - g.newbiePulls : PITY.SSR - p.ssr);
+    const urLeft = Math.max(1, PITY.UR - p.ur);
 
     const leadId = banner.featuredIds[0];
     const leadIsWpn = banner.kind === 'weapon';
@@ -693,8 +702,8 @@
         '<b>' + esc(t('pityProgress')) + '</b>' +
         '<div class="v3PityGrid">' +
           '<span>' + esc(t('pityLeftSr')) + ': <b>' + srLeft + '</b> ' + esc(t('pullsUnit')) + ' (' + p.sr + '/10)</span>' +
-          '<span>' + esc(t('pityLeftSsr')) + ': <b>' + ssrLeft + '</b> ' + esc(t('pullsUnit')) + ' (' + (newbiePity ? g.newbiePulls + '/10' : p.ssr + '/50') + ')</span>' +
-          '<span>' + esc(t('pityLeftUr')) + ': <b>' + urLeft + '</b> ' + esc(t('pullsUnit')) + ' (' + p.ur + '/100)</span>' +
+          '<span>' + esc(t('pityLeftSsr')) + ': <b>' + ssrLeft + '</b> ' + esc(t('pullsUnit')) + ' (' + (newbiePity ? g.newbiePulls + '/10' : p.ssr + '/' + PITY.SSR) + ')</span>' +
+          '<span>' + esc(t('pityLeftUr')) + ': <b>' + urLeft + '</b> ' + esc(t('pullsUnit')) + ' (' + p.ur + '/' + PITY.UR + ')</span>' +
         '</div>' +
       '</div>' +
       '<div class="v3GachaActions">' + actionBtns + '</div>' +
@@ -702,7 +711,7 @@
         '<button type="button" class="v3MiniBtn" data-v3gsub="history">📜 ' + esc(t('gachaHistory')) + ' (' + g.history.length + ')</button>' +
         '<button type="button" class="v3MiniBtn" data-v3gsub="rates">📊 ' + esc(t('gachaRates')) + '</button>' +
       '</div>' +
-      '<p class="v3Note v3GachaRateNote">' + esc(t('gachaTestNotice', { rates: RARITIES.map(r => r + ' ' + (BASE_RATES[r]*100) + '%').join(' / ') })) + '</p>' +
+      '<p class="v3Note v3GachaRateNote">' + esc(t('gachaTestNotice', { rates: RARITIES.map(r => r + ' ' + pct(BASE_RATES[r])).join(' / ') })) + '</p>' +
     '</div>';
   }
 
@@ -736,7 +745,7 @@
         '</small></div><div class="v3RateList">' + names + '</div></div>';
     }).join('');
     return '<div class="v3ActBar"><button type="button" class="v3Btn" data-v3gsub="main">◀ ' + esc(t('back')) + '</button><h3>📊 ' + esc(t('gachaRates')) + ' · ' + esc(t(banner.titleKey)) + '</h3></div>' +
-      '<p class="v3Note">' + esc(t('gachaTestNotice', { rates: RARITIES.map(r => r + ' ' + (BASE_RATES[r]*100) + '%').join(' / ') })) + '</p>' +
+      '<p class="v3Note">' + esc(t('gachaTestNotice', { rates: RARITIES.map(r => r + ' ' + pct(BASE_RATES[r])).join(' / ') })) + '</p>' +
       (trigger ? '<p class="v3Note">' + (isEn() ? 'Base → Next pull (pity)' : '基礎機率 → 下一抽保底機率') + '</p>' : '') +
       (banner.hasInheritance ? '<p class="v3Note">🔁 ' + esc(t('limitedInheritRule')) + '</p>' : '') +
       '<div class="v3GachaScroll">' + tierRows + '</div>';
@@ -805,7 +814,8 @@
     __show: showSummonAnimation, // test hook: play the reveal for a given result list
     BANNERS,
     BASE_RATES,
-    SHARDS_BY_RARITY,
+    PITY,
+    rollHero: (rng = Math.random) => { const pool = getPoolByRarity(BANNERS[0]); return pick(itemWeights(BANNERS[0], pool[pick(RARITIES.map((item) => ({ item, share: BASE_RATES[item] })), rng)]), rng).id; },
     open,
     executePull,
     simulatePity,

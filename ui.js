@@ -131,19 +131,19 @@ function commissionsModal(){
   const done=q.progress>=def.target;
   const pct=Math.min(100,Math.round(q.progress/def.target*100));
   return `<div class="questCard ${q.claimed?'claimed':done?'ready':''}">
-   <div class="qMain"><b>${T(def.zh,def.en)}</b><small>${q.progress} / ${def.target} · +50 ${T('星石','Starstones')}</small>
+   <div class="qMain"><b>${T(def.zh,def.en)}</b><small>${q.progress} / ${def.target} · +${StarGain.quest} ${T('星石','Starstones')}</small>
    <div class="qBar"><span style="width:${pct}%"></span></div></div>
    <div class="qAct">
-    ${q.claimed?`<span class="qDone">${T('已領取','Claimed')}</span>`:done?btn('claimQuest:'+idx,T('領取 +50','Claim +50'),'gold qBtn'):c.rerollsLeft>0?btn('rerollQuest:'+idx,T('換一題','Reroll'),'plain qBtn'):`<span class="qProg">${pct}%</span>`}
+    ${q.claimed?`<span class="qDone">${T('已領取','Claimed')}</span>`:done?btn('claimQuest:'+idx,T('領取 +'+StarGain.quest,'Claim +'+StarGain.quest),'gold qBtn'):c.rerollsLeft>0?btn('rerollQuest:'+idx,T('換一題','Reroll'),'plain qBtn'):`<span class="qProg">${pct}%</span>`}
    </div></div>`;
  }).join('');
  const bonusHtml=`<div class="questBonus ${c.bonusClaimed?'claimed':allClaimed?'ready':''}">
-  <div><b>${T('每日全勤獎勵（'+claimedCount+'/3）','Daily Full-Clear Bonus ('+claimedCount+'/3)')}</b><small>+100 ${T('星石','Starstones')}</small></div>
-  ${c.bonusClaimed?`<span class="qDone">${T('已領取','Claimed')}</span>`:btn('claimDailyBonus',T('領取 +100','Claim +100'),allClaimed?'gold qBtn':'plain qBtn',allClaimed?'':'disabled')}
+  <div><b>${T('每日全勤獎勵（'+claimedCount+'/3）','Daily Full-Clear Bonus ('+claimedCount+'/3)')}</b><small>+${StarGain.questAll} ${T('星石','Starstones')}</small></div>
+  ${c.bonusClaimed?`<span class="qDone">${T('已領取','Claimed')}</span>`:btn('claimDailyBonus',T('領取 +'+StarGain.questAll,'Claim +'+StarGain.questAll),allClaimed?'gold qBtn':'plain qBtn',allClaimed?'':'disabled')}
  </div>`;
  const weeklyHtml=`<div class="questWeekly ${c.weeklyClaimed?'claimed':weeklyDone>=15?'ready':''}">
   <div class="qMain"><b>${T('每週累計委託里程碑','Weekly Commission Milestone')}</b>
-  <small>${weeklyDone} / 15 · +300 ${T('星石 + SR 寵物','Starstones + SR Pet')}</small>
+  <small>${weeklyDone} / 15 · +${StarGain.weekly} ${T('星石 + SR 寵物','Starstones + SR Pet')}</small>
   <div class="qBar"><span style="width:${Math.round(weeklyDone/15*100)}%"></span></div></div>
   ${c.weeklyClaimed?`<span class="qDone">${T('已領取','Claimed')}</span>`:btn('claimWeekly',T('領取大獎','Claim'),weeklyDone>=15?'gold qBtn':'plain qBtn',weeklyDone>=15?'':'disabled')}
  </div>`;
@@ -233,7 +233,7 @@ function selection(second=false){
 }
 function stages(){mapBook()}
 function classic(){
- dialog(T('經典討伐','Classic Hunt'),`<p>${cName(sel)} Lv.${lvl(sel)} · ${T('戰勝魔物解鎖下一關，每關首勝另得 50 星石。','Defeat bosses to unlock the next stage (+50 Starstones first clear).')}</p>`+Duel.monsters.map((cl,i)=>btn('hunt:'+i,`<div class="avatar">${pic(cl)}</div><div><small>0${i+1} · ${cTag(cl)} · ${window.I18n?I18n.el(C[cl].el):C[cl].el} / ${T('弱','Weak ')}${window.I18n?I18n.el(Duel.weak(C[cl].el)):Duel.weak(C[cl].el)}</small><b>${cName(cl)}</b><small>${T('勝利','Win')}: ${50+5*i} XP · ${20+5*i} ${T('星石','Starstones')}</small></div>${i>S.me.hunt?icon('lock'):S.me.firstClears.includes(i)?icon('tick'):icon('sword')}`,'stage',i>S.me.hunt?'disabled':'')).join(''));
+ dialog(T('經典討伐','Classic Hunt'),`<p>${cName(sel)} Lv.${lvl(sel)} · ${T('戰勝魔物解鎖下一關，每關首勝另得 '+StarGain.huntFirst+' 星石。','Defeat bosses to unlock the next stage (+'+StarGain.huntFirst+' Starstones first clear).')}</p>`+Duel.monsters.map((cl,i)=>btn('hunt:'+i,`<div class="avatar">${pic(cl)}</div><div><small>0${i+1} · ${cTag(cl)} · ${window.I18n?I18n.el(C[cl].el):C[cl].el} / ${T('弱','Weak ')}${window.I18n?I18n.el(Duel.weak(C[cl].el)):Duel.weak(C[cl].el)}</small><b>${cName(cl)}</b><small>${T('勝利','Win')}: ${50+5*i} XP · ${20+5*i} ${T('星石','Starstones')}</small></div>${i>S.me.hunt?icon('lock'):S.me.firstClears.includes(i)?icon('tick'):icon('sword')}`,'stage',i>S.me.hunt?'disabled':'')).join(''));
 }
 function playerName(i,r=S.room){return r.mode==='local'?T('玩家'+(i?'二':'一'),'P'+(i+1)):i===r.mine?T('你','You'):r.mode==='bot'?T('電腦','AI'):r.mode==='hunt'?T('魔物','Boss'):T('對手','Rival')}
 function fighter(p,i,g){
@@ -262,14 +262,14 @@ function battle(r){
    const kn=window.I18n?I18n.cardName(f.name):f.name;
    const kd=window.I18n?I18n.cardDesc(f):f.desc;
    const isSel=window._arenaSelCard===j;
-   return btn('play:'+j,`${BattleUI.card(f,C[p.cl].el,f.d&&!p.spent&&Duel.strong(C[p.cl].el,C[q.cl].el))}<b class="cardName">${kn}</b>`,'playCard'+(isSel?' selected':''),'data-kind="'+cardKind(f)+'" '+(active?'':'disabled'));
+   return btn('play:'+j,`${BattleUI.card(f,C[p.cl].el,f.d&&!p.spent&&Duel.strong(C[p.cl].el,C[q.cl].el),null,false,key)}<b class="cardName">${kn}</b>`,'playCard'+(isSel?' selected':''),'data-kind="'+cardKind(f)+'" '+(active?'':'disabled'));
  }).join('')}</div>${(()=>{
    const idx=window._arenaSelCard;
    if(!active||idx==null||idx<0||idx>=p.h.length)return '';
    const sf=K[p.h[idx]];if(!sf)return '';
    const sn=window.I18n?I18n.cardName(sf.name):sf.name;
    const sd=window.I18n?I18n.cardDesc(sf):sf.desc;
-   return BattleUI.cardSheet({index:idx,f:sf,name:sn,desc:sd,el:C[p.cl].el,edge:sf.d&&!p.spent&&Duel.strong(C[p.cl].el,C[q.cl].el),confirmAct:'playConfirm:'+idx,cancelAct:'playCancel',disabled:!active});
+   return BattleUI.cardSheet({index:idx,key:p.h[idx],f:sf,name:sn,desc:sd,el:C[p.cl].el,edge:sf.d&&!p.spent&&Duel.strong(C[p.cl].el,C[q.cl].el),confirmAct:'playConfirm:'+idx,cancelAct:'playCancel',disabled:!active});
  })()}<div class="pile">${icon('cards',15)} ${T('牌庫 ','Deck ')}${p.left??p.dk.length} · ${T('手牌 ','Hand ')}${p.h.length} / 6${r.fair?T(' · 公平對戰',' · Fair'):''}</div></div>`}
  </main>`;
 }
@@ -403,14 +403,14 @@ function vault(){
  const u=S.me;
  const showAds=!!window.PlatformSDK?.canShowRewarded();
  const adLeft=Math.max(0,2-(u.adPulls||0));
- dialog(T('星石召喚','Starstone Summon'),`<div class="stats">${gem(u.stars)} ${T('星石','Starstones')} · ${T('今日 ','Today ')}${u.daily} ${btn('claim',u.claimed?T('已領取','Claimed'):u.daily?T('領取獎勵','Claim +50'):T('完成 1 場','Play 1 Game'),'',u.claimed||!u.daily?'disabled':'')}</div>
- <p>${T('每日登入 +50 星石。完成 1 場對戰可再領 +50 星石與技能。','Daily login +50 Stars. Play 1 battle to claim +50 Stars & a skill!')}</p>
+ dialog(T('星石召喚','Starstone Summon'),`<div class="stats">${gem(u.stars)} ${T('星石','Starstones')} · ${T('今日 ','Today ')}${u.daily} ${btn('claim',u.claimed?T('已領取','Claimed'):u.daily?T('領取獎勵','Claim +'+StarGain.dailyBattle):T('完成 1 場','Play 1 Game'),'',u.claimed||!u.daily?'disabled':'')}</div>
+ <p>${T('每日登入 +'+StarGain.login+' 星石。完成 1 場對戰可再領 +'+StarGain.dailyBattle+' 星石與技能。','Daily login +'+StarGain.login+' Stars. Play 1 battle to claim +'+StarGain.dailyBattle+' Stars & a skill!')}</p>
  ${effort()}<nav>${[T('技能池','Skills'),T('寵物池','Pets'),T('角色池','Heroes')].map((n,i)=>btn('pool:'+i,n,pool===i?'active':'')).join('')}</nav>
  <div class="banner">${pool===2?'<div class="mystery">'+('<i>?</i>'.repeat(5))+'</div>':icon(pool?'star':'cards',54)}
  <h3>${[T('職業技能與通用技能','Class & Universal Skills'),T('隨行夥伴 ＋ 累積獎勵','Companions + Roll Milestones'),T('一般職業 35 種','35 Unique Hero Classes')][pool]}</h3></div>
  ${pool===1?`<p>${T('累積 '+u.journey.rolls+' 抽（第 1 抽贈霜狐，第 3 抽贈雷鼬）。','Total rolls: '+u.journey.rolls+' (1st: Frost Fox, 3rd: Bolt Weasel).')}</p>`:''}
  <div class="rates">${S.meta.rates[pool].map((a,i)=>a?' <span>'+(pool===2?[T('N 職業','N Hero'),T('R＋琥珀','R+Amber'),T('SR＋極光','SR+Aurora'),'',T('神秘','Mythic')][i]:tiers[i])+' '+a/100+'%</span>':'').join('')}</div>
- <p>${pool===2?T('每抽必得角色，優先抽未收集英雄，重複加 60 經驗。十連至少 R。','Guaranteed hero every pull (unowned first, dupes +60 XP). 10x guarantees R+.'):T('十連至少 SR。80 抽保底 SSR，目前 '+u.pity[pool]+' 抽。','10x guarantees SR+. 80-pull SSR pity ('+u.pity[pool]+'/80).')} ${btn('rates',T('機率明細','Rates'),'plain')}</p>
+ <p>${pool===2?T('每抽必得角色，重複會變成該角色碎片，可用來升星。十連至少 R。','A hero every pull. Duplicates become shards for Star Up. 10x guarantees R+.'):T('十連至少 SR。80 抽保底 SSR，目前 '+u.pity[pool]+' 抽。','10x guarantees SR+. 80-pull SSR pity ('+u.pity[pool]+'/80).')} ${btn('rates',T('機率明細','Rates'),'plain')}</p>
  <div class="two">${btn('pull:1',T('單抽 ','1x ')+gem(100),'gold',u.stars<100?'disabled':'')}${btn('pull:10',T('十連 ','10x ')+gem(900),'gold',u.stars<900?'disabled':'')}</div>
  ${showAds?btn('adFreePull','<span class="adTag">AD</span>'+T('看廣告免費抽 1 次（今日剩 '+adLeft+'/2）','Watch Ad: Free 1x Pull ('+adLeft+'/2 left)'),'adBtn wide',adLeft?'':'disabled'):''}
  <h3>${T('烈焰組合包','Flame Starter Pack')}</h3><p>${T('星炎突刺、壁壘、烈斬與小火龍各一份。','3 Starflame Skills + Ember Drake companion.')}</p>${btn('pack',T('購買組合包 ','Buy Pack ')+gem(300),'wide',u.stars<300?'disabled':'')}

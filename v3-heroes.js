@@ -282,6 +282,24 @@
   }, 60);
 
   // ---------- 5. Hero Progression State & Stats ----------
+  // A duplicate hero becomes shards of that hero, and only those shards can raise its stars.
+  const DUP_SHARDS = Object.freeze({ R: 10, SR: 15, SSR: 20, UR: 30, LR: 50 });
+  const STAR_COST = Object.freeze({ 1: 10, 2: 20, 3: 40, 4: 60, 5: 100 }); // shards from this star to the next
+  const MAX_STAR = 6, MAXED_SHARD_GOLD = 20;
+  const starNeed = (star) => STAR_COST[star] || 0;
+  function canStarUp(id, me) {
+    const p = getProg(id, me);
+    return p.star < MAX_STAR && p.shards >= starNeed(p.star);
+  }
+  // Mutates the save. At six stars a duplicate pays gold, so no pull is wasted.
+  function addDuplicate(m, id) {
+    const h = BY_ID.get(Number(id)), p = ensureProg(m, id), n = DUP_SHARDS[h?.rarity] || 10;
+    if (p.star >= MAX_STAR) { m.coins = (Number(m.coins) || 0) + n * MAXED_SHARD_GOLD; return { shards: 0, gold: n * MAXED_SHARD_GOLD }; }
+    if (!m.materials || typeof m.materials !== 'object') m.materials = {};
+    p.shards += n;
+    m.materials['shard_' + id] = p.shards;
+    return { shards: n, gold: 0, have: p.shards, need: starNeed(p.star) };
+  }
   function defaultProg(id) {
     const h = BY_ID.get(Number(id));
     return {
@@ -400,7 +418,8 @@
 
     // Scale RPG stats into Duel's card-battle HP/ATK numbers cleanly without breaking balance
     const baseSt = h.baseStats;
-    const hpGain = Math.max(0, Math.floor((st.hp - baseSt.hp) / 18) + Math.floor(syn.hpPct / 10));
+    const earnedStars = Math.max(0, p.star - (RARITY_BASE_STAR[h.rarity] || 1));
+    const hpGain = Math.max(0, Math.floor((st.hp - baseSt.hp) / 18) + Math.floor(syn.hpPct / 10)) + earnedStars * 2;
     let atkBonus = Math.max(0, Math.floor((st.atk - baseSt.atk) / 7) + Math.floor((p.skills[0] + p.skills[1] - 2) / 3) + Math.floor(syn.atkPct / 12));
     const defReduce = Math.min(3, Math.floor((st.def - baseSt.def) / 10));
     let startArmor = syn.startArmor + (h.skills.passive.kind === 'start_ar' ? 2 : 0);
@@ -467,16 +486,13 @@
         if ((m.coins || 0) < cost) { err = t('notEnoughGold'); return; }
         m.coins -= cost; p.bt++;
       } else if (kind === 'star') {
-        if (p.star >= 6) { err = t('maxReached'); return; }
-        if ((p.shards || 0) >= 10) {
-          p.shards -= 10;
-          if (m.materials && m.materials['shard_' + h.id]) m.materials['shard_' + h.id] = Math.max(0, m.materials['shard_' + h.id] - 10);
-          p.star++;
-        } else {
-          const cost = upgradeCost(h, 100, 80, p.star);
-          if ((m.coins || 0) < cost) { err = t('notEnoughGold'); return; }
-          m.coins -= cost; p.star++;
-        }
+        if (p.star >= MAX_STAR) { err = t('maxReached'); return; }
+        const need = starNeed(p.star);
+        if (p.shards < need) { err = isEn() ? 'Not enough shards (' + p.shards + '/' + need + ')' : '角色碎片不足（' + p.shards + '/' + need + '）'; return; }
+        p.shards -= need;
+        if (!m.materials || typeof m.materials !== 'object') m.materials = {};
+        m.materials['shard_' + h.id] = p.shards;
+        p.star++;
       } else if (kind === 'skill') {
         const s = Number(slot) || 0;
         if (p.skills[s] >= 10) { err = t('maxReached'); return; }
@@ -501,7 +517,7 @@
       }
     });
     if (err) { if (typeof notify === 'function') notify(err); return { error: err }; }
-    if (typeof notify === 'function') notify('✨ ' + t('upgradeSuccess'));
+    if (typeof notify === 'function' && kind !== 'star') notify('✨ ' + t('upgradeSuccess'));
     return { ok: true };
   }
 
@@ -630,7 +646,7 @@
         '<div class="v3HcArt">' + bustHtml(h.id, 'v3BustImg') + '<span class="v3RarTag" style="background:' + rc + '">' + h.rarity + '</span>' +
         (has ? '' : '<span class="v3LockBadge" aria-label="Locked">' + LOCK_SVG + '</span>') +
         '<span class="v3ElTag" style="color:' + (META.ELEMENTS[h.element]?.color || '#fff') + '">' + esc(elemLabel(h.element)) + '</span></div>' +
-        '<div class="v3HcInfo"><b class="' + nameCls + '">' + esc(dName) + '</b><small>' + esc(classLabel(h.classKey)) + (has ? ' · Lv.' + st.lv + ' · ⚔' + st.power : '') + '</small></div>' +
+        '<div class="v3HcInfo"><b class="' + nameCls + '">' + esc(dName) + '</b><small>' + esc(classLabel(h.classKey)) + (has ? ' · Lv.' + st.lv + ' · ⚔' + st.power : '') + '</small>' + (has ? '<span class="cdCardStars">★' + st.star + (canStarUp(h.id, m) ? ' <em>' + (isEn() ? 'Star up!' : '可升星') + '</em>' : st.star < MAX_STAR ? ' · ✨' + getProg(h.id, m).shards + '/' + starNeed(st.star) : '') + '</span>' : '') + '</div>' +
       '</button>';
     }).join('');
 
@@ -720,6 +736,7 @@
         '<div class="v3StatGrid"><span>HP <b>' + st.hp + '</b></span><span>ATK <b>' + st.atk + '</b></span><span>DEF <b>' + st.def + '</b></span><span>SPD <b>' + st.spd + '</b></span><span>CRIT <b>' + st.crit + '%</b></span><span>Lv <b>' + p.lv + '/' + maxLv + '</b></span></div>' +
         skillIconsRow +
       '</div></div>' +
+      (has ? starPanelHtml(h, p, m) : '') +
       expandedSkillCard +
       '<div class="v3ActBar v3DetailActRow">' +
         (has
@@ -740,7 +757,6 @@
       (has ? '<h3>' + esc(t('progressionTitle')) + ' (🪙 ' + (m.coins || 0) + ')</h3><div class="v3ProgGrid">' +
         '<button type="button" data-v3up="level">' + esc(t('levelUp')) + ' (Lv.' + p.lv + '/' + maxLv + ')<small>🪙 ' + upgradeCost(h, 25, 10, p.lv) + '</small></button>' +
         '<button type="button" data-v3up="breakthrough">' + esc(t('breakthrough')) + ' (' + p.bt + '/4)<small>🪙 ' + upgradeCost(h, 80, 60, p.bt) + '</small></button>' +
-        '<button type="button" data-v3up="star">' + esc(t('starUp')) + ' (' + p.star + '★/6★)<small>' + (p.shards >= 10 ? '✨ 10 ' + esc(t('heroShards')) + ' (' + p.shards + ')' : '🪙 ' + upgradeCost(h, 100, 80, p.star) + ' · ✨' + p.shards + '/10') + '</small></button>' +
         '<button type="button" data-v3up="gear">' + esc(t('gearEnhance')) + ' (+' + p.gear + '/20)<small>🪙 ' + upgradeCost(h, 30, 15, p.gear) + '</small></button>' +
         '<button type="button" data-v3up="awake">' + esc(t('awakening')) + ' (' + p.awake + '/3)<small>🪙 ' + upgradeCost(h, 120, 100, p.awake) + '</small></button>' +
         '<button type="button" data-v3up="affinity">' + esc(t('affinity')) + ' (♥' + p.affinity + '/10)<small>🪙 ' + upgradeCost(h, 20, 12, p.affinity) + '</small></button>' +
@@ -782,10 +798,40 @@
       }));
       dlg.querySelectorAll('[data-v3up]').forEach((b) => b.addEventListener('click', async () => {
         const [k, s] = b.dataset.v3up.split(':');
-        await doUpgrade(h.id, k, s);
+        const gain = k === 'star' ? starGain(h.id, window.ClassDuelV3?.me?.() || window.S?.me) : null;
+        const res = await doUpgrade(h.id, k, s);
         openHeroDetail(h.id, true);
+        if (k === 'star' && res.ok) showStarUp(h.id, gain);
       }));
     });
+  }
+
+  // What one more star changes in a real fight, read from the same numbers the battle uses.
+  function starGain(id, m) {
+    const p = getProg(id, m);
+    if (p.star >= MAX_STAR) return null;
+    const at = (star) => getCombatBonus(id, { ...m, v3Heroes: { ...(m.v3Heroes || {}), [id]: { ...p, star } } });
+    const a = at(p.star), b = at(p.star + 1);
+    return { hp: b.hpBonus - a.hpBonus, atk: b.atkBonus - a.atkBonus, def: b.defReduce - a.defReduce };
+  }
+  const gainText = (g) => [g.hp ? (isEn() ? 'HP +' : '生命 +') + g.hp : '', g.atk ? (isEn() ? 'Attack +' : '攻擊 +') + g.atk : '', g.def ? (isEn() ? 'Damage taken −' : '受到傷害 −') + g.def : ''].filter(Boolean).join(' · ');
+  function starPanelHtml(h, p, m) {
+    if (p.star >= MAX_STAR) return '<div class="cdStarUp max"><b>★ ' + (isEn() ? 'Max stars' : '已滿星') + '</b><small>' + (isEn() ? 'Duplicates now turn into gold' : '之後抽到重複會換成金幣') + '</small></div>';
+    const need = starNeed(p.star), ready = p.shards >= need;
+    return '<div class="cdStarUp' + (ready ? ' ready' : '') + '"><div><b>' + p.star + '★ → ' + (p.star + 1) + '★</b><small>' + gainText(starGain(h.id, m)) + '</small>' +
+      '<span class="cdShardBar" role="img" aria-label="' + (isEn() ? 'Shards ' : '碎片 ') + p.shards + '/' + need + '"><i style="width:' + Math.min(100, p.shards / need * 100) + '%"></i><em>' + (isEn() ? 'Shards ' : '角色碎片 ') + p.shards + ' / ' + need + '</em></span></div>' +
+      '<button type="button" class="v3Btn primary" data-v3up="star"' + (ready ? '' : ' disabled') + '>' + (isEn() ? 'Star Up' : '升星') + '</button>' +
+      (ready ? '' : '<p>' + (isEn() ? 'Summon this hero again to earn ' + DUP_SHARDS[h.rarity] + ' shards' : '再抽到同一位英雄，會得到 ' + DUP_SHARDS[h.rarity] + ' 個碎片') + '</p>') + '</div>';
+  }
+  function showStarUp(id, gain) {
+    const h = BY_ID.get(Number(id)), p = getProg(id), el = document.createElement('dialog');
+    el.className = 'cdStarShow'; el.style.setProperty('--rc', RARITY_COLOR[h.rarity]);
+    el.innerHTML = '<div class="cdStarRays" aria-hidden="true"></div>' + bustHtml(h.id, 'cdStarBust') +
+      '<div class="cdStars" role="img" aria-label="' + p.star + '★">' + Array.from({ length: MAX_STAR }, (_, i) => '<b class="' + (i < p.star - 1 ? 'had' : i === p.star - 1 ? 'new' : 'off') + '">★</b>').join('') + '</div>' +
+      '<h2>' + esc(heroDisplayName(h.id)) + '</h2><p>' + (isEn() ? 'Star Up!' : '升星成功！') + ' ' + gainText(gain) + '</p><button type="button" class="v3Gold">' + (isEn() ? 'Continue' : '繼續') + '</button>';
+    el.addEventListener('click', () => el.close());
+    el.addEventListener('close', () => el.remove());
+    document.body.append(el); el.showModal();
   }
 
   function openTeamModal() {
@@ -908,7 +954,7 @@
     getPortraitUrl, portraitHtml,
     bustHtml,
     getBustUrl, preload, fallbackSvgUri, handleImgError,
-    getProg, ensureProg, calcHeroStats, calcHeroPower, getActiveTeam, calcTeamPower, getCombatBonus,
+    getProg, ensureProg, calcHeroStats, calcHeroPower, getActiveTeam, calcTeamPower, getCombatBonus, addDuplicate, canStarUp, starNeed, DUP_SHARDS,
     doUpgrade,
     openRosterModal, openHeroDetail, openTeamModal, openCodexModal,
     cacheSize: () => SVG_CACHE.size,
