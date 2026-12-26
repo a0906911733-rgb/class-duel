@@ -22,10 +22,11 @@ window.BattleUI=(()=>{
  });
  function health(p){
    const ratio=Math.max(0,Math.min(1,p.hp/p.max));
-   return `<div class="vitals ${p.ar?'warded':''} ${ratio>0&&ratio<.25?'danger':''}">
+   return `<div class="vitals cd-row ${p.ar?'warded':''} ${ratio>0&&ratio<.25?'danger':''}">
    <div class="meter" role="meter" aria-label="${t('生命','HP')}" aria-valuemin="0" aria-valuemax="${p.max}" aria-valuenow="${p.hp}">
-    <span style="transform:scaleX(${ratio})"></span><b>${p.hp}<small> / ${p.max}</small></b>
-   </div><i class="flask" aria-hidden="true"><i></i>${icon('heart',12)}</i>
+    <span class="cd-fill" aria-hidden="true" style="transform:scaleX(${ratio})"><i class="cd-bub"></i><i class="cd-bub"></i><i class="cd-bub"></i></span>
+    <b>${p.hp}<small> / ${p.max}</small></b>
+   </div>
    <div class="ward" role="img" aria-label="${t('護甲','Armor')} ${p.ar}">
     <svg viewBox="0 0 38 42" aria-hidden="true"><path d="M19 2Q26 7 36 8L34 23Q33 32 19 40Q5 32 4 23L2 8Q12 7 19 2Z" fill="currentColor" stroke="#ceeaff" stroke-width="2"/>
      <path d="M19 6L32 11L31 22Q30 29 19 36Q8 29 7 22L6 11Z" fill="#061936" fill-opacity=".52" stroke="#99ccff"/><path d="M3 9L18 3V23Z" fill="#fff" opacity=".22"/></svg>

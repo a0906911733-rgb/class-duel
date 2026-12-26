@@ -135,42 +135,75 @@ html #root main.journey .hand .playCard .card-top{position:relative}
 @media (prefers-reduced-motion:reduce){html #root main.journey .moonField .team>.unit.acting{animation:none!important}}
 .v3-reduced-motion #root main.journey .moonField .team>.unit.acting{animation:none!important}
 
-/* ── HP bar style "E 玻璃膠囊": frosted glass capsule, glowing liquid, number centred ── */
-html #root main.journey .moonField .vitals{display:flex!important;align-items:center!important;gap:6px!important}
-html #root main.journey .moonField .vitals .flask{display:none!important}
-html #root main.journey .moonField .vitals .meter{
-  --c1:#ff7a8f;--c2:#c0284a;
-  flex:1 1 auto!important;position:relative!important;height:26px!important;margin:0!important;padding:0!important;border-radius:999px!important;overflow:visible!important;
-  background:linear-gradient(#ffffff1c,#ffffff06)!important;border:1px solid #ffffff45!important;
-  box-shadow:inset 0 1px 0 #fff3,inset 0 -6px 10px #0007,0 4px 14px #0008!important
+/* Glass potion tubes shared by the party, monsters and classic duels. */
+#root .vitals.cd-row{
+  --cd-light:#ff889d;--cd-mid:#eb315c;--cd-deep:#850e38;
+  padding-left:0;gap:6px
 }
-html #root main.journey .moonField .team .vitals .meter{--c1:#7fffc1;--c2:#21a67a}
-html #root main.journey .moonField .vitals .meter::before,
-html #root main.journey .moonField .vitals .meter::after{display:none!important;content:none!important}
-html #root main.journey .moonField .vitals .meter>span{
-  position:absolute!important;left:3px!important;top:3px!important;bottom:3px!important;width:calc(100% - 6px)!important;height:auto!important;
-  border-radius:999px!important;transform-origin:left center!important;z-index:1!important;overflow:hidden;
-  background:linear-gradient(90deg,var(--c2),var(--c1))!important;box-shadow:0 0 12px var(--c1),inset 0 0 8px #fff6!important;border:0!important
+#root :is(.team,.arena>.fighter:first-child) .cd-row{--cd-light:#94ffda;--cd-mid:#24bd90;--cd-deep:#08664e}
+#root .cd-row .meter{
+  height:26px;margin:0;border-radius:999px;border:1px solid #dbe5ff8c;overflow:hidden;
+  background:linear-gradient(#171327,#312036 65%,#181327);
+  box-shadow:inset 0 1px 1px #fff5,inset 0 -3px 6px #0009,0 3px 9px #0007
 }
-html #root main.journey .moonField .vitals .meter>span::after{
-  content:""!important;display:block!important;position:absolute;left:8px;right:8px;top:2px;height:7px;border-radius:999px;background:linear-gradient(#fffc,#fff0)!important
+#root .cd-row.warded .meter{
+  border-color:#a6e5ff;box-shadow:inset 0 0 5px #70bdff88,0 0 8px #48baff99
 }
-html #root main.journey .moonField .vitals .meter>.fx-trail{
-  position:absolute!important;left:3px!important;top:3px!important;bottom:3px!important;width:calc(100% - 6px)!important;height:auto!important;
-  border-radius:999px!important;transform-origin:left center!important;z-index:0!important;background:#ffffffb8!important;opacity:1!important;box-shadow:none!important
+#root .cd-row .meter>.cd-fill,#root .cd-row .meter>.fx-trail{
+  position:absolute;inset:2px auto 2px 2px;width:calc(100% - 4px)!important;
+  border-radius:inherit;transform-origin:left center
 }
-html #root main.journey .moonField .vitals .meter>b{
-  position:absolute!important;inset:0!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:2px;
-  white-space:nowrap!important;font:900 15px/1 inherit!important;letter-spacing:.03em;color:#fff!important;text-shadow:0 1px 2px #000b,0 0 6px #0008!important;
-  background:none!important;padding:0!important;margin:0!important;transform:none!important
+#root .cd-row .meter>.fx-trail{background:#ffe6d6!important;opacity:.9}
+#root .vitals.cd-row .meter>.cd-fill{
+  background:linear-gradient(175deg,var(--cd-light) -25%,transparent 55%),
+    linear-gradient(var(--cd-mid),var(--cd-deep) 75%,var(--cd-mid));
+  box-shadow:inset -2px 0 3px var(--cd-light),inset 0 -1px 2px #fff7,0 0 7px var(--cd-mid)
 }
-html #root main.journey .moonField .vitals .meter>b small{font-size:12px!important;opacity:.8;font-weight:700!important;color:#fff!important}
-/* the armor shield sits just right of the capsule, a little smaller */
-html #root main.journey .moonField .vitals .ward{flex:none!important;position:relative!important;inset:auto!important;width:30px!important;height:33px!important;margin:0!important;transform:none!important}
-/* low HP: the capsule breathes a soft red glow */
-@keyframes cd-capsule-low{0%,100%{box-shadow:inset 0 1px 0 #fff3,inset 0 -6px 10px #0007,0 0 6px #ff3a5a55}50%{box-shadow:inset 0 1px 0 #fff3,inset 0 -6px 10px #0007,0 0 16px #ff3a5acc}}
-html #root main.journey .moonField .vitals.danger .meter{animation:cd-capsule-low 1.6s ease-in-out infinite!important}
-.v3-reduced-motion #root main.journey .moonField .vitals.danger .meter{animation:none!important}
+/* Keep the reflection fixed as the liquid and damage trail drain beneath it. */
+#root .cd-row .meter::before{
+  inset:2px 8px auto;height:30%;z-index:2;background:linear-gradient(#fffc,#fff1);box-shadow:none
+}
+#root .cd-row .meter::after{
+  inset:auto 8px 2px auto;width:24%;z-index:2;background:linear-gradient(90deg,transparent,#fffa)
+}
+#root .cd-row .meter>.cd-fill::after{
+  inset:0 0 0 auto;width:8px;border-radius:50%;background:linear-gradient(90deg,transparent,var(--cd-light));
+  transform:none;animation:none
+}
+.cd-bub{
+  position:absolute;bottom:1px;left:13%;width:4px;height:4px;border-radius:50%;
+  background:#fff9;box-shadow:0 0 2px #fff6;opacity:0
+}
+.cd-bub:nth-child(2){left:72%;width:3px;height:3px}
+.cd-bub:nth-child(3){left:86%}
+#root .cd-row .meter>b{
+  position:absolute;inset:0;z-index:3;height:100%;gap:2px;white-space:nowrap;
+  font:800 14px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  color:white;text-shadow:0 1px 2px #000,0 0 4px #000b
+}
+#root .vitals.cd-row .meter>b small{display:inline;font-size:12px;color:#fff}
+#root .cd-row .ward{flex:0 0 30px;height:33px}
+#root .cd-row .ward strong{font:800 14px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#root .cd-row:not(.warded) .ward{opacity:.58;transform:scale(.87)}
+#root .cd-row.danger .meter{animation:none;border-color:#ff8894}
+@keyframes cd-capsule-low{50%{box-shadow:inset 0 0 7px #ff637555,0 0 14px #ff3a5acc}}
+@keyframes cd-wave{50%{transform:translateX(1px) scaleY(.8)}}
+@keyframes cd-bubble{0%{opacity:0}20%{opacity:.85}100%{transform:translateY(-17px);opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+  body:not(.v3-reduced-motion,.v3-no-battlefx,[data-power="0"]) #root .cd-row{
+    &.danger .meter{animation:cd-capsule-low 1.6s ease-in-out infinite}
+    & .meter>.cd-fill::after{animation:cd-wave 1.4s ease-in-out infinite}
+    & .cd-bub{animation:cd-bubble 2.4s linear infinite}
+    & .cd-bub:nth-child(2){animation-delay:-.8s}
+    & .cd-bub:nth-child(3){animation-delay:-1.6s}
+  }
+}
+@media(max-width:480px){
+  #root .fighter .cd-row{gap:2px}
+  #root .fighter .cd-row .ward{flex-basis:24px;height:27px}
+  #root .fighter .cd-row .meter>b{font-size:12px}
+  #root .fighter .cd-row .meter>b small{font-size:10px}
+}
 
 /* ── Skill bar style "12 暗黑魔典": black grimoire cards, blood-red runes, smouldering base ── */
 html #root main.journey .hand .playCard[data-kind]{

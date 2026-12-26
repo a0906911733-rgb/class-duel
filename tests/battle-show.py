@@ -100,7 +100,37 @@ with sync_playwright() as pw:
   p.wait_for_function('!BattleShow.playing && !busy')
  def field():
   return e('({hand:S.room.game.p[0].h,hp:S.room.game.enemy?.hp,seq:S.room.seq,events:events.slice()})')
+ def check_meters():
+  result=e("""()=>{
+    const g=S.room.game;
+    return (g.enemy?[...g.p,g.enemy]:g.p).map((u,i)=>{
+      const id=u===g.enemy?2:i, box=document.querySelector('#f'+id+' .cd-row');
+      const meter=box.querySelector('.meter'),fill=box.querySelector('.cd-fill');
+      const shield=box.querySelector('.ward'),text=meter.querySelector('b');
+      const a=meter.getBoundingClientRect(),b=shield.getBoundingClientRect();
+      const fraction=fill.getBoundingClientRect().width/fill.offsetWidth;
+      return {id,hp:u.hp,max:u.max,armor:u.ar,fraction,
+        valid: +meter.ariaValueNow===u.hp && +meter.ariaValueMax===u.max &&
+          +text.firstChild.nodeValue===u.hp && +shield.textContent===u.ar &&
+          shield.getAttribute('aria-label').endsWith(' '+u.ar) &&
+          box.classList.contains('warded')===(u.ar>0) &&
+          box.classList.contains('danger')===(u.hp>0&&u.hp/u.max<.25) &&
+          a.width>0 && a.left>=0 && a.right<=b.left && b.right<=innerWidth+1 &&
+          text.scrollWidth<=text.clientWidth+1 && Math.abs(fraction-u.hp/u.max)<.015};
+    });
+  }""")
+  print('meters',result)
+  assert all(x['valid'] for x in result),result
+  return result
+ def tap_card(key):
+  index=e('key=>S.room.game.p[0].h.indexOf(key)',key)
+  assert index>=0,key
+  p.locator('.playCard').nth(index).tap()
+  p.locator('.sheetConfirm').tap()
+  settle()
+
  hand=e('fight(0,3)')
+ assert check_meters()[-1]['armor']==4
  print('start',hand)
  idx=hand.index('c0_0')
  p.locator('.playCard').nth(idx).tap()
@@ -109,6 +139,7 @@ with sync_playwright() as pw:
  print('events',e('events'),errors)
  assert e("events.some(x=>x[0]==='skill'&&x[1].lock)")
  p.wait_for_function("events.some(x=>x[0]==='damage')")
+ p.wait_for_function("document.querySelector('#f2 .fx-trail') && document.querySelector('#f2 .ward strong').textContent==='0'")
  p.wait_for_timeout(120);shot('impact');settle()
  print('impact',field())
  assert field()['seq']==2
@@ -117,6 +148,26 @@ with sync_playwright() as pw:
  e("act('endTurn')")
  print('monster',field())
  assert any(k=='monster' for k,d in field()['events'])
+ # Confirm the shield can be gained, used up, and redrawn without stale HP.
+ assert check_meters()[-1]['armor']==0
+ tap_card('c0_1')
+ p.wait_for_timeout(950)
+ assert check_meters()[0]['armor']==5
+ p.screenshot(path=out/'guard-390x844.png')
+ e("act('endTurn')")
+ check_meters()
+ e('fight(18,3)')
+ e("act('endTurn')")
+ wounded=check_meters()[0]['hp']
+ tap_card('c18_1')
+ assert check_meters()[0]['hp']>wounded
+ assert not p.locator('#f0 .fx-trail').count()
+ e('fight(0,0)')
+ tap_card('c0_2')
+ tap_card('c0_0')
+ p.wait_for_timeout(950)
+ check_meters()
+ p.screenshot(path=out/'damage-390x844.png')
  for cl in [42,41,48,53,51,47,0]:
   hand=e('cl=>fight(cl)',cl)
   print(cl,hand)
@@ -140,6 +191,8 @@ with sync_playwright() as pw:
  e('''async()=>{const old=Math.random;try{Math.random=()=>0;await act('play',{index:0})}finally{Math.random=old}}''')
  assert any(k=='damage' and d['crit'] and d['weak'] for k,d in field()['events'])
  print('crit and advantage',field())
+ check_meters()
+ assert not e("document.querySelector('.fx-trail') || [...document.querySelectorAll('.cd-row')].some(row=>row.getAnimations({subtree:true}).length)")
  for stage,move in [(5,'bite'),(10,'slam'),(15,'spore'),(20,'bite')]:
   e('q=>fight(0,q)',stage)
   e('act("endTurn")')
@@ -162,12 +215,14 @@ with sync_playwright() as pw:
  e("fight(0,15,2)")
  e('act("endTurn")')
  print('ally',field())
+ assert len(check_meters())==3
  assert any(k=='skill' for k,d in field()['events'])
  assert any(k=='monster' for k,d in field()['events'])
  e("fight(0,0,null,'bot')")
  e('act("play",{index:0})')
  p.wait_for_function('S.room.game.cur===0&&!busy')
  print('bot',field())
+ check_meters()
  assert sum(k=='skill' for k,d in field()['events'])==2
  e("act('leave')")
  assert not p.locator('.cdfx-canvas').count()
