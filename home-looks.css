@@ -319,3 +319,5 @@ html[data-home=h] #v3Home.v3HomeClean .v3Hero,html[data-home=h] #v3Home.v3HomeCl
 #v3GachaDlg .v3GachaHero{display:flex;flex-direction:column;gap:12px}
 #v3GachaDlg .v3GachaTopMeta{order:0}#v3GachaDlg .v3GachaFeatRow{order:1}#v3GachaDlg .v3GachaActions{order:2;margin:0}#v3GachaDlg .v3PityBox{order:3}#v3GachaDlg .v3GachaRule{order:4}#v3GachaDlg .v3GachaSubBar{order:5}#v3GachaDlg .v3GachaRateNote{order:6}
 #v3GachaDlg .v3GachaTabs{margin-bottom:10px}
+#v3ShopDlg .v3FirstTopupCard{background:linear-gradient(90deg,transparent 18%,#0d0820e0 46%),url(moon-court.webp) 50% 40%/cover}
+#v3ShopDlg .v3FtPerks li{color:#fff!important;font-weight:600}
