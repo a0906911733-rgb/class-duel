@@ -1,0 +1,117 @@
+/* Home screen fixes (all looks) and four trial looks chosen with ?home=a..d */
+.hmX,.hmPic,.hmCircle,.hmBigName,.hmStage{display:none}
+#v3Home.v3HomeClean .v3StageCta{width:auto!important;max-width:none!important;align-self:center!important}
+#v3Home.v3HomeClean .v3Profile{max-width:none!important;flex:0 0 auto!important;overflow:visible!important;width:auto!important}
+#v3Home.v3HomeClean .v3PInfo small{overflow:visible!important;max-width:none!important;padding-right:4px}
+#v3Home.v3HomeClean .v3PInfo{width:auto!important;max-width:none!important;overflow:visible}
+#v3Home.v3HomeClean .v3PInfo small{white-space:nowrap}
+@media (orientation:portrait){
+ #v3Home.v3HomeClean .v3Hero{padding-bottom:150px!important}
+}
+@media (orientation:portrait) and (min-width:700px){
+ #v3Home.v3HomeClean .v3PName{font-size:19px}#v3Home.v3HomeClean .v3PInfo small{font-size:15px}
+ #v3Home.v3HomeClean .v3Avatar{width:52px!important;height:52px!important}
+ #v3Home.v3HomeClean .v3Pill{font-size:17px;min-height:42px;padding:0 14px}
+ #v3Home .moonLinks{left:26px;gap:24px}#v3Home .moonLinks button{font-size:17px;width:84px}#v3Home .moonLinks button svg{width:66px;height:66px;padding:14px}
+ #v3Home.v3HomeClean .v3HeroTag b{font-size:44px}#v3Home.v3HomeClean .v3HeroTag small{font-size:18px}
+ #v3Home.v3HomeClean .v3StageCta .v3BattleBig{width:520px!important;min-height:68px!important;font-size:25px}
+ #v3Home.v3HomeClean .v3BattleBig .v3CtaStam{font-size:16px}
+ #v3Home.v3HomeClean .v3Hero{padding-bottom:190px!important}
+ #v3Home.v3HomeClean .v3Nav4 .v3NavBtn .v3Lbl{font-size:17px}#v3Home.v3HomeClean .v3Nav4 .v3NavBtn svg{width:32px;height:32px}
+}
+@media (orientation:portrait){
+/* shared pieces */
+html:is([data-home=a],[data-home=b],[data-home=c],[data-home=d]) .hmPic{display:block}
+html:is([data-home=a],[data-home=b],[data-home=c],[data-home=d]) #v3Home .moonLinks button>svg{display:none}
+html:is([data-home=a],[data-home=b],[data-home=c],[data-home=d]) .hmX{display:flex;position:relative;z-index:8;align-items:center;gap:12px}
+.hmRank{display:flex;align-items:center;gap:8px}
+.hmRank b{font:900 19px/1 Georgia,serif;color:#1c0f2c;background:linear-gradient(#fff,var(--rc) 45%);border-radius:8px;padding:5px 10px;border:1px solid #fff}
+.hmRank i{font-style:normal;color:#ffd84d;font-size:18px;letter-spacing:1px;text-shadow:0 2px 3px #000,0 0 5px #000}
+.hmSkills{display:flex;gap:8px}
+#v3Home .hmSkills button{width:clamp(50px,14vw,74px);aspect-ratio:1;padding:0;border-radius:14px;overflow:hidden;border:2px solid #ffe2a0;background:#000;box-shadow:0 4px 10px #000a}
+.hmSkills img{width:100%;height:100%;display:block;object-fit:cover}
+
+/* ---------- A 月夜舞台：左右對稱圖示、名牌 ---------- */
+html[data-home=a] #v3Home .moonLinks{position:absolute;inset:0;display:block;pointer-events:none;z-index:9;left:0}
+html[data-home=a] #v3Home .moonLinks button{position:absolute;pointer-events:auto;width:clamp(66px,19vw,112px);font-size:clamp(14px,3.6vw,18px);gap:4px;color:#fff}
+html[data-home=a] .moonLinks .hmPic{width:clamp(56px,16vw,92px);height:clamp(56px,16vw,92px);border-radius:22px;object-fit:cover;object-position:50% 15%;border:2.5px solid #ffe2a0;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--ec) 75%,#fff),#231547 75%);box-shadow:0 5px 14px #000b,inset 0 0 0 2px #0006}
+html[data-home=a] .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain;padding:7px;background:radial-gradient(circle at 50% 30%,#c34a86,#3a1450 78%)}
+html[data-home=a] .moonLinks .hm-wager .hmPic{background:radial-gradient(circle at 50% 30%,#3f8f7a,#0f2f3c 78%)}
+html[data-home=a] .moonLinks .hm-team{left:10px;top:9%}html[data-home=a] .moonLinks .hm-weapons{left:10px;top:calc(9% + clamp(94px,27vw,150px))}
+html[data-home=a] .moonLinks .hm-checkin{right:10px;top:9%}html[data-home=a] .moonLinks .hm-wager{right:10px;top:calc(9% + clamp(94px,27vw,150px))}
+html[data-home=a] #v3Home.v3HomeClean .v3Aura{display:block!important;position:absolute;inset:auto 0 0;height:60%;background:radial-gradient(60% 70% at 50% 100%,color-mix(in srgb,var(--ec) 70%,transparent),transparent 72%)!important;opacity:.75;animation:none!important;filter:none}
+html[data-home=a] #v3Home.v3HomeClean .v3Hero{padding-bottom:clamp(176px,40vw,230px)!important}
+html[data-home=a] .hmX{order:1;flex-direction:row;margin-bottom:4px}html[data-home=a] .hmSkills{display:none}
+html[data-home=a] #v3Home.v3HomeClean .v3HeroTag{order:2;margin:0 0 10px!important;padding:7px clamp(34px,10vw,70px) 9px;background:linear-gradient(90deg,transparent,#150c2fe8 20%,#150c2fe8 80%,transparent);border-block:1.5px solid;border-image:linear-gradient(90deg,transparent,#ffdf96 25% 75%,transparent) 1}
+html[data-home=a] #v3Home .v3StageCta{order:3}
+
+/* ---------- B 英雄海報：屬性色大字、技能圖 ---------- */
+html[data-home=b] #v3Home.v3HomeClean{background:linear-gradient(0deg,#0a0618 6%,transparent 46%),repeating-linear-gradient(118deg,#ffffff12 0 2px,transparent 2px 26px),linear-gradient(118deg,transparent 0 43%,#fff 43% 43.6%,color-mix(in srgb,var(--ec) 78%,#fff) 43.6% 64%,#fff 64% 64.4%,transparent 64.4%),linear-gradient(165deg,color-mix(in srgb,var(--ec) 62%,#1b0d3d),#1a0f3a 62%)!important}
+html[data-home=b] .hmBigName{display:block;position:absolute;z-index:1;left:10px;top:2.5%;writing-mode:vertical-rl;font:900 clamp(58px,17vw,128px)/1 "Noto Serif TC","Songti TC",serif;letter-spacing:.02em;color:#fff;opacity:.96;-webkit-text-stroke:2px color-mix(in srgb,var(--ec) 50%,#12082c);paint-order:stroke fill;text-shadow:5px 6px 0 color-mix(in srgb,var(--ec) 55%,#0c0520);max-height:62%}
+html:lang(en)[data-home=b] .hmBigName{font-size:clamp(40px,11vw,84px)}
+html[data-home=b] #v3Home.v3HomeClean .v3Hero{z-index:3;padding:0 0 clamp(120px,28vw,176px) 14%!important}
+html[data-home=b] #v3Home.v3HomeClean .v3HeroTag{order:1;align-self:flex-start!important;align-items:flex-start;margin:0 0 6px 16px!important;z-index:8}
+html[data-home=b] #v3Home.v3HomeClean .v3HeroTag b{display:none}
+html[data-home=b] #v3Home.v3HomeClean .v3HeroTag small{font-size:clamp(15px,4vw,21px);background:#12082ce0;border-radius:99px;padding:5px 6px;border:1px solid var(--ec);color:#fff}
+html[data-home=b] .hmX{order:2;align-self:stretch;flex-direction:column;align-items:flex-start!important;margin:0 16px 12px;gap:8px!important}
+html[data-home=b] #v3Home .v3StageCta{order:3;width:calc(100% - 32px)!important}
+html[data-home=b] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{width:100%!important;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);border-radius:0}
+html[data-home=b] #v3Home .moonLinks{left:auto;right:10px;top:3%;gap:12px}
+html[data-home=b] #v3Home .moonLinks button{width:clamp(62px,17vw,92px);font-size:clamp(14px,3.5vw,17px)}
+html[data-home=b] .moonLinks .hmPic{width:clamp(50px,14vw,78px);height:clamp(50px,14vw,78px);object-fit:cover;object-position:50% 15%;background:#1b0f3c;border:2.5px solid #fff;transform:rotate(45deg) scale(.78);border-radius:12px;box-shadow:0 0 0 3px color-mix(in srgb,var(--ec) 80%,#000)}
+html[data-home=b] .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain;padding:6px}
+html[data-home=b] .moonLinks .hmPic{transform:none;border-radius:50%}
+
+/* ---------- C 冒險大廳：上面角色、下面圖卡 ---------- */
+html[data-home=c] #v3Home.v3HomeClean .v3Stage{padding:0!important}
+html[data-home=c] #v3Home.v3HomeClean .v3Hero{padding:6px 0 0!important;bottom:auto!important;height:calc(100% - clamp(228px,62vw,400px))!important}
+html[data-home=c] #v3Home.v3HomeClean .v3Hero .v3HeroImg{object-fit:contain!important}
+html[data-home=c] #v3Home .v3Stage{display:grid!important;grid-template-columns:100%!important;grid-template-rows:1fr auto auto auto!important;align-content:end;justify-items:stretch!important}
+html[data-home=c] #v3Home .v3Stage>:is(.v3Sparks,.v3Quote,.v3Aura){grid-row:1;grid-column:1}
+html[data-home=c] #v3Home.v3HomeClean .v3HeroTag{grid-row:2;grid-column:1;justify-self:start!important;align-items:flex-start;margin:0 0 6px 14px!important;z-index:8;max-width:64%}
+html[data-home=c] #v3Home.v3HomeClean .v3HeroTag small:before,html[data-home=c] #v3Home.v3HomeClean .v3HeroTag small:after{content:none}
+html[data-home=c] .hmX{grid-row:2;grid-column:1;justify-self:end;align-self:end;margin:0 14px 10px 0}html[data-home=c] .hmSkills{display:none}
+html[data-home=c] #v3Home .v3StageCta{grid-row:3;grid-column:1;justify-self:stretch!important;margin:0!important;padding:12px 12px 6px;background:#150d30;border-top:2px solid #f0c777;display:block!important;position:relative;z-index:8}
+html[data-home=c] .hmStage{display:grid;gap:3px;position:absolute;z-index:2;left:28px;top:24px;pointer-events:none;color:#fff;text-shadow:0 2px 4px #000,0 0 8px #000}
+.hmStage small{font-size:14px;color:#ffe2a0;font-weight:700}.hmStage>b{font:900 clamp(20px,5.6vw,30px)/1.2 "Noto Serif TC","Songti TC",serif}
+.hmBar{display:block;width:130px;height:8px;border-radius:9px;background:#0009;border:1px solid #fff5;overflow:hidden}.hmBar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a4c,#ffe38a)}
+html[data-home=c] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{display:flex;align-items:center;justify-content:flex-end;width:100%!important;min-height:clamp(104px,28vw,170px)!important;border-radius:18px;border:2px solid #ffe2a0;color:#fff;font-size:0;background:linear-gradient(90deg,#0d0820b0,transparent 60%),url(arena.webp) 50% 42%/cover!important;box-shadow:0 6px 16px #000a;padding:0 16px}
+html[data-home=c] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:before{content:"出戰";position:static;transform:none;width:auto;height:auto;border:0;box-shadow:0 4px 0 #8a4a10,0 6px 14px #000a;background:linear-gradient(#ffeaa6,#f0a83c);color:#40200a;font:900 clamp(22px,6vw,32px)/1 "Noto Serif TC","Songti TC",serif;padding:14px 22px;border-radius:14px;order:3;margin-left:12px}
+html:lang(en)[data-home=c] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:before{content:"Battle"}
+html[data-home=c] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:after{content:none}
+html[data-home=c] #v3Home .v3CtaStam{position:absolute;right:26px;top:22px;font-size:14px!important}
+html[data-home=c] #v3Home .moonLinks{position:relative;inset:auto;transform:none;grid-row:4;grid-column:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 12px 12px;background:#150d30;z-index:8;width:auto}
+html[data-home=c] #v3Home .moonLinks button{position:relative;width:auto;height:clamp(84px,23vw,140px);border-radius:14px;overflow:hidden;border:1.5px solid #ffffff55;font-size:clamp(15px,3.9vw,19px);display:block;padding:0;background:linear-gradient(#5a7dff,#2a2a8c)}
+html[data-home=c] #v3Home .moonLinks .hm-weapons{background:linear-gradient(#ff9a5a,#8c2a3a)}html[data-home=c] #v3Home .moonLinks .hm-checkin{background:linear-gradient(#ff6fa8,#6a1f7c)}html[data-home=c] #v3Home .moonLinks .hm-wager{background:linear-gradient(#4fd0a0,#0f4a5c)}
+html[data-home=c] .moonLinks .hmPic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+html[data-home=c] .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain;padding:6px 6px 24px}
+html[data-home=c] #v3Home .moonLinks button span{position:absolute;inset:auto 0 0;padding:14px 0 5px;background:linear-gradient(transparent,#0b0620e6 55%);color:#fff}
+
+/* ---------- D 召喚法陣：屬性魔法陣、漂浮寶珠、圓形出戰鈕 ---------- */
+html[data-home=d] #v3Home.v3HomeClean{background:radial-gradient(70% 45% at 50% 42%,color-mix(in srgb,var(--ec) 62%,transparent),transparent 75%),linear-gradient(0deg,color-mix(in srgb,var(--ec) 24%,#0a0620),#150c36 45%,#0c0724)!important}
+html[data-home=d] .hmCircle{display:block;position:absolute;left:50%;top:41%;width:min(112vw,820px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:0}
+.hmCircle i{position:absolute;inset:0;border-radius:50%;border:3px solid color-mix(in srgb,var(--ec) 70%,#fff);box-shadow:0 0 30px var(--ec),inset 0 0 40px color-mix(in srgb,var(--ec) 60%,transparent);background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--ec) 60%,#fff) 0 .8deg,transparent .8deg 15deg);-webkit-mask:radial-gradient(closest-side,transparent 84%,#000 85% 90%,transparent 91% 96%,#000 97%);mask:radial-gradient(closest-side,transparent 84%,#000 85% 90%,transparent 91% 96%,#000 97%);animation:cdSpin 60s linear infinite}
+.hmCircle i+i{inset:15%;animation-duration:40s;animation-direction:reverse;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--ec) 60%,#fff) 0 1.4deg,transparent 1.4deg 45deg)}
+html[data-home=d] #v3Home.v3HomeClean .v3Hero{padding:4px 0 clamp(214px,50vw,300px)!important}
+html[data-home=d] #v3Home .v3Stage{padding-bottom:clamp(112px,28vw,164px)!important}
+html[data-home=d] #v3Home.v3HomeClean .v3HeroTag{order:1;margin:0 0 6px!important}html[data-home=d] .hmX{order:2}html[data-home=d] .hmSkills{display:none}
+html[data-home=d] #v3Home .v3StageCta{position:absolute!important;inset:auto auto 8px 50%!important;transform:translateX(-50%)!important;margin:0!important;z-index:10}
+html[data-home=d] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{width:clamp(108px,28vw,158px)!important;height:clamp(108px,28vw,158px)!important;min-height:0!important;border-radius:50%!important;padding:0 10px!important;font-size:clamp(17px,4.6vw,25px)!important;line-height:1.25;white-space:normal;word-break:keep-all;text-align:center;display:grid;place-content:center;justify-items:center;border:4px solid #fff3c4;box-shadow:0 0 0 5px color-mix(in srgb,var(--ec) 70%,#000),0 0 30px var(--ec)}
+html[data-home=d] #v3Home.v3HomeClean .v3StageCta .v3BattleBig::before{content:none!important}html[data-home=d] #v3Home.v3HomeClean .v3StageCta .v3BattleBig::after{content:none!important}
+html[data-home=d] #v3Home .v3CtaStam{margin:3px 0 0!important;font-size:13px!important}
+html[data-home=d] #v3Home .moonLinks{inset:auto 0 0;top:auto;height:clamp(110px,28vw,160px);display:block;pointer-events:none;z-index:9;transform:none}
+html[data-home=d] #v3Home .moonLinks button{position:absolute;pointer-events:auto;bottom:10px;width:clamp(62px,17vw,104px);font-size:clamp(14px,3.6vw,18px);color:#fff}
+html[data-home=d] .moonLinks .hm-team{left:2%}html[data-home=d] .moonLinks .hm-weapons{left:19.500%;bottom:26px!important}html[data-home=d] .moonLinks .hm-checkin{right:19.500%;bottom:26px!important}html[data-home=d] .moonLinks .hm-wager{right:2%}
+html[data-home=d] .moonLinks .hmPic{width:clamp(54px,15vw,90px);height:clamp(54px,15vw,90px);border-radius:50%;object-fit:cover;object-position:50% 14%;border:2.5px solid color-mix(in srgb,var(--ec) 55%,#fff);background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--ec) 60%,#fff),#1a0f3e 72%);box-shadow:0 0 16px var(--ec),inset 0 0 12px #fff6}
+html[data-home=d] .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain;padding:10px}
+}
+.v3-reduced-motion .hmCircle i{animation:none!important}
+@media (prefers-reduced-motion:reduce){.hmCircle i{animation:none!important}}
+@media (orientation:portrait){
+html[data-home=c] #v3Home.v3HomeClean .v3StageCta .v3BattleBig .v3CtaStam{right:24px!important;left:auto!important;top:auto!important;bottom:4px;margin:0!important;padding:1px 9px!important;font-size:13px!important}
+html[data-home=c] #v3Home.v3HomeClean .v3HeroTag b{text-align:left}
+html[data-home=d] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{letter-spacing:0!important;padding:0 4px!important;font-size:clamp(15px,3.9vw,25px)!important}
+html:lang(en)[data-home=d] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{word-break:normal}
+}
+.hmNb{white-space:nowrap}
+@media (max-width:480px){#v3Home.v3HomeClean .v3PName{max-width:92px!important}}

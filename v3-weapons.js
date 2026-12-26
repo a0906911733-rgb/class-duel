@@ -56,6 +56,7 @@
   function getWeaponArtUrl(wid) {
     const w = BY_ID.get(wid);
     if (!w) return '';
+    if (!ACTIVE || ACTIVE.has(w.ownerHeroId)) return 'weapon/' + w.id + '.webp?v=1'; // painted art for the 50 active heroes
     if (W_CACHE.has(wid)) {
       const val = W_CACHE.get(wid);
       W_CACHE.delete(wid);
@@ -473,7 +474,7 @@
 
     const dlg = document.getElementById('modal');
     if (!dlg) return;
-    dlg.innerHTML = '<div class="v3Panel v3Wide"><div class="v3PanelHead"><h2>🗡️ ' + esc(t('weapons')) + ' (' + (m.v3Weapons?.length || 0) + ')</h2><button type="button" class="v3Close" data-v3x="1" aria-label="' + esc(t('close')) + '">✕</button></div><div class="v3PanelBody">' + html + '</div></div>';
+    dlg.innerHTML = '<div class="v3Panel v3Wide" tabindex="-1" autofocus><div class="v3PanelHead"><h2>🗡️ ' + esc(t('weapons')) + ' (' + (m.v3Weapons?.length || 0) + ')</h2><button type="button" class="v3Close" data-v3x="1" aria-label="' + esc(t('close')) + '">✕</button></div><div class="v3PanelBody">' + html + '</div></div>';
     if (!dlg.open) dlg.showModal();
     dlg.querySelector('[data-v3x]')?.addEventListener('click', () => dlg.close());
     dlg.querySelector('[data-v3wh]')?.addEventListener('change', (e) => { ui.heroId = Number(e.target.value); openWeaponsModal(ui.heroId); });
@@ -525,7 +526,7 @@
 
     const dlg = document.getElementById('modal');
     if (!dlg) return;
-    dlg.innerHTML = '<div class="v3Panel v3Wide"><div class="v3PanelHead"><h2>📚 ' + esc(t('codexTitle')) + '</h2><button type="button" class="v3Close" data-v3x="1">✕</button></div><div class="v3PanelBody">' +
+    dlg.innerHTML = '<div class="v3Panel v3Wide" tabindex="-1" autofocus><div class="v3PanelHead"><h2>📚 ' + esc(t('codexTitle')) + '</h2><button type="button" class="v3Close" data-v3x="1">✕</button></div><div class="v3PanelBody">' +
       tabsHtml + '<div class="v3FilterBar"><select class="v3Sel" data-v3wcf="rarity">' + rOpts + '</select><select class="v3Sel" data-v3wcf="wType">' + tOpts + '</select></div>' +
       '<div class="v3CardGrid">' + grid + '</div>' + pager + '</div></div>';
     if (!dlg.open) dlg.showModal();
