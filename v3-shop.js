@@ -523,13 +523,15 @@
     return shopDlg;
   }
 
+  const ico = (n, c = 'cdIco') => '<img class="' + c + '" src="ui/' + n + '.svg?v=1" alt="" draggable="false">';
   function currencyBarHtml(m) {
     return '<div class="v3ShopCurBar v3ShopCur2">' +
-      '<span class="v3ShopCur free" title="' + esc(t('gold')) + '">🪙 <b>' + (m.coins || 0).toLocaleString() + '</b></span>' +
-      '<span class="v3ShopCur free" title="' + esc(t('stars')) + '">💎 <b>' + (m.stars || 0).toLocaleString() + '</b></span>' +
+      '<span class="v3ShopCur free" title="' + esc(t('gold')) + '">' + ico('coin') + ' <b>' + (m.coins || 0).toLocaleString() + '</b></span>' +
+      '<span class="v3ShopCur free" title="' + esc(t('stars')) + '">' + ico('gem') + ' <b>' + (m.stars || 0).toLocaleString() + '</b></span>' +
     '</div>';
   }
 
+  const TAB_PIC = { featured: 'chest', passes: 'heroticket', topup: 'diamond', skins: 'moon', weaponFx: 'weaponticket', materials: 'ore', profile: 'trophy', records: 'letter' };
   function tabsHtml() {
     const tabs = [
       ['featured', '🔥', 'featured'],
@@ -542,7 +544,7 @@
       ['records', '🛡', 'shopTabRecords']
     ];
     return '<div class="v3ShopTabs" role="tablist">' + tabs.map(([id, ico, key]) =>
-      '<button type="button" role="tab" aria-selected="' + (activeTab === id) + '" class="v3ShopTab ' + (activeTab === id ? 'on' : '') + '" data-v3shop-tab="' + id + '">' + ico + ' ' + esc(key === 'featured' ? (lang() === 'en' ? 'Featured' : '超值精選') : t(key)) + '</button>'
+      '<button type="button" role="tab" aria-selected="' + (activeTab === id) + '" class="v3ShopTab ' + (activeTab === id ? 'on' : '') + '" data-v3shop-tab="' + id + '">' + '<img class="cdIco" src="ui/' + TAB_PIC[id] + '.svg?v=1" alt=""> ' + esc(key === 'featured' ? (lang() === 'en' ? 'Featured' : '超值精選') : t(key)) + '</button>'
     ).join('') + '</div>';
   }
 
@@ -583,9 +585,9 @@
           '<span class="v3FtTag">👑 ' + esc(en ? 'FIRST TOP-UP PACK' : '首儲破冰禮包') + '</span>' +
           '<h4>' + esc(heroTitle) + ' + ' + esc(en ? 'Signature Weapon' : '專屬武器') + '</h4>' +
           '<ul class="v3FtPerks">' +
-            '<li>✦ SSR ' + esc(heroTitle) + '</li>' +
-            '<li>🗡️ ' + esc(en ? 'SSR Signature Weapon ×1' : 'SSR 專屬武器 ×1') + '</li>' +
-            '<li>💎 +300 ' + esc(t('stars')) + ' · 🪙 +2,000 ' + esc(t('gold')) + '</li>' +
+            '<li>' + ico('heroticket') + ' SSR ' + esc(heroTitle) + '</li>' +
+            '<li><img class="cdIco" style="border-radius:5px" src="weapon/w78.webp?v=1" alt=""> ' + esc(en ? 'SSR Signature Weapon ×1' : 'SSR 專屬武器 ×1') + '</li>' +
+            '<li>' + ico('gem') + ' +300 ' + esc(t('stars')) + '</li><li>' + ico('coins') + ' +2,000 ' + esc(t('gold')) + '</li>' +
           '</ul>' +
           (firstDone
             ? '<button type="button" class="v3ShopOwnedBtn" disabled>✓ ' + esc(en ? 'Claimed (Simulated)' : '已領取（模擬）') + '</button>'
@@ -601,7 +603,7 @@
       '<div class="v3ShopGrid">' + CATALOG.topups.map((it) =>
         '<div class="v3ShopCard topup" data-item="' + it.id + '">' +
           '<div class="v3ShopBadgeSim">TEST</div>' +
-          '<div class="v3ShopCardIco">💠</div>' +
+          ico('diamond', 'cdShopPic') +
           '<b>' + esc(loc(it.name)) + '</b>' +
           '<small>' + esc(loc(it.desc)) + '</small>' +
           '<button type="button" class="v3Gold v3ShopBuyBtn" data-v3shop-buy="' + it.id + '">US$' + it.priceUsd.toFixed(2) + ' · ' + esc(t('shopSimBuy')) + '</button>' +
@@ -618,8 +620,8 @@
     const claimedTiers = s.battlePass?.claimedTiers || [];
 
     return '<div class="v3ShopCol">' +
-      '<div class="v3ShopWide">' +
-        '<div><b>🌙 ' + esc(loc(mc.name)) + '</b><p>' + esc(loc(mc.desc)) + '</p></div>' +
+      '<div class="v3ShopWide cdPass moon">' + ico('moon', 'cdShopPic') +
+        '<div><b>' + esc(loc(mc.name)) + '</b><p>' + esc(loc(mc.desc)) + '</p></div>' +
         '<div class="v3ShopWideAct">' +
           (mcActive ? (mcClaimed
             ? '<button type="button" disabled>' + esc(t('shopMonthlyClaimed', { d: s.monthlyCard.daysLeft })) + '</button>'
@@ -627,8 +629,8 @@
           '<button type="button" class="v3Gold" data-v3shop-buy="monthly_card">US$' + mc.priceUsd.toFixed(2) + ' · ' + esc(t('shopSimBuy')) + '</button>' +
         '</div>' +
       '</div>' +
-      '<div class="v3ShopWide">' +
-        '<div><b>⭐ ' + esc(loc(bp.name)) + '</b><p>' + esc(loc(bp.desc)) + '</p>' +
+      '<div class="v3ShopWide cdPass star">' + ico('trophy', 'cdShopPic') +
+        '<div><b>' + esc(loc(bp.name)) + '</b><p>' + esc(loc(bp.desc)) + '</p>' +
           '<div class="v3ShopPassRow">' + bp.tiers.map((tr) => {
             const done = claimedTiers.includes(tr.lv);
             const locked = V3.playerLevel(m) < tr.reqPlayerLv;
@@ -687,7 +689,7 @@
   function renderMaterials(m) {
     return '<div class="v3ShopGrid">' + CATALOG.materials.map((it) =>
       '<div class="v3ShopCard">' +
-        '<div class="v3ShopCardIco">📦</div>' +
+        ico(it.rewards?.gold ? 'coins' : it.rewards?.weaponCore ? 'core' : it.rewards?.weaponOre ? 'ore' : it.rewards?.weaponTickets ? 'weaponticket' : it.rewards?.heroTickets ? 'heroticket' : 'chest', 'cdShopPic') +
         '<b>' + esc(loc(it.name)) + '</b><small>' + esc(loc(it.desc)) + '</small>' +
         '<button type="button" class="v3Gold v3ShopBuyBtn" data-v3shop-buy="' + it.id + '">' + esc(currencyLabel(it.currency, it.cost)) + '</button>' +
       '</div>'
@@ -786,9 +788,9 @@
     else if (activeTab === 'profile') body = renderProfileCosmetics(m);
     else body = renderRecords(m);
 
-    dlg.innerHTML = '<div class="v3Modal v3ShopModal">' +
-      '<div class="v3MH"><h3>🛒 ' + esc(t('shopTitle')) + '</h3><button type="button" class="v3X" data-v3shop-close aria-label="' + esc(t('close')) + '">✕</button></div>' +
-      '<div class="v3ShopSimBanner">✨ ' + esc(t('shopBannerSim')) + '</div>' +
+    dlg.innerHTML = '<div class="v3Modal v3ShopModal cdStagePanel" tabindex="-1" autofocus>' +
+      '<div class="v3MH"><h3>' + esc(t('shopTitle')) + '</h3><button type="button" class="v3X" data-v3shop-close aria-label="' + esc(t('close')) + '">✕</button></div>' +
+      '<div class="v3ShopSimBanner">' + esc(t('shopBannerSim')) + '</div>' +
       currencyBarHtml(m) +
       tabsHtml() +
       '<div class="v3MB v3ShopBody">' + body + '</div>' +

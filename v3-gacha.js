@@ -651,7 +651,15 @@
       if (!obj) return '';
       return '<span class="v3BannerSubChip" style="--rc:' + RARITY_COLOR[obj.rarity] + '"><b style="color:' + RARITY_COLOR[obj.rarity] + '">' + obj.rarity + '</b> ' + esc(isEn() ? obj.nameEn : obj.nameZh) + '</span>';
     }).join('');
-    const featuredHtml =
+    const mates = leadIsWpn ? [] : banner.featuredIds.slice(1, 3);
+    const trioHtml = leadObj && !leadIsWpn
+      ? '<div class="cdTrio" style="--rc:' + leadRc + '">' +
+          mates.map((id, k) => window.V3Heroes.portraitHtml(id, 'cdTrioMate m' + k)).join('') + window.V3Heroes.portraitHtml(leadObj.id, 'cdTrioLead') +
+          '<span class="v3BannerTag" style="background:' + leadRc + '">' + leadRar + ' · ' + esc(promoted ? (isEn() ? 'RATE UP' : '機率提升') : (isEn() ? 'Spotlight' : '精選展示')) + '</span>' +
+          '<div class="cdTrioName"><small>' + esc(t(banner.titleKey)) + '</small><h3>' + esc(leadName) + '</h3>' + (subChips ? '<div class="v3BannerSubs">' + subChips + '</div>' : '') + '</div>' +
+        '</div>' : '';
+    const pityBar = (r, now, max, left) => '<div class="cdPity" style="--rc:' + RARITY_COLOR[r] + '"><b>' + r + '</b><span role="img" aria-label="' + now + '/' + max + '"><i style="width:' + Math.min(100, now / max * 100) + '%"></i></span><small>' + (isEn() ? 'in ' + left + ' or less' : '最多再 ' + left + ' 抽') + '</small></div>';
+    const featuredHtml = trioHtml ||
       '<div class="v3GachaShowcaseBanner" style="--accent:' + banner.accent + ';--rc:' + leadRc + '">' +
         '<div class="v3BannerBgGlow" aria-hidden="true"></div>' +
         '<div class="v3BannerArtWrap">' + leadArt + '</div>' +
@@ -665,7 +673,7 @@
 
     const c = m.currencies || {};
     const tKey = banner.kind === 'weapon' ? 'weaponTickets' : 'heroTickets';
-    const tIcon = banner.kind === 'weapon' ? '🎟️' : '🎫';
+    const tImg = '<img class="cdIco" src="ui/' + (banner.kind === 'weapon' ? 'weapon' : 'hero') + 'ticket.svg?v=1" alt=""> ', gImg = '<img class="cdIco" src="ui/gem.svg?v=1" alt=""> ';
     const ticketCount = Number(c[tKey]) || 0;
 
     let actionBtns = '';
@@ -678,8 +686,8 @@
       const can10 = !(banner.maxPulls > 0 && g.newbiePulls + 10 > banner.maxPulls);
       const sCost = banner.singleCost;
       const tCost = banner.tenCost;
-      const sLabel = ticketCount >= sCost.ticketQty ? (tIcon + ' ' + sCost.ticketQty) : ('💎 ' + sCost.stars);
-      const tLabel = ticketCount >= tCost.ticketQty ? (tIcon + ' ' + tCost.ticketQty) : ('💎 ' + tCost.stars);
+      const sLabel = ticketCount >= sCost.ticketQty ? (tImg + sCost.ticketQty) : (gImg + sCost.stars);
+      const tLabel = ticketCount >= tCost.ticketQty ? (tImg + tCost.ticketQty) : (gImg + tCost.stars);
       actionBtns =
         '<button type="button" class="v3DarkPull v3PullBtn" data-v3pull="1"' + (capped ? ' disabled' : '') + '><b>' + esc(t('pull1')) + '</b><small>' + sLabel + '</small></button>' +
         '<button type="button" class="v3Gold v3PullBtn" data-v3pull="10"' + (!can10 ? ' disabled' : '') + '><b>' + esc(t('pull10')) + '</b><small>' + tLabel + '</small></button>';
@@ -693,18 +701,14 @@
 
     return '<div class="v3GachaHero" style="--accent:' + banner.accent + '">' +
       '<div class="v3GachaTopMeta">' +
-        '<span>💎 ' + esc(t('stars')) + ': <b>' + (m.stars || 0) + '</b></span>' +
-        '<span>' + tIcon + ' ' + esc(t(tKey)) + ': <b>' + ticketCount + '</b></span>' +
+        '<span><img class="cdIco" src="ui/gem.svg?v=1" alt=""> ' + esc(t('stars')) + ' <b>' + (m.stars || 0).toLocaleString() + '</b></span>' +
+        '<span><img class="cdIco" src="ui/' + (banner.kind === 'weapon' ? 'weapon' : 'hero') + 'ticket.svg?v=1" alt=""> ' + esc(t(tKey)) + ' <b>' + ticketCount + '</b></span>' +
       '</div>' +
       '<div class="v3GachaFeatRow">' + featuredHtml + '</div>' +
       extraRule +
       '<div class="v3PityBox">' +
         '<b>' + esc(t('pityProgress')) + '</b>' +
-        '<div class="v3PityGrid">' +
-          '<span>' + esc(t('pityLeftSr')) + ': <b>' + srLeft + '</b> ' + esc(t('pullsUnit')) + ' (' + p.sr + '/10)</span>' +
-          '<span>' + esc(t('pityLeftSsr')) + ': <b>' + ssrLeft + '</b> ' + esc(t('pullsUnit')) + ' (' + (newbiePity ? g.newbiePulls + '/10' : p.ssr + '/' + PITY.SSR) + ')</span>' +
-          '<span>' + esc(t('pityLeftUr')) + ': <b>' + urLeft + '</b> ' + esc(t('pullsUnit')) + ' (' + p.ur + '/' + PITY.UR + ')</span>' +
-        '</div>' +
+        pityBar('SR', p.sr, 10, srLeft) + (newbiePity ? pityBar('SSR', g.newbiePulls, 10, ssrLeft) : pityBar('SSR', p.ssr, PITY.SSR, ssrLeft)) + pityBar('UR', p.ur, PITY.UR, urLeft) +
       '</div>' +
       '<div class="v3GachaActions">' + actionBtns + '</div>' +
       '<div class="v3GachaSubBar">' +
@@ -773,8 +777,8 @@
         : renderBannerMain(banner, m, g);
 
     dlg.innerHTML =
-      '<div class="v3Panel v3Wide">' +
-        '<div class="v3PanelHead"><h2>✨ ' + esc(t('gachaTitle')) + '</h2><button type="button" class="v3Close" data-v3gx aria-label="' + esc(t('close')) + '">✕</button></div>' +
+      '<div class="v3Panel v3Wide cdStagePanel" tabindex="-1" autofocus>' +
+        '<div class="v3PanelHead"><h2>' + esc(t('gachaTitle')) + '</h2><button type="button" class="v3Close" data-v3gx aria-label="' + esc(t('close')) + '">✕</button></div>' +
         '<div class="v3PanelBody">' +
           '<div class="v3Tabs v3GachaTabs">' + tabs + '</div>' +
           body +

@@ -117,7 +117,8 @@ html:lang(en)[data-home=d] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{word-bre
 @media (max-width:480px){#v3Home.v3HomeClean .v3PName{max-width:92px!important}}
 
 /* ===== 第二批：E～J ===== */
-.hmDeco{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.hmDeco{display:none;position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+@media (orientation:portrait){.hmDeco{display:block}}
 .hmDeco img{display:block}
 @media (orientation:portrait){
 /* 小圖示共用排法：左右各兩個 */
@@ -272,3 +273,49 @@ html[data-home=j] #v3Home .moonLinks{top:calc(2% + 17vw + 50px)}
 }
 html[data-home=c] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:not(.continueAdv):before{content:"免費召喚"}
 html:lang(en)[data-home=c] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:not(.continueAdv):before{content:"Free summon"}
+
+/* H 主舞台：兩旁的隊友可以點 */
+html[data-home=h] .dkMate{border:0;background:none;padding:0;pointer-events:none;box-shadow:none}
+html[data-home=h] .dkMate b,html[data-home=h] .dkMate.none{pointer-events:auto}
+html[data-home=h] .dkMate b{min-height:34px;display:flex;align-items:center;font-weight:700}
+html[data-home=h] .hmDeco{z-index:1}
+html[data-home=h] #v3Home.v3HomeClean .v3Hero,html[data-home=h] #v3Home.v3HomeClean .v3Hero *{pointer-events:none!important}
+.dkTap{position:absolute;left:28%;width:44%;top:16%;bottom:36%;pointer-events:auto;background:none!important;border:0!important;box-shadow:none!important;padding:0}
+/* ===== 召喚、商城：和主舞台同一套 ===== */
+.cdStagePanel{outline:none!important;border:1.5px solid #ffe2a0!important;background:radial-gradient(120% 60% at 50% 0,#4a2f86,#1b1240 60%,#100a26)!important;box-shadow:0 0 34px #8a5cff55,0 20px 60px #000c!important}
+.cdStagePanel>:is(.v3PanelHead,.v3MH){min-height:86px;align-items:center;border-bottom:1.5px solid #ffe2a0!important;background:linear-gradient(90deg,#0d0820cc,#0d082020 75%),url(moon-court.webp) 50% 26%/cover!important}
+.cdStagePanel>:is(.v3PanelHead,.v3MH) :is(h2,h3){font:900 26px/1.2 "Noto Serif TC","Songti TC",Georgia,serif!important;color:#fff3cf!important;text-shadow:0 2px 0 #3a1c08,0 0 12px #000,0 0 4px #000}
+.cdTrio{position:relative;height:clamp(270px,43dvh,470px);border-radius:18px;overflow:hidden;border:2px solid #ffe2a0;background:linear-gradient(0deg,#0b0620 3%,transparent 42%),radial-gradient(60% 55% at 50% 34%,color-mix(in srgb,var(--rc) 55%,transparent),transparent),url(moon-court.webp) 50% 40%/cover}
+.cdTrio img{position:absolute!important;object-fit:contain!important;object-position:50% 100%!important;max-width:none!important;border-radius:0!important;margin:0!important}
+.cdTrio .cdTrioLead{left:0;width:100%!important;bottom:62px;height:calc(100% - 66px)!important;z-index:2;filter:drop-shadow(0 0 14px #000a)}
+.cdTrio .cdTrioMate{width:62%!important;height:calc(80% - 50px)!important;bottom:82px;filter:brightness(.72)}
+.cdTrio .m0{left:-13%}.cdTrio .m1{right:-13%;left:auto}
+.cdTrio .v3BannerTag{position:absolute;left:12px;top:12px;z-index:3;font-size:14px!important;padding:5px 12px}
+.cdTrioName{position:absolute;inset:auto 0 0;z-index:3;text-align:center;padding:26px 10px 11px;background:linear-gradient(transparent,#120a2cf0 42%)}
+.cdTrioName small{font-size:14px;font-weight:700;color:#ffdc98}.cdTrioName h3{margin:0 0 5px;font:900 clamp(22px,6vw,32px)/1.2 "Noto Serif TC","Songti TC",Georgia,serif;color:#fff5dc;text-shadow:0 2px 4px #000}
+.cdTrioName .v3BannerSubs{justify-content:center}.cdTrioName .v3BannerSubChip{font-size:13px!important}
+#v3GachaDlg .v3GachaFeatRow{display:block}
+#v3GachaDlg .v3GachaTopMeta{gap:8px}#v3GachaDlg .v3GachaTopMeta span,#v3ShopDlg .v3ShopCur{display:inline-flex;align-items:center;gap:6px;background:#0b0620cc;border:1px solid #ffe2a066;border-radius:99px;padding:4px 13px 4px 6px;font-size:15px;color:#fff}
+#v3GachaDlg .v3PityBox{display:grid;gap:7px;padding:12px 14px;border-radius:14px;background:#0e0828cc;border:1px solid #ffffff26}
+.cdPity{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center}
+.cdPity b{font:900 15px/1 Georgia,serif;color:#1c0f2c;background:linear-gradient(#fff,var(--rc) 45%);border-radius:7px;padding:5px 0;text-align:center}
+.cdPity span{display:block;height:12px;border-radius:99px;background:#0009;border:1px solid #ffffff33;overflow:hidden}.cdPity i{display:block;height:100%;min-width:4px;background:linear-gradient(90deg,var(--rc),#fff);border-radius:99px}
+.cdPity small{font-size:14px;color:#efe8ff;white-space:nowrap}
+#v3GachaDlg .v3PullBtn{min-height:66px!important;border-radius:14px!important}#v3GachaDlg .v3PullBtn b{font-size:20px}#v3GachaDlg .v3PullBtn small{display:flex;align-items:center;gap:4px;font-size:15px!important;font-weight:800}
+#v3GachaDlg .v3DarkPull{background:linear-gradient(#6b46d6,#33208c)!important;border:2px solid #cdb6ff!important;color:#fff!important}
+#v3GachaDlg .v3GachaTabs .v3TabBtn,#v3ShopDlg .v3ShopTab{border-radius:99px!important;background:#120a2c!important;border:1.5px solid #ffffff3d!important;color:#efe8ff!important;font-size:15px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#v3GachaDlg .v3GachaTabs .v3TabBtn.on,#v3ShopDlg .v3ShopTab.on{background:linear-gradient(#ffeaa6,#e9a63e)!important;color:#3b1d08!important;border-color:#fff3cf!important}
+#v3ShopDlg .v3ShopSimBanner{font-size:14px;margin-top:10px}
+#v3ShopDlg .v3ShopCard{align-items:center;text-align:center;border:1.5px solid #b99bff66;border-radius:16px;background:radial-gradient(circle at 50% 24%,#7a4fe066,transparent 62%),#1a1140}
+#v3ShopDlg :is(.v3ShopCard b,.v3ShopWide b){font-size:16px;color:#fff3cf}#v3ShopDlg :is(.v3ShopCard small,.v3ShopWide p){font-size:14px;color:#e4def4}
+#v3ShopDlg .v3ShopBuyBtn{font-size:15px;min-height:46px}
+.cdShopPic{width:78px;height:78px;flex:none}
+#v3ShopDlg .cdPass{border-radius:16px;border:1.5px solid #ffe2a066;flex-wrap:wrap;justify-content:flex-start}#v3ShopDlg .cdPass>div:not(.v3ShopWideAct){flex:1;min-width:180px}#v3ShopDlg .cdPass .v3ShopWideAct{flex-basis:100%}#v3ShopDlg .cdPass .v3ShopWideAct>.v3Gold{flex:1;min-height:48px;font-size:16px}
+#v3ShopDlg .cdPass.moon{background:linear-gradient(110deg,#5a3aa8,#1e1450)}#v3ShopDlg .cdPass.star{background:linear-gradient(110deg,#a3522a,#3a1440)}
+#v3ShopDlg .cdPass .cdShopPic{width:64px;height:64px}
+#v3ShopDlg .v3FirstTopupCard{border:2px solid #ffe2a0;border-radius:18px;background:linear-gradient(100deg,#0d0820aa,transparent),url(moon-court.webp) 50% 40%/cover}
+#v3ShopDlg .v3FtArt{background:none!important;border:0!important}
+#v3ShopDlg .v3FtPerks li{display:flex;align-items:center;gap:6px;font-size:15px}#v3ShopDlg .v3FtBody h4{font-size:19px;text-shadow:0 1px 3px #000}#v3ShopDlg .v3FtPerks{text-shadow:0 1px 3px #000}
+#v3GachaDlg .v3GachaHero{display:flex;flex-direction:column;gap:12px}
+#v3GachaDlg .v3GachaTopMeta{order:0}#v3GachaDlg .v3GachaFeatRow{order:1}#v3GachaDlg .v3GachaActions{order:2;margin:0}#v3GachaDlg .v3PityBox{order:3}#v3GachaDlg .v3GachaRule{order:4}#v3GachaDlg .v3GachaSubBar{order:5}#v3GachaDlg .v3GachaRateNote{order:6}
+#v3GachaDlg .v3GachaTabs{margin-bottom:10px}

@@ -119,11 +119,12 @@
   }
   function isEn() { return I.lang === 'en' || window.I18n?.isEn?.(); }
   const ELC = { fire: '#ff7a3c', wind: '#3fe0ac', water: '#3fa2ff', lightning: '#b07bff', ice: '#86d6ff', earth: '#e09a3e', light: '#ffd66b', dark: '#ff3d74', nature: '#7ddc4f', void: '#b45cff' };
-  // Home layout trial: ?home=a..j picks one and remembers it; ?home=0 goes back.
+  // The three-hero stage (h) is the home. ?home=a..j tries another look, ?home=0 the old one.
   const homeLook = (() => {
     let v = new URLSearchParams(location.search).get('home')?.toLowerCase();
-    try { if (v) localStorage.setItem('cd-home-look', v); else v = localStorage.getItem('cd-home-look'); } catch (_) {}
-    return /^[a-j]$/.test(v || '') ? v : '';
+    try { if (v) localStorage.setItem('cd-home-look2', v); else v = localStorage.getItem('cd-home-look2'); } catch (_) {}
+    if (!v) return 'h';
+    return /^[a-j]$/.test(v) ? v : '';
   })();
   if (homeLook) document.documentElement.dataset.home = homeLook;
   // Extra pictures for the trial looks that need more than the main hero.
@@ -135,7 +136,7 @@
     if (homeLook === 'f') x = '<div class="dkP p1"></div><div class="dkP p2">' + im('hd/bust-' + id + '.webp') + '</div><div class="dkP p3">' + im(skill(0)) + '</div><div class="dkP p4">' + im(skill(2)) + '</div>';
     if (homeLook === 'h') {
       const side = [...new Set([...(m.v3Team || []), ...(m.owned || [])].map(Number))].filter((i) => i !== id && FULL.has(i)).slice(0, 2);
-      x = [0, 1].map((k) => side[k] === undefined ? '<div class="dkMate m' + k + ' none"><b>＋</b></div>' : '<div class="dkMate m' + k + '">' + im('full-' + side[k] + '.webp') + '<b>' + esc(heroName(side[k])) + '</b></div>').join('');
+      x = [0, 1].map((k) => side[k] === undefined ? '<button type="button" data-v3h="team" class="dkMate m' + k + ' none" aria-label="' + esc(t('team')) + '"><b>＋</b></button>' : '<button type="button" data-v3shard="' + side[k] + '" class="dkMate m' + k + '">' + im('full-' + side[k] + '.webp') + '<b>' + esc(heroName(side[k])) + '</b></button>').join('') + '<button type="button" class="dkTap" data-v3h="taphero" tabindex="-1" aria-hidden="true"></button>';
     }
     if (homeLook === 'i') {
       const ch = Math.floor(stIdx / 5), at = stIdx % 5, P = [[78, 88], [40, 72], [70, 54], [34, 38], [66, 20]];
@@ -144,7 +145,7 @@
         P.map((p, k) => '<span class="dkNode' + (k < at ? ' done' : k === at ? ' now' : '') + (k === 4 ? ' boss' : '') + '" style="left:' + p[0] + '%;top:' + p[1] + '%"><b>' + (k === 4 ? '♛' : k + 1) + '</b>' + (k === at ? '<em>' + im('bust-' + id + '.webp') + '</em>' : '') + (k < at ? '<small>' + '★'.repeat(m.journey?.score?.[ch * 5 + k] || 1) + '</small>' : '') + '</span>').join('');
     }
     if (homeLook === 'j') x = '<b class="dkMast">MOONLIGHT</b><span class="dkIssue">' + (isEn() ? 'Vol. ' : '第 ') + (stIdx + 1) + (isEn() ? '' : ' 期') + '</span><span class="dkLine">' + (isEn() ? 'Cover hero' : '本期封面人物') + '</span><i class="dkBar"></i>';
-    return x ? '<div class="hmDeco" aria-hidden="true">' + x + '</div>' : '';
+    return x ? '<div class="hmDeco"' + (homeLook === 'h' ? '' : ' aria-hidden="true"') + '>' + x + '</div>' : '';
   }
   function homeHtml() {
     const m = me(), b = badges(), st = stamina(), id = mainHero();
