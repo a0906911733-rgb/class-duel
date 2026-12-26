@@ -48,3 +48,6 @@ Codex 和 Claude 共用。做完一步就打勾，並在底下寫一行：做了
 - [x] 修正：關卡裡的「削弱」原本沒有效果，現在會真的降低敵人預告的傷害。
 - 尚未做：線上版（需要伺服器）、復賽、5% 月稅。
 - 測試：`python3 tests/tactics.py`（預告傷害＝實際傷害、賭注結算）。
+
+## 角色重畫（Claude）
+- [x] 使用者重畫的 35 位角色全部換上（`full-N.webp`、`bust-N.webp`、`hd/bust-N.webp`），置中數值在 `v3-art-center.js`。
