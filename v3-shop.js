@@ -586,7 +586,7 @@
           '<h4>' + esc(heroTitle) + ' + ' + esc(en ? 'Signature Weapon' : '專屬武器') + '</h4>' +
           '<ul class="v3FtPerks">' +
             '<li>' + ico('heroticket') + ' SSR ' + esc(heroTitle) + '</li>' +
-            '<li><img class="cdIco" style="border-radius:5px" src="weapon/w78.webp?v=1" alt=""> ' + esc(en ? 'SSR Signature Weapon ×1' : 'SSR 專屬武器 ×1') + '</li>' +
+            '<li><img class="cdIco" style="border-radius:5px" src="weapon/w78.webp?v=2" alt=""> ' + esc(en ? 'SSR Signature Weapon ×1' : 'SSR 專屬武器 ×1') + '</li>' +
             '<li>' + ico('gem') + ' +300 ' + esc(t('stars')) + '</li><li>' + ico('coins') + ' +2,000 ' + esc(t('gold')) + '</li>' +
           '</ul>' +
           (firstDone

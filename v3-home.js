@@ -131,7 +131,7 @@
   // Extra pictures for the trial looks that need more than the main hero.
   function decoHtml(id, m, h, hasArt, stIdx, stageName) {
     const im = (src, c = '') => '<img' + (c ? ' class="' + c + '"' : '') + ' src="' + src + '" alt="" draggable="false">';
-    const skill = (k) => hasArt ? 'skill/c' + id + '_' + k + '.webp?v=1' : 'bust-' + id + '.webp';
+    const skill = (k) => hasArt ? 'skill/c' + id + '_' + k + '.webp?v=2' : 'bust-' + id + '.webp';
     let x = '';
     if (homeLook === 'e') x = im('bust-' + id + '.webp', 'dkBlur') + '<div class="dkCard"><i class="dkRays"></i><i class="dkFoil"></i></div>';
     if (homeLook === 'f') x = '<div class="dkP p1"></div><div class="dkP p2">' + im('hd/bust-' + id + '.webp') + '</div><div class="dkP p3">' + im(skill(0)) + '</div><div class="dkP p4">' + im(skill(2)) + '</div>';
@@ -161,7 +161,7 @@
     const anyBadge = b.quests || b.ach || b.mail || b.checkin || b.events;
     const stageStr = (Math.floor(stIdx / 5) + 1) + '-' + (stIdx % 5 + 1);
     const H = window.V3Heroes, h = H?.getById?.(id), prog = H && m.owned?.includes(id) ? H.getProg(id, m) : null, hasArt = !!H?.DATA?.some((x) => x.id === id); // retired heroes have no weapon or skill art
-    const pics = { team: 'bust-' + id + '.webp', weapons: hasArt ? 'weapon/w' + id + '.webp?v=1' : 'ui/shard.svg?v=1', checkin: 'ui/chest.svg?v=1', adventure: 'ui/map-icon.svg?v=1' };
+    const pics = { team: 'bust-' + id + '.webp', weapons: hasArt ? 'weapon/w' + id + '.webp?v=2' : 'ui/shard.svg?v=1', checkin: 'ui/chest.svg?v=1', adventure: 'ui/map-icon.svg?v=1' };
     const shortcuts = ['team', 'weapons', 'checkin', 'adventure'].map(key =>
       '<button type="button" data-v3h="' + key + '" class="hm-' + key + '"><img class="hmPic" src="' + pics[key] + '" alt="" draggable="false">' + MENU_SVG[key] +
       '<span>' + esc(key === 'adventure' ? (isEn() ? 'Story' : '冒險') : t(key)) + '</span>' + (key==='checkin' && b.checkin ? '<i class="v3Dot"></i>' : '') + '</button>'
@@ -169,12 +169,12 @@
     const stageNo = Duel.stages?.[stIdx], stageName = stageNo ? (window.I18n ? I18n.stageName(stIdx, stageNo.name) : stageNo.name) : '';
     const heroX = h ? '<div class="hmX" style="--rc:' + (H.RARITY_COLOR?.[h.rarity] || '#ffd46e') + '">' +
       '<span class="hmRank"><b>' + h.rarity + '</b><i>' + Array.from({ length: 6 }, (_, i) => i < (prog?.star || 1) ? '★' : '☆').join('') + '</i></span>' +
-      (hasArt ? '<span class="hmSkills">' + [0, 1, 2].map((k) => '<button type="button" data-v3shard="' + id + '" aria-label="' + esc(isEn() ? 'Skill ' + (k + 1) : '技能 ' + (k + 1)) + '"><img src="skill/c' + id + '_' + k + '.webp?v=1" alt="" draggable="false"></button>').join('') + '</span>' : '') + '</div>' : '';
+      (hasArt ? '<span class="hmSkills">' + [0, 1, 2].map((k) => '<button type="button" data-v3shard="' + id + '" aria-label="' + esc(isEn() ? 'Skill ' + (k + 1) : '技能 ' + (k + 1)) + '"><img src="skill/c' + id + '_' + k + '.webp?v=2" alt="" draggable="false"></button>').join('') + '</span>' : '') + '</div>' : '';
     const battleLbl = isEn() ? 'Battle' : '開始戰鬥';
     // The wager table is the main mode. New players still open with the tutorial stage.
     const x = m.relics, table = !free && (m.tutorialDone || (m.journey?.open || 0) > 0 || (x?.total || 0) > 0), rk = table && window.Wager?.rankInfo(x);
     const top = table && !x?.pending && x?.boardDay ? [...(x.board || [])].sort((p, q) => (q.grudge ? 1 : 0) - (p.grudge ? 1 : 0) || window.Tactics.relicOf(q.relic).v - window.Tactics.relicOf(p.relic).v)[0] : null, tr = top && window.Tactics.relicOf(top.relic);
-    const tableHtml = table ? '<button type="button" class="hmTable" data-v3h="wager" style="--rc:' + rk.col + '"><span class="wMoon r' + rk.k + '" aria-hidden="true"></span><span class="hmTRank"><b>' + rk.name + '</b><span class="wBar"><i style="width:' + rk.pct + '%"></i></span></span>' +
+    const tableHtml = table ? '<button type="button" class="hmTable" data-v3h="wager" style="--rc:' + rk.col + '">' + (window.Wager.ready(x) ? '<i class="wDot">' + window.Wager.ready(x) + '</i>' : '') + '<span class="wMoon r' + rk.k + '" aria-hidden="true"></span><span class="hmTRank"><b>' + rk.name + '</b><span class="wBar"><i style="width:' + rk.pct + '%"></i></span></span>' +
       (x?.pending ? '<span class="hmTFoe"><small>' + (isEn() ? 'Unfinished duel' : '有一場還沒打完') + '</small><b>' + esc(window.Wager.who(x.pending.wager.opp.n)) + '</b></span>' : top ? '<span class="hmTFoe"><small>' + esc(window.Wager.who(top.n)) + (top.grudge ? (isEn() ? ' holds yours' : ' 拿走了你的') : (isEn() ? ' stakes' : ' 押上')) + '</small><b>' + window.Wager.icon(tr.id) + ' ' + esc(isEn() ? tr.en : tr.zh) + '</b></span>' : '') + '</button>' : '';
     return '<div class="v3Home v3HomeClean" id="v3Home"' + (heroName(id).length > (isEn() ? 13 : 5) ? ' data-long' : '') + ' style="--ec:' + (ELC[h?.element] || '#ffd46e') + '">' +
       '<header class="v3Top">' +

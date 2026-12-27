@@ -9,7 +9,7 @@ window.Wager = (() => {
     en: ['Nightcat', 'Extra Sugar', 'Sleepless Lamp', 'Half Past Moon', 'Box Knight', 'Half a Beat', 'No Cilantro', 'Rainy Laundry', 'Passing Uncle', 'Fried Chicken God', 'Forgot to Save', 'Spare Key'] };
   const PRICE = [20, 60, 180, 540];
   const RANKS = [['新月桌', 'New Moon', 0, '#a9c1d8'], ['弦月桌', 'Half Moon', 60, '#6db6ff'], ['滿月桌', 'Full Moon', 160, '#ffe08a'], ['血月桌', 'Blood Moon', 300, '#ff6b7e'], ['月蝕桌', 'Eclipse', 480, '#c78bff'], ['月王桌', 'Moon King', 700, '#ffc34d']];
-  const GOALS = [[5, 1], [10, 1], [15, 2], [20, 3]];
+  const GOALS = [[5, 1], [10, 1], [15, 2], [20, 3], [30, 3], [40, 5]];
   const rankOf = (pts) => { let k = 0; RANKS.forEach((r, i) => { if (pts >= r[2]) k = i; }); return k; };
   const rankInfo = (x = R()) => { const pts = x?.pts || 0, k = rankOf(pts), q = RANKS[k], n = RANKS[k + 1]; return { k, pts, name: q[en() ? 1 : 0], col: q[3], next: n && { name: n[en() ? 1 : 0], left: n[2] - pts }, pct: n ? (pts - q[2]) / (n[2] - q[2]) * 100 : 100 }; };
   function rankHtml(x) {
@@ -24,9 +24,9 @@ window.Wager = (() => {
   const fits = (a, b, g) => a.v / b.v >= (g ? 0.3 : 0.8) && a.v / b.v <= 1.25;
   const hero = () => (S.me.owned.includes(sel) ? sel : S.me.owned[0]);
   const hname = (cl) => window.V3Heroes?.heroDisplayName?.(cl) || Duel.C[cl]?.n;
-  let dlg = null, tab = 'board', opp = null, stake = null, hero0 = null, armed = null;
+  let dlg = null, tab = 'board', opp = null, stake = null, hero0 = null, armed = null, peek = null;
 
-  const icon = (id) => '<img class="rIco" src="relic/' + id + '.svg?v=1" alt="" draggable="false">';
+  const icon = (id) => '<img class="rIco" src="relic/' + id + '.webp?v=1" alt="" draggable="false">';
   function relicHtml(id, cls = '', extra = '') {
     const r = TX.relicOf(id); if (!r) return '';
     return '<span class="wRelic ' + cls + '" style="--rc:' + RAR[r.r][2] + '"><span class="wIco" aria-hidden="true">' + icon(r.id) + '</span><span class="wTxt"><b>' + nm(r) + '</b><small>' + rar(r) + ' · ' + L('價值 ', 'Value ') + r.v + '</small><em>' + ds(r) + '</em></span>' + extra + '</span>';
@@ -41,9 +41,11 @@ window.Wager = (() => {
 
   function boardHtml() {
     const x = R();
-    const top = rankHtml(x) + '<p class="wNote dim">' + L('今天 ', 'Today ') + x.plays + '/20 · ' + L('戰績 ', 'Wins ') + x.wins + '/' + x.total + (x.plays < 10 ? L(' · 前 10 場有星石', ' · first 10 pay Starstones') : '') + '</p>' +
+    let top = rankHtml(x) + '<p class="wNote dim">' + L('今天 ', 'Today ') + x.plays + '/20 · ' + L('戰績 ', 'Wins ') + x.wins + '/' + x.total + (x.plays < 10 ? L(' · 前 10 場有星石', ' · first 10 pay Starstones') : '') + '</p>' +
       '<details class="wRules"><summary>' + L('怎麼玩', 'How it works') + '</summary><p class="wNote">' + L('雙方各押一件遺物，贏家兩件都帶走。輸了可以找同一個人復仇，把遺物贏回來。對手由電腦扮演。等級固定 10 級，武器、寵物、遺物和卡牌熟練度都不算，只比策略。段位越高，對手生命越多，押的東西也越好；升上去就不會掉段。', 'Each side stakes one relic; the winner keeps both. Lose, and you can challenge the same rival to win it back. Rivals are played by the computer. Everyone fights at level 10 with no weapons, pets, relics or mastery. Higher ranks bring tougher rivals and better stakes, and a rank is never lost.') + '</p></details>' +
       (x.gift ? '<p class="wNote warn">' + L('遺物快用完了，今天送你 ' + x.gift + ' 件普通遺物。', 'Running low: ' + x.gift + ' common relics today, on the house.') + '</p>' : '');
+    const d = x.daily, tr = TX.relicOf(d.treasure);
+    top += '<button type="button" class="wToday" data-wg="tab" data-id="day" style="--rc:' + RAR[tr.r][2] + '">' + icon(tr.id) + '<span><small>' + L('今日寶物', "Today's treasure") + '</small><b>' + nm(tr) + '</b></span><em>' + (d.got ? L('已拿到', 'Yours') : L('贏 ', 'Wins ') + Math.min(3, d.wins) + '/3') + '</em></button>';
     if (x.pending) return top + '<div class="wPend"><b>' + L('有一場還沒打完', 'You have an unfinished duel') + '</b><span>' + L('對手：', 'Rival: ') + who(x.pending.wager.opp.n) + '</span><button type="button" class="v3Gold" data-wg="resume">' + L('繼續對局', 'Resume') + '</button></div>';
     return top + x.board.map((o) => {
       const h = Duel.C[o.hero];
@@ -74,13 +76,31 @@ window.Wager = (() => {
       return '<div class="wRow">' + relicHtml(b.id, '', owner && !mine ? '<u>' + hname(Number(owner)) + '</u>' : '') + '<span class="wActs"><button type="button" class="v3Btn' + (mine ? ' primary' : '') + '" data-wg="equip" data-id="' + (mine ? '' : b.u) + '">' + (mine ? L('卸下', 'Remove') : L('裝備', 'Equip')) + '</button><button type="button" class="v3Btn" data-wg="break" data-id="' + b.u + '"' + (owner ? ' disabled' : '') + '>' + (armed === b.u ? L('確定分解？', 'Confirm?') : L('分解 +', 'Break +') + Math.round(r.v / 2)) + '</button></span></div>';
     }).join('');
     const g = GOALS[x.goals || 0], seen = x.seen || [];
-    const book = '<h3>' + L('遺物圖鑑 ', 'Relic book ') + seen.length + '/' + TX.RELICS.length + '</h3><div class="wBook">' + TX.RELICS.map((r) => seen.includes(r.id) ? '<span class="wIco" style="--rc:' + RAR[r.r][2] + '" role="img" aria-label="' + nm(r) + '">' + icon(r.id) + '</span>' : '<span class="wIco off" style="--rc:' + RAR[r.r][2] + '" role="img" aria-label="' + L('未發現', 'Unknown') + '">?</span>').join('') + '</div>' +
+    const book = '<h3>' + L('遺物圖鑑 ', 'Relic book ') + seen.length + '/' + TX.RELICS.length + '</h3>' + TX.SETS.map((q) => { const n = q.of.filter((id) => seen.includes(id)).length, full = n === 5, got = (x.sets || []).includes(q.id); return '<div class="wSet' + (full ? ' full' : '') + '"><div class="wSetTop"><b>' + (en() ? q.en : q.zh) + '</b><span>' + n + '/5</span></div><div class="wBook">' + q.of.map((id) => { const r = TX.relicOf(id), ok = seen.includes(id); return '<button type="button" class="wIco' + (ok ? '' : ' off') + (peek === id ? ' on' : '') + '" data-wg="peek" data-id="' + id + '" style="--rc:' + RAR[r.r][2] + '" aria-label="' + (ok ? nm(r) : L('未發現', 'Unknown')) + '">' + icon(id) + '</button>'; }).join('') + '</div>' +
+      (q.of.includes(peek) ? '<p class="wPeek">' + (seen.includes(peek) ? '<b>' + nm(TX.relicOf(peek)) + '</b> ' + ds(TX.relicOf(peek)) : L('還沒拿過這件。看外形猜猜看是什麼？', 'Not found yet. Can you tell what it is?')) + '</p>' : '') +
+      (full ? '<p class="wCase">' + L('案情：', 'Case note: ') + (en() ? q.ce : q.cz) + '</p>' + (got ? '' : '<button type="button" class="v3Gold" data-wg="claim" data-id="set-' + q.id + '">' + L('集滿獎勵：召喚券 ×1', 'Set reward: Hero Ticket ×1') + '</button>') : '') + '</div>'; }).join('') +
       (g ? '<div class="wGoal"><span>' + L('收集 ' + g[0] + ' 種：召喚券 ×' + g[1], 'Discover ' + g[0] + ': Hero Ticket ×' + g[1]) + '</span><button type="button" class="v3Gold" data-wg="goal"' + (seen.length < g[0] ? ' disabled' : '') + '>' + L('領取', 'Claim') + '</button></div>' : '');
     return book + '<h3>' + L('我的遺物', 'My relics') + '</h3>'+'<p class="wNote">' + L('每位英雄能裝 1 件，只在關卡裡生效。分解後拿不回來。', 'Each hero equips one relic; it works in stages only. Breaking one is permanent.') + '</p>' +
       '<div class="wHeroes">' + S.me.owned.filter((c) => Duel.C[c]?.v3).map((c) => '<button type="button" class="wHero' + (c === cl ? ' on' : '') + '" data-wg="hero" data-id="' + c + '" aria-pressed="' + (c === cl) + '">' + window.V3Heroes.bustHtml(c, 'wBust') + '<small>' + hname(c) + '</small></button>').join('') + '</div>' +
-      '<div class="wList">' + (rows || '<p class="wNote">' + L('還沒有遺物。打關卡會掉。', 'No relics yet. Stages drop them.') + '</p>') + '</div>' +
+      '<div class="wList">' + (rows || '<p class="wNote">' + L('還沒有遺物。看看「每日」分頁，或去打關卡。', 'No relics yet. Stages drop them.') + '</p>') + '</div>' +
       '<h3>' + L('月痕兌換', 'Moon Mark exchange') + '</h3><p class="wNote dim">' + L('你有 ', 'You have ') + x.marks + L(' 月痕。換到的遺物是同稀有度隨機一件。', ' Moon Marks. You get a random relic of that rarity.') + '</p><div class="wBuy">' +
       RAR.map((q, i) => '<button type="button" class="v3Btn" data-wg="buy" data-id="' + i + '"' + (x.marks < PRICE[i] ? ' disabled' : '') + ' style="border-color:' + q[2] + '">' + q[en() ? 1 : 0] + '<br>' + PRICE[i] + '</button>').join('') + '</div>';
+  }
+  // ---- everything that changes at midnight ----
+  const BT = { play3: ['賭 3 場', 'Play 3 wagers', 3], win1: ['贏 1 場', 'Win a wager', 1], win2: ['贏 2 場', 'Win 2 wagers', 2], hp50: ['剩一半以上生命贏 1 場', 'Win with half HP or more', 1], fast: ['8 輪內贏 1 場', 'Win within 8 turns', 1], streak2: ['連贏 2 場', 'Win 2 in a row', 1], hero2: ['用 2 位不同角色上桌', 'Wager with 2 heroes', 2], under: ['押比較便宜的遺物贏 1 場', 'Win while staking the cheaper relic', 1], stage2: ['打贏 2 個冒險關卡', 'Win 2 story stages', 2], react5: ['觸發 5 次元素反應', 'Trigger 5 reactions', 5] };
+  const PAY = { play3: 'm12', win1: 'g60', win2: 'm20', hp50: 'm15', fast: 'm15', streak2: 'm20', hero2: 'g60', under: 'm20', stage2: 'g60', react5: 'm12' };
+  const pay = (k) => (PAY[k][0] === 'm' ? L('月痕 ', 'Marks ') : L('金幣 ', 'Gold ')) + PAY[k].slice(1);
+  function ready(x = R()) { const d = x?.daily; if (!d) return 0; return d.b.filter((b) => !b.got && b.p >= BT[b.k][2]).length + (!d.all && d.b.every((b) => b.got) ? 1 : 0) + (!d.got && d.wins >= 3 ? 1 : 0) + (d.stamps >= 7 ? 1 : 0); }
+  function left() { const n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0); const t = Math.round((m - n) / 60000); return t >= 60 ? L(Math.floor(t / 60) + ' 小時', Math.floor(t / 60) + ' h') : L(t + ' 分鐘', t + ' min'); }
+  const claim = (k, on, done, txt) => '<button type="button" class="v3Gold" data-wg="claim" data-id="' + k + '"' + (on && !done ? '' : ' disabled') + '>' + (done ? L('已領取', 'Claimed') : txt || L('領取', 'Claim')) + '</button>';
+  function dayHtml() {
+    const x = R(), d = x.daily, tr = TX.relicOf(d.treasure);
+    return '<p class="wNote dim">' + L('每天半夜 12 點全部換新，還有 ', 'Everything here changes at midnight, in ') + left() + '</p>' +
+      '<section class="wDay" style="--rc:' + RAR[tr.r][2] + '"><div class="wDayPic">' + icon(tr.id) + '</div><div><small>' + L('今日寶物', "Today's treasure") + ' · ' + rar(tr) + '</small><b>' + nm(tr) + '</b><em>' + ds(tr) + '</em><div class="wPips">' + [0, 1, 2].map((i) => '<i class="' + (d.wins > i ? 'on' : '') + '"></i>').join('') + '<span>' + L('今天贏 3 場就送你', 'Win 3 today to keep it') + '</span></div>' + claim('treasure', d.wins >= 3, d.got) + '</div></section>' +
+      '<h3>' + L('今日懸賞', "Today's bounties") + '</h3><div class="wList">' + d.b.map((b, i) => { const q = BT[b.k]; return '<div class="wBounty' + (b.got ? ' done' : '') + '"><span><b>' + q[en() ? 1 : 0] + '</b><small>' + Math.min(b.p, q[2]) + '/' + q[2] + ' · ' + pay(b.k) + '</small></span>' + claim('b' + i, b.p >= q[2], b.got) + '</div>'; }).join('') + '</div>' +
+      '<div class="wBounty all"><span><b>' + L('三個都完成', 'All three') + '</b><small>' + L('星石 10 ＋ 蓋章 1 枚', '10 Starstones + 1 stamp') + '</small></span>' + claim('all', d.b.every((b) => b.got), d.all) + '</div>' +
+      '<div class="wStamps"><div>' + [0, 1, 2, 3, 4, 5, 6].map((i) => '<i class="' + (d.stamps > i ? 'on' : '') + '">' + (i === 6 ? '★' : '☾') + '</i>').join('') + '</div><small>' + L('蓋滿 7 枚換 1 件史詩遺物，優先給你沒拿過的。漏一天不會歸零。', '7 stamps earn an Epic relic, new to you if possible. Missing a day never resets them.') + '</small>' + (d.stamps >= 7 ? claim('stamp', true, false, L('換史詩遺物', 'Get Epic relic')) : '') + '</div>' +
+      '<h3>' + L('今日寶物攤', "Today's stall") + '</h3><p class="wNote dim">' + L('你有 ', 'You have ') + x.marks + L(' 月痕。每件只賣一次。', ' Moon Marks. One of each.') + '</p><div class="wShop">' + d.shop.map((q, i) => { const r = TX.relicOf(q.id); return '<button type="button" data-wg="dbuy" data-id="' + i + '" style="--rc:' + RAR[r.r][2] + '"' + (q.sold || x.marks < q.price ? ' disabled' : '') + '>' + icon(q.id) + '<b>' + nm(r) + '</b><small>' + ds(r) + '</small><u>' + (q.sold ? L('賣掉了', 'Sold') : L('月痕 ', 'Marks ') + q.price) + '</u></button>'; }).join('') + '</div>';
   }
   function logHtml() {
     const x = R();
@@ -92,8 +112,8 @@ window.Wager = (() => {
     const y = keep ? dlg.querySelector('.v3PBody')?.scrollTop : 0, hx = keep ? dlg.querySelector('.wHeroes')?.scrollLeft : 0;
     const bet = tab === 'board' && opp && !R().pending;
     dlg.innerHTML = '<div class="v3Panel wPanel cdStagePanel" role="document" tabindex="-1" autofocus><header class="v3PHead"><h2>' + L('月光賭桌', 'Moonlit Table') + '</h2><button type="button" class="v3X" data-wg="close" aria-label="' + L('關閉', 'Close') + '">✕</button></header>' +
-      '<nav class="wTabs">' + [['board', L('賭局', 'Wagers')], ['bag', L('遺物', 'Relics') + ' ' + R().bag.length], ['log', L('戰報', 'History')]].map(([k, v]) => '<button type="button" data-wg="tab" data-id="' + k + '" aria-pressed="' + (tab === k) + '">' + v + '</button>').join('') + '</nav>' +
-      '<div class="v3PBody">' + (tab === 'bag' ? bagHtml() : tab === 'log' ? logHtml() : bet ? betHtml() : boardHtml()) + '</div>' + (bet ? '<footer class="v3PFoot wFoot">' + betFoot() + '</footer>' : '') + '</div>';
+      '<nav class="wTabs">' + [['board', L('賭局', 'Wagers')], ['day', L('每日', 'Daily') + (ready() ? '<i class="wDot">' + ready() + '</i>' : '')], ['bag', L('遺物', 'Relics') + ' ' + R().bag.length], ['log', L('戰報', 'History')]].map(([k, v]) => '<button type="button" data-wg="tab" data-id="' + k + '" aria-pressed="' + (tab === k) + '">' + v + '</button>').join('') + '</nav>' +
+      '<div class="v3PBody">' + (tab === 'day' ? dayHtml() : tab === 'bag' ? bagHtml() : tab === 'log' ? logHtml() : bet ? betHtml() : boardHtml()) + '</div>' + (bet ? '<footer class="v3PFoot wFoot">' + betFoot() + '</footer>' : '') + '</div>';
     if (keep) { dlg.querySelector('.v3PBody').scrollTop = y; const e = dlg.querySelector('.wHeroes'); if (e) e.scrollLeft = hx; }
   }
   async function open(foe) {
@@ -128,6 +148,8 @@ window.Wager = (() => {
     else if (a === 'resume') { await act('wagerResume'); dlg.close(); }
     else if (a === 'equip') { await act('relicEquip', { cl: hero0 ?? hero(), uid: id }); paint(true); }
     else if (a === 'break') { if (armed !== id) { armed = id; paint(true); } else { armed = null; await act('relicBreak', { uid: id }); paint(true); } }
+    else if (a === 'peek') { peek = peek === id ? null : id; paint(true); }
+    else if (a === 'claim' || a === 'dbuy') { await act(a === 'claim' ? 'dailyClaim' : 'dailyBuy', a === 'claim' ? { k: id } : { i: Number(id) }); if (S.gotRelic) notify(L('拿到了：', 'Got: ') + nm(TX.relicOf(S.gotRelic))); else if (S.note) notify(S.note); paint(true); }
     else if (a === 'goal') { await act('relicGoal'); if (S.note) notify(S.note); paint(true); }
     else if (a === 'buy') { await act('relicBuy', { r: Number(id) }); if (S.gotRelic) notify(L('換到了：', 'Got: ') + nm(TX.relicOf(S.gotRelic))); paint(true); }
   }
@@ -157,5 +179,5 @@ window.Wager = (() => {
       '<button type="button" class="' + (k === 'lose' && !a.practice ? '' : 'gold') + '" data-wg-end="table">' + L('再賭一場', 'Next wager') + '</button><div class="two">' + btn('log', L('戰報', 'Log')) + btn('leave', L('回主畫面', 'Home')) + '</div></div></div>';
   }
   document.addEventListener('click', async (e) => { const b = e.target.closest?.('[data-wg-end]'); if (b) { const foe = b.dataset.wgEnd === 'revenge' ? R().board.find((o) => o.grudge)?.id : null; await act('leave'); open(foe); } });
-  return { open, endHtml, vsLabel, chip, icon, rankInfo, who };
+  return { open, endHtml, vsLabel, chip, icon, ready, rankInfo, who };
 })();

@@ -398,7 +398,7 @@ window.LocalEngine = (() => {
   const WG = { LV: 10, DAILY: 20, STREAK: 5,
     // Table ranks: points to enter, rival HP bonus, one-time reward. Points never fall below a rank already reached.
     RANKS: [{ at: 0, hp: 0 }, { at: 60, hp: 0.03, stars: 30, relic: 0 }, { at: 160, hp: 0.06, stars: 40, relic: 1 }, { at: 300, hp: 0.09, stars: 50, relic: 1 }, { at: 480, hp: 0.12, stars: 60, relic: 2 }, { at: 700, hp: 0.15, stars: 100, relic: 3 }],
-    GOALS: [[5, 1], [10, 1], [15, 2], [20, 3]], // relics discovered -> hero tickets
+    GOALS: [[5, 1], [10, 1], [15, 2], [20, 3], [30, 3], [40, 5]], // relics discovered -> hero tickets
     TURNS: 20, CONSOLE: 10,
     HP: { priest: -6, warrior: -5, spellblade: -5, assassin: -2, summoner: 6, gunslinger: 3, mage: 4, knight: 7 }, // measured with auto-play
     PRICE: [20, 60, 180, 540], BAG: 80,
@@ -423,8 +423,27 @@ window.LocalEngine = (() => {
       while (x.bag.length < 4 && x.gift < 2) { x.bag.push(newRelic(pickRelic(0))); x.gift++; }
     }
     for (const r of x.bag) if (!x.seen.includes(r.id)) x.seen.push(r.id);
+    if (!Array.isArray(x.sets)) x.sets = [];
+    if (x.daily?.day !== todayStr()) x.daily = makeDaily(x);
     return x;
   }
+  // ---- today's table: a treasure, three bounties and a four-slot shop. Same for everyone, new every midnight. ----
+  const BOUNTY = {
+    play3: { n: 3, marks: 12 }, win1: { n: 1, gold: 60 }, win2: { n: 2, marks: 20 }, hp50: { n: 1, marks: 15 }, fast: { n: 1, marks: 15 },
+    streak2: { n: 1, marks: 20 }, hero2: { n: 2, gold: 60 }, under: { n: 1, marks: 20 }, stage2: { n: 2, gold: 60 }, react5: { n: 5, marks: 12 }
+  };
+  const STAMPS = 7;
+  function dayRng(key) { let h = 2166136261; for (const c of todayStr() + key) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
+  function makeDaily(x) {
+    const r = dayRng('table'), of = (k) => byRarity(k), pick = (a) => a[Math.floor(r() * a.length)], wd = new Date().getDay();
+    const treasure = pick(of(wd === 0 || wd === 6 ? 2 : 1)).id; // weekdays rare, weekends epic
+    const pool = Object.keys(BOUNTY), b = [];
+    b.push(pool.splice(Math.floor(r() * 3), 1)[0]); // always one plain play-or-win goal
+    while (b.length < 3) b.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+    const shop = []; for (const q of [0, 0, 1, 2]) { let it; do it = pick(of(q)).id; while (shop.some((v) => v.id === it) || it === treasure); shop.push({ id: it, price: Math.round(WG.PRICE[q] * (q === 2 ? 1 : 1.2)), sold: false }); }
+    return { day: todayStr(), treasure, wins: 0, got: false, b: b.map((k) => ({ k, p: 0, got: false })), all: false, heroes: [], shop, stamps: x.daily?.stamps || 0 };
+  }
+  function bounty(k, n = 1) { const x = rel(); for (const b of x.daily.b) if (b.k === k) b.p = Math.min(BOUNTY[k].n, b.p + n); }
   const rankOf = (pts) => { let k = 0; WG.RANKS.forEach((r, i) => { if (pts >= r.at) k = i; }); return k; };
   // A revenge rival holds your own relic, so a cheaper stake (one rarity down) is enough to win it back.
   const fairValue = (mine, theirs, grudge) => mine / theirs >= (grudge ? 0.3 : 0.8) && mine / theirs <= 1.25;
@@ -471,6 +490,11 @@ window.LocalEngine = (() => {
     const reward = { wager: result, practice: w.practice, marks: 0, theirs: w.opp.relic, mine: w.mine, stars: 0, gold: 0, pts: 0, streak: x.streak };
     const me = store.me, fled = reason === '主動認輸', p0 = g.p[0];
     if (!fled) { me.played++; me.daily++; }
+    if (!w.practice && !fled) {
+      const d = x.daily; bounty('play3'); bounty('react5', g.reactions || 0);
+      if (!d.heroes.includes(p0.cl)) { d.heroes.push(p0.cl); bounty('hero2'); }
+      if (result === 'win') { d.wins++; bounty('win1'); bounty('win2'); if (p0.hp >= p0.max / 2) bounty('hp50'); if (g.t <= 8) bounty('fast'); if (x.streak >= 1) bounty('streak2'); if (TX.relicOf(w.mine).v < TX.relicOf(w.opp.relic).v) bounty('under'); }
+    }
     if (!w.practice) {
       x.total++;
       const paid = !fled && x.plays <= StarGain.wagerPaid, before = rankOf(x.pts);
@@ -714,7 +738,7 @@ window.LocalEngine = (() => {
       const blocked = Math.min(u.ar, dmg);
       u.ar -= blocked;
       const hurt = Math.max(0, dmg - blocked);
-      u.hp = Math.max(0, u.hp - hurt);
+      u.hp = Math.max(0, u.hp - hurt); if (hurt > 0) u.struck = true; TX.survive(u);
       Object.assign(impact, { amount: impact.hp - u.hp, hp: u.hp, ar: u.ar, block: blocked });
       if (isP0) { playerBlocked += blocked; playerHurt += hurt; }
       // Drain gimmicks
@@ -756,7 +780,7 @@ window.LocalEngine = (() => {
       u.frozen = -1;
       u.web = -1;
       if (TX.armorDecays(u)) u.ar = Math.max(0, u.ar - 2);
-      if (u.ps > 0) { u.hp = Math.max(0, u.hp - 2); u.ps--; }
+      if (u.ps > 0) { u.hp = Math.max(0, u.hp - 2); u.ps--; TX.survive(u); }
       // Pet passives
       if (u.pet === 0 && u.turns % (u.b === 1 ? 3 : 4) === 0 && e.hp > 0) {
         e.hp = Math.max(0, e.hp - (u.same ? 3 : 2));
@@ -834,7 +858,9 @@ window.LocalEngine = (() => {
             reward.egg = pets[eggId][0];
           }
         }
+        bounty('stage2'); bounty('react5', g.reactions || 0);
         reward.relic = dropRelic(s, firstClear);
+        if (TX.goldOf(p0)) { reward.relicGold = TX.goldOf(p0); store.me.coins += reward.relicGold; }
         // Check chapter 15-star completion
         const chStages = stages.slice(s.ch * 5, s.ch * 5 + 5);
         if (chStages.every((st) => (store.me.journey.score[st.index] || 0) === 3) && !store.me.journey.titles.includes(s.title)) {
@@ -1377,6 +1403,35 @@ window.LocalEngine = (() => {
       if (!g || x.seen.length < g[0]) return { error: say('收藏還不夠', 'Not enough relics discovered') };
       x.goals++; const c = (store.me.currencies ||= {}); c.heroTickets = (Number(c.heroTickets) || 0) + g[1]; persist();
       return snapshot({ note: say('角色召喚券 +' + g[1], 'Hero Tickets +' + g[1]) });
+    }
+    if (op === 'dailyClaim') {
+      const x = rel(), d = x.daily, me = store.me, k = String(body.k), give = (id) => { x.bag.push(newRelic(id)); if (!x.seen.includes(id)) x.seen.push(id); return id; }, no = { error: say('還沒達成', 'Not finished yet') };
+      let got = null, note = '';
+      if (/^b[0-2]$/.test(k)) {
+        const b = d.b[+k[1]], q = BOUNTY[b.k]; if (b.got || b.p < q.n) return no;
+        b.got = true; if (q.marks) { x.marks += q.marks; note = say('月痕 +' + q.marks, 'Moon Marks +' + q.marks); } if (q.gold) { me.coins += q.gold; note = say('金幣 +' + q.gold, 'Gold +' + q.gold); }
+      } else if (k === 'all') {
+        if (d.all || d.b.some((b) => !b.got)) return no;
+        d.all = true; d.stamps = Math.min(STAMPS, d.stamps + 1); me.stars += StarGain.bountyAll; note = say('星石 +' + StarGain.bountyAll + '，蓋章 1 枚', 'Starstones +' + StarGain.bountyAll + ', 1 stamp');
+      } else if (k === 'treasure') {
+        if (d.got || d.wins < 3) return no; if (x.bag.length >= WG.BAG) return { error: say('遺物背包滿了', 'Relic bag is full') };
+        d.got = true; got = give(d.treasure);
+      } else if (k === 'stamp') {
+        if (d.stamps < STAMPS) return no; if (x.bag.length >= WG.BAG) return { error: say('遺物背包滿了', 'Relic bag is full') };
+        d.stamps = 0; const fresh = byRarity(2).filter((r) => !x.seen.includes(r.id)); got = give(fresh.length ? fresh[rnd(fresh.length)].id : pickRelic(2));
+      } else if (/^set-/.test(k)) {
+        const s = TX.SETS.find((v) => 'set-' + v.id === k); if (!s || x.sets.includes(s.id) || !s.of.every((id) => x.seen.includes(id))) return no;
+        x.sets.push(s.id); const c = (me.currencies ||= {}); c.heroTickets = (Number(c.heroTickets) || 0) + 1; note = say('角色召喚券 +1', 'Hero Ticket +1');
+      } else return no;
+      persist(); return snapshot({ gotRelic: got, note });
+    }
+    if (op === 'dailyBuy') {
+      const x = rel(), q = x.daily.shop[Number(body.i)];
+      if (!q || q.sold) return { error: say('已經賣掉了', 'Sold out') };
+      if (x.marks < q.price) return { error: say('月痕不夠', 'Not enough Moon Marks') };
+      if (x.bag.length >= WG.BAG) return { error: say('遺物背包滿了', 'Relic bag is full') };
+      x.marks -= q.price; q.sold = true; x.bag.push(newRelic(q.id)); if (!x.seen.includes(q.id)) x.seen.push(q.id); persist();
+      return snapshot({ gotRelic: q.id });
     }
     if (op === 'relicBuy') {
       const x = rel(), r = Number(body.r), cost = WG.PRICE[r];

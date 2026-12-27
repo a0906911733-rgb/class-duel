@@ -56,7 +56,7 @@
   function getWeaponArtUrl(wid) {
     const w = BY_ID.get(wid);
     if (!w) return '';
-    if (!ACTIVE || ACTIVE.has(w.ownerHeroId)) return 'weapon/' + w.id + '.webp?v=1'; // painted art for the 50 active heroes
+    if (!ACTIVE || ACTIVE.has(w.ownerHeroId)) return 'weapon/' + w.id + '.webp?v=2'; // painted art for the 50 active heroes
     if (W_CACHE.has(wid)) {
       const val = W_CACHE.get(wid);
       W_CACHE.delete(wid);

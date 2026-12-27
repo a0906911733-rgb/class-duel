@@ -131,13 +131,45 @@ window.Tactics = (() => {
     ['proof', '📜', '匠人之證', 'Proof of Mastery', 2, 85, { head: 2 }, '所有卡牌升級進度 +2', 'All cards start with 2 plays'],
     ['brick', '🧱', '不落城磚', 'Unfallen Brick', 2, 85, { ar: 8, hp: 3 }, '開場護甲 +8、生命上限 +3', 'Start with 8 Armor, Max HP +3'],
     ['crown', '👑', '破碎王冠', 'Shattered Crown', 3, 260, { turn1: 4 }, '每回合第一張攻擊牌 +4', 'First attack each turn +4'],
-    ['heart', '🌘', '月蝕之心', 'Heart of Eclipse', 3, 290, { all: 2, en: 1 }, '所有攻擊牌 +2，第一回合能量 +1', 'All attacks +2, turn 1 Energy +1']
+    ['heart', '🌘', '月蝕之心', 'Heart of Eclipse', 3, 290, { all: 2, en: 1 }, '所有攻擊牌 +2，第一回合能量 +1', 'All attacks +2, turn 1 Energy +1'],
+    ['invite', '💌', '燙金喜帖', 'Gilded Invitation', 0, 10, { first: 2, hp: 1 }, '每場第一張攻擊牌 +2、生命上限 +1', 'First attack of battle +2, Max HP +1'],
+    ['redbag', '🧧', '沉甸甸的紅包', 'Heavy Red Envelope', 0, 11, { gold: 30 }, '打贏關卡多拿 30 金幣', 'Stage wins pay 30 more Gold'],
+    ['noodle', '🍜', '多一顆蛋的麵', 'Noodles with Extra Egg', 0, 10, { mend: 5 }, '生命低於一半時，下回合回復 5（每場一次）', 'Once per battle, heal 5 when below half HP'],
+    ['heel', '👠', '斷跟的高跟鞋', 'Broken Heel', 0, 10, { last: 2 }, '生命低於一半時，攻擊牌 +2', 'Attacks +2 while below half HP'],
+    ['waybill', '📦', '未送達的外送單', 'Undelivered Slip', 0, 10, { third: 3 }, '每回合第三張牌是攻擊牌時 +3', 'Third card each turn: attack +3'],
+    ['bouquet', '💐', '沒人接到的捧花', 'Uncaught Bouquet', 0, 9, { ar: 1, hp: 1 }, '開場護甲 +1、生命上限 +1', 'Start with 1 Armor, Max HP +1'],
+    ['letter', '✉️', '沒拆過的信', 'Unopened Letter', 1, 30, { draw: 1, first: 3 }, '開場多抽 1 張，第一張攻擊牌 +3', 'Draw 1 extra, first attack +3'],
+    ['cufflink', '🔘', '落單的袖扣', 'Single Cufflink', 1, 28, { last: 4 }, '生命低於一半時，攻擊牌 +4', 'Attacks +4 while below half HP'],
+    ['goblet', '🍷', '被換過的酒杯', 'Swapped Goblet', 1, 30, { mend: 11 }, '生命低於一半時，下回合回復 11（每場一次）', 'Once per battle, heal 11 when below half HP'],
+    ['camera', '📷', '狗仔的相機', 'Tabloid Camera', 1, 30, { boss: 4 }, '對首領的攻擊牌 +4', 'Attacks vs bosses +4'],
+    ['patrol', '📋', '假的巡邏紀錄', 'Forged Patrol Log', 1, 26, { thorn: 3 }, '被打到時，下次結束回合反擊 3', 'When hit, strike back for 3'],
+    ['almanac', '🧾', '改過的八字紙', 'Altered Horoscope', 1, 32, { moon: 2 }, '符合月相的攻擊牌 +2', 'Moon-boosted attacks +2'],
+    ['speech', '🎤', '搶婚講稿', 'Objection Speech', 1, 28, { third: 6 }, '每回合第三張牌是攻擊牌時 +6', 'Third card each turn: attack +6'],
+    ['coat', '🧥', '有刀痕的外套', 'Slashed Coat', 2, 95, { save: 1 }, '受到致命傷時留 1 點生命（每場一次）', 'Survive one lethal hit with 1 HP'],
+    ['breakup', '💔', '筆跡不對的分手信', 'Suspicious Breakup Letter', 2, 92, { exec: 7 }, '敵人生命低於三成時，攻擊牌 +7', 'Attacks +7 vs enemies below 30% HP'],
+    ['contract', '🤝', '四十二條契約', 'Forty-Two Clause Contract', 2, 90, { guard: 2 }, '每回合開始時護甲 +2', 'Gain 2 Armor each turn'],
+    ['orderseal', '⛏️', '封坑令印', 'Mine Closure Seal', 2, 88, { els: ['earth', 'dark'], n: 5 }, '岩、暗攻擊牌 +5', 'Earth and Dark attacks +5'],
+    ['record', '📼', '被刪掉的十秒', 'The Deleted Ten Seconds', 2, 100, { en: 1, draw: 1 }, '第一回合能量 +1，開場多抽 1 張', 'Turn 1 Energy +1, draw 1 extra'],
+    ['clapper', '🕓', '第十三下鐘錘', 'The Thirteenth Clapper', 3, 270, { thirteen: 26 }, '每打出 13 張牌，追加 26 傷害', 'Every 13th card strikes for 26'],
+    ['weddingring', '💍', '刻著名字的婚戒', 'Engraved Wedding Ring', 3, 280, { save: 1, all: 2 }, '所有攻擊牌 +2；致命傷留 1 點生命（每場一次）', 'All attacks +2, survive one lethal hit']
   ].map(([id, ico, zh, en, r, v, fx, dz, de]) => ({ id, ico, zh, en, r, v, fx, dz, de }));
+  // Eight sets of five. Completing one closes a small piece of the case.
+  const SETS = [
+    ['bride', '新娘的東西', "The Bride's Things", ['invite', 'bouquet', 'heel', 'contract', 'weddingring'], '她不是被帶走的。鞋跟斷了，她還是一路往前跑。', 'Nobody took her. Her heel broke and she kept running.'],
+    ['groom', '新郎的東西', "The Groom's Things", ['letter', 'cufflink', 'goblet', 'coat', 'clapper'], '要逃婚的人，不會先去買戒指，也不會走上鐘樓。', 'A man running away does not climb the bell tower.'],
+    ['market', '夜市證詞', 'Night Market Testimony', ['noodle', 'waybill', 'redbag', 'camera', 'coin'], '四點整，夜市有三個人抬頭，沒有人說看到了什麼。', 'At four, three people looked up. None said what they saw.'],
+    ['files', '不能看的檔案', 'Sealed Files', ['speech', 'almanac', 'breakup', 'orderseal', 'record'], '分手信和封坑令，用的是同一種墨水。', 'The breakup letter and the closure order share one ink.'],
+    ['watch', '王城守夜隊', 'The Night Watch', ['badge', 'buckler', 'brick', 'patrol', 'crown'], '那晚的巡邏紀錄寫得很整齊，整齊到不像真的。', 'That night\'s patrol log is far too tidy.'],
+    ['moon', '月亮的碎片', 'Pieces of the Moon', ['amulet', 'dew', 'bell', 'mask', 'heart'], '碎片全部往外飛。打破它的東西，本來就在裡面。', 'Every shard flew outward. It broke from within.'],
+    ['element', '五行材料', 'Elemental Matter', ['flint', 'shell', 'slate', 'earring', 'seed'], '這些東西都被星石的光照過，都比原本重了一點。', 'All touched by starstone light, all a little heavier.'],
+    ['craft', '工匠的手藝', "The Artisan's Work", ['sachet', 'ring', 'hourglass', 'proof', 'crystal'], '沙漏停在四點。師傅說他沒有做過會自己停的沙漏。', 'The hourglass stopped at four. Its maker never built one that stops.']
+  ].map(([id, zh, en, of, cz, ce]) => ({ id, zh, en, of, cz, ce }));
   const relicOf = (id) => RELICS.find((r) => r.id === id) || null;
 
   // ---- engine hooks ----
   const insertAt = (arr, x) => arr.splice(Math.floor(Math.random() * (arr.length + 1)), 0, x);
   function initGame(g, s, me) {
+    g.bossFight = !!s.boss && !s.wager;
     g.moon0 = startPhase(g.enemy.el, s.index, s.boss || s.wager);
     Object.assign(g.enemy, { mark: null, burn: 0, shock: false });
     g.mull = 1;
@@ -192,6 +224,10 @@ window.Tactics = (() => {
     if (r.turn1 && first) out.add += r.turn1;
     if (r.all) out.add += r.all;
     if (r.els?.includes(el)) out.add += r.n;
+    if (r.last && u.hp < u.max / 2) out.add += r.last;
+    if (r.third && (u.tc || 0) === 2) out.add += r.third;
+    if (r.boss && g.bossFight) out.add += r.boss;
+    if (r.exec && g.enemy.hp < g.enemy.max * 0.3) out.add += r.exec;
     if (moonHas(g, el)) { out.mult *= 1.5; out.moon = true; out.add += r.moon || 0; }
     if (k === 'assassin' && u.mech.shadow) { u.mech.shadow = false; out.mult *= 2; out.notes.push(['影步 ×2', 'Shadow ×2']); }
     if (reacts(g.enemy, el)) {
@@ -231,6 +267,9 @@ window.Tactics = (() => {
       m.n = 0; heal(3); const i = u.h.indexOf('curse'); if (i >= 0) u.h[i] = 'shard';
       notes.push(['信仰', 'Faith']);
     }
+    u.tc = (u.tc || 0) + 1; u.cards = (u.cards || 0) + 1;
+    const th = fxOf(u).thirteen;
+    if (th && u.cards % 13 === 0) { extra.push(th); notes.push(['第十三下！', 'The thirteenth!']); }
     refresh(g);
     return { notes, extra, healed };
   }
@@ -243,6 +282,7 @@ window.Tactics = (() => {
       if (n) { const b = u.hp; u.hp = Math.max(0, u.hp - n * CURSE_HURT); ev.push({ self: i, amount: b - u.hp, hp: u.hp, zh: '詛咒', en: 'Curse' }); }
       if (classOf(u.cl) === 'mage') u.mech.n = Math.min(2, u.energy || 0);
     });
+    g.p.forEach((u) => { if (u.hp > 0 && u.struck && fxOf(u).thorn) ev.push({ tick: fxOf(u).thorn, zh: '反擊', en: 'Riposte' }); u.struck = false; });
     if (e.burn > 0) { e.burn--; ev.push({ tick: 3, zh: '燃燒', en: 'Burn' }); }
     g.p.forEach((u) => {
       if (u.hp <= 0 || !u.mech.fam.length) return;
@@ -260,8 +300,14 @@ window.Tactics = (() => {
     const k = classOf(u.cl);
     if (k === 'mage' && u.mech.n) { u.energy += u.mech.n; u.mech.n = 0; }
     if (k === 'gunslinger' && u.turns % 2 === 0) u.mech.n = 3;
+    u.tc = 0;
+    const r = fxOf(u);
+    if (r.guard) u.ar = Math.min(u.limit, u.ar + r.guard);
+    if (r.mend && !u.mended && u.hp < u.max / 2) { u.mended = true; u.hp = Math.min(u.max, u.hp + r.mend); }
     if (fxOf(u).regen && u.turns % 4 === 0) u.hp = Math.min(u.max, u.hp + fxOf(u).regen);
   }
+  // Lethal blow: a saving relic leaves its hero at 1 HP, once a battle.
+  function survive(u) { if (u.hp > 0 || u.saved || !fxOf(u).save) return false; u.saved = true; u.hp = 1; return true; }
   const armorDecays = (u) => classOf(u.cl) !== 'knight';
   // Which elements this enemy is weak to / resists (×1.25 / ×0.85), for display.
   function matchup(el) {
@@ -269,6 +315,6 @@ window.Tactics = (() => {
     if (m) for (const k of Object.keys(EL)) { const x = m(k, el); if (x > 1) w.push(k); else if (x < 1) r.push(k); }
     return { weak: w, resist: r };
   }
-  return { EL, PAIRS, MOON, MECH, RELICS, LV_AT, MASTERY, norm, partner, pairOf, reacts, moonAt, moonHas, cardEl, lvOf, playsOf, masteryLv, view, classOf, mechView,
+  return { EL, PAIRS, MOON, MECH, RELICS, SETS, survive, goldOf: (u) => fxOf(u).gold || 0, LV_AT, MASTERY, norm, partner, pairOf, reacts, moonAt, moonHas, cardEl, lvOf, playsOf, masteryLv, view, classOf, mechView,
     relicOf, initGame, arm, refresh, beforeAttack, afterCard, endTurn, afterEnemy, startTurn, armorDecays, matchup, CURSE_HURT };
 })();
