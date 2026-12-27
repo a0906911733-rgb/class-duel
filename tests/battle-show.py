@@ -21,7 +21,7 @@ with sync_playwright() as pw:
   p.goto('http://localhost/')
   p.evaluate('''async()=>{V3I18n.setLang("zh-Hant");await ClassDuelV3.mutate(m=>{
     m.starter=m.story.prologueWatched=m.guidedOnboardingV1Done=true;
-    m.owned=[0,1,2,41,42,45,48,51,53];m.v3Team=[0]})}''')
+    m.owned=[0,1,2,41,46,49,50,55,57];m.v3Team=[0]})}''')
   p.reload()
   p.wait_for_timeout(450)
   p.evaluate('document.querySelector("#opening")?.click()')

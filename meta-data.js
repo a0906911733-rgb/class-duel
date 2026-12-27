@@ -5,5 +5,6 @@ window.DuelMeta = {"pages":{"0":["城門兵三次落選騎士團。他每天提�
 window.StarGain = Object.freeze({
   start: 250, login: 20, dailyBattle: 20, quest: 15, questAll: 30, weekly: 120, tutorial: 300,
   stageWin: 5, stageWinPerChapter: 1, stageFirst: 30, chapterFull: 80, loss: 2,
+  wagerWin: 8, wagerLoss: 2, wagerPaid: 10,
   huntWin: 6, huntPerStage: 2, huntFirst: 30, botWin: 5,
 });

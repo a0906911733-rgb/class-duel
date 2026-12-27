@@ -35,10 +35,10 @@ html[data-home] .hmX{display:flex;position:relative;z-index:8;align-items:center
 html[data-home=a] #v3Home .moonLinks{position:absolute;inset:0;display:block;pointer-events:none;z-index:9;left:0}
 html[data-home=a] #v3Home .moonLinks button{position:absolute;pointer-events:auto;width:clamp(66px,19vw,112px);font-size:clamp(14px,3.6vw,18px);gap:4px;color:#fff}
 html[data-home=a] .moonLinks .hmPic{width:clamp(56px,16vw,92px);height:clamp(56px,16vw,92px);border-radius:22px;object-fit:cover;object-position:50% 15%;border:2.5px solid #ffe2a0;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--ec) 75%,#fff),#231547 75%);box-shadow:0 5px 14px #000b,inset 0 0 0 2px #0006}
-html[data-home=a] .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain;padding:7px;background:radial-gradient(circle at 50% 30%,#c34a86,#3a1450 78%)}
-html[data-home=a] .moonLinks .hm-wager .hmPic{background:radial-gradient(circle at 50% 30%,#3f8f7a,#0f2f3c 78%)}
+html[data-home=a] .moonLinks :is(.hm-checkin,.hm-adventure) .hmPic{object-fit:contain;padding:7px;background:radial-gradient(circle at 50% 30%,#c34a86,#3a1450 78%)}
+html[data-home=a] .moonLinks .hm-adventure .hmPic{background:radial-gradient(circle at 50% 30%,#3f8f7a,#0f2f3c 78%)}
 html[data-home=a] .moonLinks .hm-team{left:10px;top:9%}html[data-home=a] .moonLinks .hm-weapons{left:10px;top:calc(9% + clamp(94px,27vw,150px))}
-html[data-home=a] .moonLinks .hm-checkin{right:10px;top:9%}html[data-home=a] .moonLinks .hm-wager{right:10px;top:calc(9% + clamp(94px,27vw,150px))}
+html[data-home=a] .moonLinks .hm-checkin{right:10px;top:9%}html[data-home=a] .moonLinks .hm-adventure{right:10px;top:calc(9% + clamp(94px,27vw,150px))}
 html[data-home=a] #v3Home.v3HomeClean .v3Aura{display:block!important;position:absolute;inset:auto 0 0;height:60%;background:radial-gradient(60% 70% at 50% 100%,color-mix(in srgb,var(--ec) 70%,transparent),transparent 72%)!important;opacity:.75;animation:none!important;filter:none}
 html[data-home=a] #v3Home.v3HomeClean .v3Hero{padding-bottom:clamp(176px,40vw,230px)!important}
 html[data-home=a] .hmX{order:1;flex-direction:row;margin-bottom:4px}html[data-home=a] .hmSkills{display:none}
@@ -59,7 +59,7 @@ html[data-home=b] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{width:100%!import
 html[data-home=b] #v3Home .moonLinks{left:auto;right:10px;top:3%;gap:12px}
 html[data-home=b] #v3Home .moonLinks button{width:clamp(62px,17vw,92px);font-size:clamp(14px,3.5vw,17px)}
 html[data-home=b] .moonLinks .hmPic{width:clamp(50px,14vw,78px);height:clamp(50px,14vw,78px);object-fit:cover;object-position:50% 15%;background:#1b0f3c;border:2.5px solid #fff;transform:rotate(45deg) scale(.78);border-radius:12px;box-shadow:0 0 0 3px color-mix(in srgb,var(--ec) 80%,#000)}
-html[data-home=b] .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain;padding:6px}
+html[data-home=b] .moonLinks :is(.hm-checkin,.hm-adventure) .hmPic{object-fit:contain;padding:6px}
 html[data-home=b] .moonLinks .hmPic{transform:none;border-radius:50%}
 
 /* ---------- C 冒險大廳：上面角色、下面圖卡 ---------- */
@@ -82,9 +82,9 @@ html[data-home=c] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:after{content:non
 html[data-home=c] #v3Home .v3CtaStam{position:absolute;right:26px;top:22px;font-size:14px!important}
 html[data-home=c] #v3Home .moonLinks{position:relative;inset:auto;transform:none;grid-row:4;grid-column:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 12px 12px;background:#150d30;z-index:8;width:auto}
 html[data-home=c] #v3Home .moonLinks button{position:relative;width:auto;height:clamp(84px,23vw,140px);border-radius:14px;overflow:hidden;border:1.5px solid #ffffff55;font-size:clamp(15px,3.9vw,19px);display:block;padding:0;background:linear-gradient(#5a7dff,#2a2a8c)}
-html[data-home=c] #v3Home .moonLinks .hm-weapons{background:linear-gradient(#ff9a5a,#8c2a3a)}html[data-home=c] #v3Home .moonLinks .hm-checkin{background:linear-gradient(#ff6fa8,#6a1f7c)}html[data-home=c] #v3Home .moonLinks .hm-wager{background:linear-gradient(#4fd0a0,#0f4a5c)}
+html[data-home=c] #v3Home .moonLinks .hm-weapons{background:linear-gradient(#ff9a5a,#8c2a3a)}html[data-home=c] #v3Home .moonLinks .hm-checkin{background:linear-gradient(#ff6fa8,#6a1f7c)}html[data-home=c] #v3Home .moonLinks .hm-adventure{background:linear-gradient(#4fd0a0,#0f4a5c)}
 html[data-home=c] .moonLinks .hmPic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
-html[data-home=c] .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain;padding:6px 6px 24px}
+html[data-home=c] .moonLinks :is(.hm-checkin,.hm-adventure) .hmPic{object-fit:contain;padding:6px 6px 24px}
 html[data-home=c] #v3Home .moonLinks button span{position:absolute;inset:auto 0 0;padding:14px 0 5px;background:linear-gradient(transparent,#0b0620e6 55%);color:#fff}
 
 /* ---------- D 召喚法陣：屬性魔法陣、漂浮寶珠、圓形出戰鈕 ---------- */
@@ -101,9 +101,9 @@ html[data-home=d] #v3Home.v3HomeClean .v3StageCta .v3BattleBig::before{content:n
 html[data-home=d] #v3Home .v3CtaStam{margin:3px 0 0!important;font-size:13px!important}
 html[data-home=d] #v3Home .moonLinks{inset:auto 0 0;top:auto;height:clamp(110px,28vw,160px);display:block;pointer-events:none;z-index:9;transform:none}
 html[data-home=d] #v3Home .moonLinks button{position:absolute;pointer-events:auto;bottom:10px;width:clamp(62px,17vw,104px);font-size:clamp(14px,3.6vw,18px);color:#fff}
-html[data-home=d] .moonLinks .hm-team{left:2%}html[data-home=d] .moonLinks .hm-weapons{left:19.500%;bottom:26px!important}html[data-home=d] .moonLinks .hm-checkin{right:19.500%;bottom:26px!important}html[data-home=d] .moonLinks .hm-wager{right:2%}
+html[data-home=d] .moonLinks .hm-team{left:2%}html[data-home=d] .moonLinks .hm-weapons{left:19.500%;bottom:26px!important}html[data-home=d] .moonLinks .hm-checkin{right:19.500%;bottom:26px!important}html[data-home=d] .moonLinks .hm-adventure{right:2%}
 html[data-home=d] .moonLinks .hmPic{width:clamp(54px,15vw,90px);height:clamp(54px,15vw,90px);border-radius:50%;object-fit:cover;object-position:50% 14%;border:2.5px solid color-mix(in srgb,var(--ec) 55%,#fff);background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--ec) 60%,#fff),#1a0f3e 72%);box-shadow:0 0 16px var(--ec),inset 0 0 12px #fff6}
-html[data-home=d] .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain;padding:10px}
+html[data-home=d] .moonLinks :is(.hm-checkin,.hm-adventure) .hmPic{object-fit:contain;padding:10px}
 }
 .v3-reduced-motion .hmCircle i{animation:none!important}
 @media (prefers-reduced-motion:reduce){.hmCircle i{animation:none!important}}
@@ -125,7 +125,7 @@ html:lang(en)[data-home=d] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{word-bre
 html:is([data-home=e],[data-home=g],[data-home=h]) #v3Home .moonLinks{inset:0;left:0;top:0;display:block;pointer-events:none;z-index:9;transform:none}
 html:is([data-home=e],[data-home=g],[data-home=h]) #v3Home .moonLinks button{position:absolute;pointer-events:auto;width:clamp(58px,16vw,104px);font-size:clamp(14px,3.5vw,18px);color:#fff}
 html:is([data-home=e],[data-home=g],[data-home=h]) .moonLinks .hmPic{width:clamp(48px,13vw,84px);height:clamp(48px,13vw,84px);object-fit:cover;object-position:50% 14%}
-html:is([data-home=e],[data-home=g],[data-home=h]) .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain;padding:6px}
+html:is([data-home=e],[data-home=g],[data-home=h]) .moonLinks :is(.hm-checkin,.hm-adventure) .hmPic{object-fit:contain;padding:6px}
 
 /* ---------- E 命運塔羅 ---------- */
 html[data-home=e] #v3Home.v3HomeClean{background:#0d0820!important}
@@ -140,7 +140,7 @@ html[data-home=e] #v3Home.v3HomeClean .v3HeroTag b{color:#3b1d08;text-shadow:non
 html[data-home=e] #v3Home .v3HeroTag small:before,html[data-home=e] #v3Home .v3HeroTag small:after{content:none!important}
 html[data-home=e] .hmX{order:1;margin-bottom:4px}html[data-home=e] .hmSkills{display:none}html[data-home=e] #v3Home.v3HomeClean .v3StageCta{order:3}
 html[data-home=e] .moonLinks .hmPic{border-radius:12px;border:2.5px solid #f3cf86;background:linear-gradient(#5b3aa0,#1d1040);box-shadow:0 5px 12px #000a}
-html:is([data-home=e]) .moonLinks .hm-team{left:1%;top:8%}html[data-home=e] .moonLinks .hm-weapons{left:1%;top:36%}html[data-home=e] .moonLinks .hm-checkin{right:1%;top:8%}html[data-home=e] .moonLinks .hm-wager{right:1%;top:36%}
+html:is([data-home=e]) .moonLinks .hm-team{left:1%;top:8%}html[data-home=e] .moonLinks .hm-weapons{left:1%;top:36%}html[data-home=e] .moonLinks .hm-checkin{right:1%;top:8%}html[data-home=e] .moonLinks .hm-adventure{right:1%;top:36%}
 
 /* ---------- F 漫畫分鏡 ---------- */
 html[data-home=f] #v3Home.v3HomeClean{background:#fff!important}
@@ -159,7 +159,7 @@ html[data-home=f] #v3Home .v3HeroTag small:before,html[data-home=f] #v3Home .v3H
 html[data-home=f] .hmX{position:absolute!important;left:3.500%;top:2.500%}html[data-home=f] .hmSkills{display:none}
 html[data-home=f] #v3Home .moonLinks{position:relative;inset:auto;transform:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-self:stretch;order:1;margin-bottom:9px}
 html[data-home=f] #v3Home .moonLinks button{width:auto;display:flex;align-items:center;justify-content:center;gap:4px;height:clamp(42px,11vw,70px);background:#fff;border:3px solid #111;border-radius:4px;color:#111;text-shadow:none;font-size:clamp(14px,3.6vw,20px);font-weight:900}
-html[data-home=f] .moonLinks .hmPic{width:clamp(26px,7vw,52px);height:clamp(26px,7vw,52px);object-fit:cover;object-position:50% 14%;border-radius:4px}html[data-home=f] .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain}
+html[data-home=f] .moonLinks .hmPic{width:clamp(26px,7vw,52px);height:clamp(26px,7vw,52px);object-fit:cover;object-position:50% 14%;border-radius:4px}html[data-home=f] .moonLinks :is(.hm-checkin,.hm-adventure) .hmPic{object-fit:contain}
 html:lang(en)[data-home=f] .moonLinks .hmPic{display:none}
 html[data-home=f] #v3Home.v3HomeClean .v3StageCta{order:2;align-self:stretch!important}
 html[data-home=f] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{width:100%!important;background:#e5203f!important;color:#fff!important;border:4px solid #111!important;border-radius:4px!important;box-shadow:inset 0 0 0 3px #fff!important;text-shadow:2px 2px 0 #111!important;font-size:clamp(20px,5.6vw,32px)!important}
@@ -172,7 +172,7 @@ html[data-home=g] #v3Home.v3HomeClean :is(.v3PName,.v3MenuBtn,.v3SoundBtn){color
 html[data-home=g] #v3Home.v3HomeClean .v3Pill{background:#fff;border:2px solid #ffd58a;border-radius:99px;color:#3a2c5c}html[data-home=g] #v3Home.v3HomeClean .v3Pill b{color:#3a2c5c!important}
 html[data-home=g] .moonLinks .hmPic{border-radius:50%;border:4px solid #fff;background:#ffe9c4;box-shadow:0 5px 0 #7aa6d8,0 8px 14px #2a4a8a55}
 html[data-home=g] #v3Home .moonLinks button{color:#2d2354;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff,0 0 6px #fff}
-html[data-home=g] .moonLinks .hm-team{left:3%;top:5%}html[data-home=g] .moonLinks .hm-weapons{left:3%;top:calc(5% + clamp(84px,24vw,138px))}html[data-home=g] .moonLinks .hm-checkin{right:3%;top:5%}html[data-home=g] .moonLinks .hm-wager{right:3%;top:calc(5% + clamp(84px,24vw,138px))}
+html[data-home=g] .moonLinks .hm-team{left:3%;top:5%}html[data-home=g] .moonLinks .hm-weapons{left:3%;top:calc(5% + clamp(84px,24vw,138px))}html[data-home=g] .moonLinks .hm-checkin{right:3%;top:5%}html[data-home=g] .moonLinks .hm-adventure{right:3%;top:calc(5% + clamp(84px,24vw,138px))}
 html[data-home=g] #v3Home.v3HomeClean .v3Hero{padding-bottom:clamp(168px,40vw,230px)!important}
 html[data-home=g] .hmX{order:1;margin-bottom:-13px;z-index:9!important}html[data-home=g] .hmSkills{display:none}
 html[data-home=g] .hmRank{background:#fff;border-radius:99px;padding:3px 12px 3px 4px;box-shadow:0 3px 0 #e2b765}html[data-home=g] .hmRank i{color:#f39a12;text-shadow:none}
@@ -198,7 +198,7 @@ html[data-home=h] #v3Home.v3HomeClean .v3HeroTag{order:2;margin:0 0 9px!importan
 html[data-home=h] #v3Home.v3HomeClean .v3StageCta{order:3}
 html[data-home=h] .moonLinks .hmPic{border-radius:14px;border:2.5px solid #ffe2a0;background:linear-gradient(#4a3a9c,#1a1040);box-shadow:0 4px 10px #000a}
 html[data-home=h] #v3Home .moonLinks button{top:2%}
-html[data-home=h] .moonLinks .hm-team{left:2%}html[data-home=h] .moonLinks .hm-weapons{left:calc(3% + clamp(58px,16vw,104px))}html[data-home=h] .moonLinks .hm-checkin{right:calc(3% + clamp(58px,16vw,104px))}html[data-home=h] .moonLinks .hm-wager{right:2%}
+html[data-home=h] .moonLinks .hm-team{left:2%}html[data-home=h] .moonLinks .hm-weapons{left:calc(3% + clamp(58px,16vw,104px))}html[data-home=h] .moonLinks .hm-checkin{right:calc(3% + clamp(58px,16vw,104px))}html[data-home=h] .moonLinks .hm-adventure{right:2%}
 
 /* ---------- I 冒險地圖 ---------- */
 html[data-home=i] #v3Home.v3HomeClean{background:url(ui/map.svg?v=1) 50% 50%/cover!important}
@@ -218,7 +218,7 @@ html[data-home=i] #v3Home .v3Stage{padding:0 12px 12px!important}
 html[data-home=i] .hmX,html[data-home=i] #v3Home.v3HomeClean .v3HeroTag{display:none}
 html[data-home=i] #v3Home .moonLinks{position:relative;inset:auto;transform:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-self:stretch;order:2;margin-top:10px}
 html[data-home=i] #v3Home .moonLinks button{width:auto;height:clamp(66px,17.500vw,108px);background:linear-gradient(#fbeecb,#e3c58c);border:2.5px solid #6b3f14;border-radius:12px;color:#40200a;text-shadow:none;font-size:clamp(14px,3.6vw,19px);font-weight:800;align-content:center;gap:1px;box-shadow:0 4px 0 #6b3f14}
-html[data-home=i] .moonLinks .hmPic{width:clamp(38px,10vw,68px);height:clamp(38px,10vw,68px);object-fit:cover;object-position:50% 14%;border-radius:10px}html[data-home=i] .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain}
+html[data-home=i] .moonLinks .hmPic{width:clamp(38px,10vw,68px);height:clamp(38px,10vw,68px);object-fit:cover;object-position:50% 14%;border-radius:10px}html[data-home=i] .moonLinks :is(.hm-checkin,.hm-adventure) .hmPic{object-fit:contain}
 html[data-home=i] #v3Home.v3HomeClean .v3StageCta{order:1;align-self:stretch!important;display:flex!important;align-items:center;gap:10px;background:linear-gradient(#fff6da,#efd9a6);border:2.5px solid #6b3f14;border-radius:16px;padding:8px 10px 8px 16px;box-shadow:0 5px 0 #6b3f14}
 html[data-home=i] .hmStage{display:grid;gap:3px;flex:1;min-width:0;color:#40200a}html[data-home=i] .hmStage small{color:#9a3a12}
 html[data-home=i] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{width:auto!important;flex:none;font-size:clamp(17px,4.700vw,27px)!important;border-radius:12px!important;background:linear-gradient(#ff8a5b,#d4304a)!important;color:#fff!important;border:2px solid #6b1420!important;padding:8px 14px!important;box-shadow:0 4px 0 #6b1420!important}
@@ -240,7 +240,7 @@ html[data-home=j] #v3Home.v3HomeClean .v3StageCta .v3BattleBig{width:100%!import
 html[data-home=j] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:before{content:none!important}html[data-home=j] #v3Home.v3HomeClean .v3StageCta .v3BattleBig:after{content:none!important}
 html[data-home=j] #v3Home .moonLinks{left:5%;top:calc(3% + 17vw + clamp(56px,14vw,84px));gap:clamp(8px,2.400vw,18px);transform:none}
 html[data-home=j] #v3Home .moonLinks button{display:flex;align-items:center;gap:8px;width:auto;color:#1f1328;text-shadow:0 0 4px #fff,0 0 6px #fff;font:900 clamp(17px,4.700vw,28px)/1.2 "Noto Serif TC","Songti TC",Georgia,serif}
-html[data-home=j] .moonLinks .hmPic{width:clamp(38px,10vw,66px);height:clamp(38px,10vw,66px);object-fit:cover;object-position:50% 14%;border-radius:50%;border:2px solid #1f1328;background:#fff}html[data-home=j] .moonLinks :is(.hm-checkin,.hm-wager) .hmPic{object-fit:contain;padding:4px}
+html[data-home=j] .moonLinks .hmPic{width:clamp(38px,10vw,66px);height:clamp(38px,10vw,66px);object-fit:cover;object-position:50% 14%;border-radius:50%;border:2px solid #1f1328;background:#fff}html[data-home=j] .moonLinks :is(.hm-checkin,.hm-adventure) .hmPic{object-fit:contain;padding:4px}
 html[data-home=j] .v3Sparks{display:none}
 }
 .v3-reduced-motion .hmDeco *{animation:none!important}
@@ -321,3 +321,49 @@ html[data-home=h] #v3Home.v3HomeClean .v3Hero,html[data-home=h] #v3Home.v3HomeCl
 #v3GachaDlg .v3GachaTabs{margin-bottom:10px}
 #v3ShopDlg .v3FirstTopupCard{background:linear-gradient(90deg,transparent 18%,#0d0820e0 46%),url(moon-court.webp) 50% 40%/cover}
 #v3ShopDlg .v3FtPerks li{color:#fff!important;font-weight:600}
+.cdSwap small{font-size:13px;color:#e4def4;line-height:1.25}
+#v3HomeDlg .cdSwap b{white-space:normal;font-size:15px}
+
+/* ===== 賭桌是主玩法 ===== */
+.wMoon{flex:none;display:block;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff,var(--rc) 55%,color-mix(in srgb,var(--rc) 45%,#000));box-shadow:0 0 14px var(--rc);position:relative;overflow:hidden}
+.wMoon:after{content:"";position:absolute;inset:-2px;border-radius:50%;background:#0d0820e8;transform:translateX(30%)}
+.wMoon.r1:after{transform:translateX(52%)}.wMoon.r2:after,.wMoon.r3:after{content:none}.wMoon.r4:after{transform:none;inset:4px;box-shadow:0 0 8px 3px var(--rc)}.wMoon.r5:after{content:"♛";background:none;transform:none;display:grid;place-items:center;font-size:24px;color:#5a2c00}
+.wBar{display:block;height:9px;border-radius:99px;background:#000a;border:1px solid #ffffff3a;overflow:hidden}.wBar i{display:block;height:100%;min-width:3px;border-radius:99px;background:linear-gradient(90deg,var(--rc),#fff)}
+.wRank{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 14px;border-radius:16px;border:1.5px solid var(--rc);background:linear-gradient(100deg,color-mix(in srgb,var(--rc) 26%,#1b1240),#140d30);text-align:left}
+.wRank b{display:block;font:900 19px/1.25 "Noto Serif TC","Songti TC",Georgia,serif;color:#fff3cf}.wRank b em{font:800 15px/1 system-ui,sans-serif;color:var(--rc);margin-left:4px}.wRank small{font-size:13px;color:#e9e1fa}
+.wRank .wBar{margin:4px 0 3px}.wStreak{text-align:center;padding-left:10px;border-left:1px solid #ffffff2a}.wStreak b{font-size:24px;color:#ffb45e}
+.wRules summary{min-height:38px;display:flex;align-items:center;font-size:15px;font-weight:700;color:#ffe2a0;cursor:pointer}.wRules summary:before{content:"？";display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:#ffe2a0;color:#2a1405;font-size:14px}
+.wNote.dim{opacity:1;color:#d6cdea;font-size:14px}
+#wagerDlg .wPanel>.v3PHead{display:flex!important;justify-content:space-between!important;align-items:center;padding:0 14px 0 18px!important;min-height:96px;background:linear-gradient(90deg,#0d0820d0,#0d082020 80%),url(moon-court.webp) 50% 30%/cover no-repeat!important;border-bottom:1.5px solid #ffe2a0!important}
+#wagerDlg .wPanel>.v3PHead h2{font:900 27px/1.2 "Noto Serif TC","Songti TC",Georgia,serif!important;color:#fff3cf!important;text-shadow:0 2px 0 #3a1c08,0 0 12px #000}
+#wagerDlg .wOpp{position:relative;border:1.5px solid color-mix(in srgb,var(--rc) 75%,#fff2);background:linear-gradient(110deg,color-mix(in srgb,var(--rc) 28%,#23173f),#140d2c 70%)}
+#wagerDlg .wOpp.grudge{border-color:#ff5470;box-shadow:0 0 16px #ff547066;background:linear-gradient(110deg,#6b1530,#1c0c22 72%)}
+.wTag{position:absolute;right:10px;top:9px;font-style:normal;font-weight:800;font-size:13px;color:#fff;background:#e5334f;border-radius:99px;padding:3px 11px}
+#wagerDlg .wTabs button{border-radius:99px;font-size:15px}#wagerDlg .wTabs button[aria-pressed=true]{background:linear-gradient(#ffeaa6,#e9a63e);color:#3b1d08}
+.wBook{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;justify-items:center;margin:8px 0}.wIco.off{filter:grayscale(1);opacity:.5;color:#cfc8e6;font-weight:800}
+.wGoal{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:#2a1c56;border:1px solid #ffe2a055;font-size:15px;font-weight:700}.wGoal .v3Gold{min-height:44px;padding:6px 18px}.wGoal .v3Gold:disabled{opacity:.45;filter:grayscale(.7)}
+.wGain{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:8px 0}.wGain span{display:inline-flex;align-items:center;gap:5px;padding:4px 13px 4px 8px;border-radius:99px;background:#0b0620cc;border:1px solid #ffe2a066;font-size:16px;font-weight:800;color:#fff}.wGain img{width:24px;height:24px}
+.questEnd .wRank{margin:8px 0}.wUp{display:grid;gap:3px;margin:8px 0;padding:11px;border-radius:14px;border:2px solid #ffe08a;background:linear-gradient(120deg,#7a3bd0,#c2456f);color:#fff;animation:cdCardIn .6s .3s cubic-bezier(.2,1.5,.4,1) both}.wUp b{font-size:20px}
+body.v3-reduced-motion .wUp{animation:none}
+.questEnd button.wRev{background:linear-gradient(#ff6b7e,#a8152f)!important;color:#fff!important;border-color:#ffc4cc!important}
+/* 首頁的賭桌橫條 */
+#v3Home .hmTable{position:relative;z-index:8;display:grid;grid-template-columns:auto minmax(72px,1fr) minmax(0,1.5fr);gap:10px;align-items:center;width:min(92%,520px);margin:0 auto 9px;padding:7px 14px 7px 8px;border-radius:99px;border:1.5px solid var(--rc);background:linear-gradient(90deg,#1b1240f2,#0f0926f2);color:#fff;text-align:left;box-shadow:0 4px 14px #000a;align-self:center}
+#v3Home .hmTable .wMoon{width:36px;height:36px}.hmTRank b{display:block;font-size:15px;color:#fff3cf;margin-bottom:3px;white-space:nowrap}
+.hmTFoe{min-width:0;text-align:right}.hmTFoe small{display:block;font-size:13px;color:#e4def4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hmTFoe b{display:block;font-size:15px;color:#ffe2a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v3Home.v3HomeClean .hmWager{letter-spacing:.06em}
+html[data-home=h] #v3Home .hmTable{order:2}
+@media (orientation:portrait){
+html[data-home=h] #v3Home.v3HomeClean:has(.hmTable) .v3Hero{padding-bottom:clamp(192px,46vw,276px)!important}
+html[data-home=h] #v3Home:has(.hmTable) .dkMate{bottom:clamp(196px,46vw,284px);height:60%}
+html[data-home=h] #v3Home.v3HomeClean:has(.hmTable) .v3HeroTag{margin-bottom:5px!important;padding-bottom:4px}
+html[data-home]:not([data-home=h]) .hmTable{display:none!important}
+}
+@media (orientation:landscape){#v3Home .hmTable{display:none}}
+.moonLinks .hm-adventure .hmPic{object-fit:contain!important;padding:6px}
+.rIco{width:82%;height:82%;object-fit:contain;display:block}.hmTFoe .rIco,.tChip .rIco,small .rIco,b>.rIco{display:inline-block;width:24px;height:24px;vertical-align:-6px}
+@media (orientation:portrait) and (max-width:600px){
+html[data-home=h] #v3Home:has(.hmTable) .dkMate b{display:block;line-height:30px;max-width:27vw;overflow:hidden;text-overflow:ellipsis;transform:none;box-sizing:border-box;padding:0 10px}
+html[data-home=h] #v3Home:has(.hmTable) .dkMate.m0 b{left:calc(16.1% + 6px)}html[data-home=h] #v3Home:has(.hmTable) .dkMate.m1 b{left:auto;right:calc(16.1% + 6px)}
+}
+#wagerDlg .wPanel>:is(.v3PHead,.v3PFoot){width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box!important}
+#wagerDlg .wFoot{padding:10px 14px!important}

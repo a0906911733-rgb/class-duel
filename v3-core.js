@@ -91,6 +91,13 @@
     me.v3Version = 3;
     if (me.version !== 2) me.version = 2; // legacy readers require version 2
     if (!Array.isArray(me.owned)) me.owned = [];
+    if (window.retireOldHeroes) {
+      const act = new Set(window.V3_ACTIVE_HEROES);
+      if (me.owned.some((id) => !act.has(Number(id)))) { // keep one untouched copy of the save before the exchange
+        try { if (!localStorage.getItem('cd-save-before-swap')) localStorage.setItem('cd-save-before-swap', JSON.stringify(save)); } catch (_) {}
+      }
+      window.retireOldHeroes(me);
+    }
     for (const id of me.owned) {
       if (window.V3Heroes?.getById(id)) window.V3Heroes.ensureProg(me, id);
     }

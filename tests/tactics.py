@@ -22,7 +22,11 @@ JS='''async()=>{
   if(!(await D({op:'wagerStart',opp:o.id,cl:0,stake:bad.u})).error)throw Error('unfair stake accepted');
   let R=await D({op:'wagerStart',opp:o.id,cl:me().owned[r%50],stake:m.u}),n=0;if(R.error)throw Error(R.error);
   if(r%5===0)R=await D({op:'giveup'});else while(R.room.phase==='play'&&n++<400)R=await step(R);
-  const k=R.room.reward.wager,b=me().relics.bag;out[k]++;const want={win:5,lose:3,draw:4}[k];
+  const k=R.room.reward.wager,b=me().relics.bag;out[k]++;const rw=R.room.reward,rl=me().relics,want={win:5,lose:3,draw:4}[k]+(rw.rankUp?1:0);
+  if(rw.rankUp&&!b.some(z=>z.id===rw.rankRelic))throw Error('rank relic');
+  if(k==='lose'&&(rl.board[0].relic!==m.id||!rl.board[0].grudge||rl.streak))throw Error('revenge seat');
+  if(k==='win'&&!(rl.streak>0&&rw.pts>=20))throw Error('streak');
+  if(rl.pts<[0,60,160,300,480,700][rl.best])throw Error('rank lost');
   if(b.length!==want||b.some(z=>z.u===m.u)!==(k!=='lose')||me().relics.pending)throw Error('settlement '+k+' '+b.length);
   await D({op:'leave'})}
  return out}'''

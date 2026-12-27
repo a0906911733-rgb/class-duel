@@ -395,7 +395,11 @@ window.LocalEngine = (() => {
   }
 
   // ---------- WAGER DUEL (賭注對決, single-player edition) ----------
-  const WG = { LV: 10, DAILY: 10, STREAK: 5, TURNS: 20, CONSOLE: 10,
+  const WG = { LV: 10, DAILY: 20, STREAK: 5,
+    // Table ranks: points to enter, rival HP bonus, one-time reward. Points never fall below a rank already reached.
+    RANKS: [{ at: 0, hp: 0 }, { at: 60, hp: 0.03, stars: 30, relic: 0 }, { at: 160, hp: 0.06, stars: 40, relic: 1 }, { at: 300, hp: 0.09, stars: 50, relic: 1 }, { at: 480, hp: 0.12, stars: 60, relic: 2 }, { at: 700, hp: 0.15, stars: 100, relic: 3 }],
+    GOALS: [[5, 1], [10, 1], [15, 2], [20, 3]], // relics discovered -> hero tickets
+    TURNS: 20, CONSOLE: 10,
     HP: { priest: -6, warrior: -5, spellblade: -5, assassin: -2, summoner: 6, gunslinger: 3, mage: 4, knight: 7 }, // measured with auto-play
     PRICE: [20, 60, 180, 540], BAG: 80,
     NAMES: ['夜行貓', '豆花加糖', '失眠的燈塔', '三點半的月', '紙箱騎士', '慢半拍', '不吃香菜', '雨天曬被子', '路過的阿北', '鹽酥雞之神', '忘記存檔', '備用鑰匙'],
@@ -410,10 +414,20 @@ window.LocalEngine = (() => {
       m.relics = { bag: ['amulet', 'ring', 'dew', 'badge'].map(newRelic), equip: {}, marks: 0, day: '', plays: 0, losses: 0, wins: 0, total: 0, board: [], boardDay: '', log: [], pending: null };
     }
     const x = m.relics;
-    if (x.day !== todayStr()) { x.day = todayStr(); x.plays = 0; x.losses = 0; }
+    for (const [k, v] of [['pts', 0], ['streak', 0], ['best', 0], ['goals', 0]]) if (!Number.isFinite(x[k])) x[k] = v;
+    if (!Array.isArray(x.seen)) x.seen = [];
+    if (x.day !== todayStr()) {
+      x.day = todayStr(); x.plays = 0; x.losses = 0;
+      // Nobody is locked out of the table: a nearly empty bag gets common relics each day.
+      x.gift = 0;
+      while (x.bag.length < 4 && x.gift < 2) { x.bag.push(newRelic(pickRelic(0))); x.gift++; }
+    }
+    for (const r of x.bag) if (!x.seen.includes(r.id)) x.seen.push(r.id);
     return x;
   }
-  const fairValue = (mine, theirs) => mine / theirs >= 0.8 && mine / theirs <= 1.25;
+  const rankOf = (pts) => { let k = 0; WG.RANKS.forEach((r, i) => { if (pts >= r.at) k = i; }); return k; };
+  // A revenge rival holds your own relic, so a cheaper stake (one rarity down) is enough to win it back.
+  const fairValue = (mine, theirs, grudge) => mine / theirs >= (grudge ? 0.3 : 0.8) && mine / theirs <= 1.25;
   const relicLocked = (x, uid) => x.pending?.wager?.stake === uid || Object.values(x.equip).includes(uid);
   function makeOpp(x, forBag) {
     let relic;
@@ -421,7 +435,7 @@ window.LocalEngine = (() => {
     if (forBag && mine.length) {
       const m0 = TX.relicOf(mine[rnd(mine.length)].id), near = TX.RELICS.filter((r) => fairValue(m0.v, r.v)), other = near.filter((r) => r !== m0), fit = other.length ? other : near;
       relic = fit[rnd(fit.length)].id;
-    } else { const q = Math.random(); relic = pickRelic(q < 0.5 ? 0 : q < 0.82 ? 1 : q < 0.96 ? 2 : 3); }
+    } else { const q = Math.random() + rankOf(x.pts) * 0.05; relic = pickRelic(q < 0.5 ? 0 : q < 0.82 ? 1 : q < 0.96 ? 2 : 3); }
     const used = new Set(x.board.map((o) => o.n)), names = WG.NAMES.map((_, i) => i).filter((i) => !used.has(i));
     const busy = new Set(x.board.map((o) => o.hero)), pool = roster.filter((h) => !busy.has(h));
     return { id: 'o' + rnd(1e9).toString(36), n: names[rnd(names.length)], hero: pool[rnd(pool.length)], relic };
@@ -439,7 +453,7 @@ window.LocalEngine = (() => {
     const act2 = sk?.active.kind || '';
     const s = {
       wager: true, index: -1, ch: 3, k: 0, boss: false, lv: WG.LV, hero: o.hero, el: h.v3El || h.el, name: oppName(o),
-      hp: Math.round(72 + h.h * 1.5), partyHp: 0, attack: 9, partyBig: 0, moves: [nm('normal'), nm('active'), nm('ultimate'), 18],
+      hp: Math.round((72 + h.h * 1.5) * (1 + WG.RANKS[rankOf(rel().pts)].hp)), partyHp: 0, attack: 9, partyBig: 0, moves: [nm('normal'), nm('active'), nm('ultimate'), 18],
       debuff: /poison|drain|leech/.test(act2) ? 'poison' : 'weak', curse: ['dark', 'void'].includes(TX.norm(h.v3El || h.el)) ? 1 : 0, tip: '', title: '', area: '月光賭桌'
     };
     const u = makeQuestUnit(cl, WG.LV);
@@ -454,13 +468,37 @@ window.LocalEngine = (() => {
   function finishWager(result, reason) { // result: 'win' | 'lose' | 'draw'
     const x = rel(), w = room.wager, g = room.game;
     room.phase = 'over'; g.won = result === 'win'; g.reason = reason;
-    const reward = { wager: result, practice: w.practice, marks: 0, theirs: w.opp.relic, mine: w.mine };
+    const reward = { wager: result, practice: w.practice, marks: 0, theirs: w.opp.relic, mine: w.mine, stars: 0, gold: 0, pts: 0, streak: x.streak };
+    const me = store.me, fled = reason === '主動認輸', p0 = g.p[0];
+    if (!fled) { me.played++; me.daily++; }
     if (!w.practice) {
       x.total++;
-      if (result === 'win') { x.wins++; x.losses = 0; x.bag.push(newRelic(w.opp.relic)); }
-      if (result === 'lose') { x.losses++; x.bag = x.bag.filter((r) => r.u !== w.stake); x.marks += WG.CONSOLE; reward.marks = WG.CONSOLE; }
+      const paid = !fled && x.plays <= StarGain.wagerPaid, before = rankOf(x.pts);
+      if (result === 'win') {
+        x.wins++; x.losses = 0; x.streak++; x.bag.push(newRelic(w.opp.relic));
+        if (!x.seen.includes(w.opp.relic)) { x.seen.push(w.opp.relic); reward.isNew = true; }
+        me.wins++; me.first = true;
+        reward.pts = 20 + 5 * Math.min(3, x.streak - 1) + (w.opp.grudge ? 10 : 0);
+        reward.gold = 30; if (paid) reward.stars = StarGain.wagerWin;
+        trackCommissions({ win: 1, boss: 1, hp50: p0.hp >= p0.max / 2 ? 1 : 0, fast: g.t <= 8 ? 1 : 0 });
+      }
+      if (result === 'lose') {
+        x.losses++; x.streak = 0; x.bag = x.bag.filter((r) => r.u !== w.stake); x.marks += WG.CONSOLE; reward.marks = WG.CONSOLE;
+        reward.pts = -Math.min(10, x.pts - WG.RANKS[before].at); // a rank, once reached, is kept
+        if (!fled) { reward.gold = 10; if (paid) reward.stars = StarGain.wagerLoss; }
+      }
+      x.pts += reward.pts; reward.streak = x.streak;
+      const now = rankOf(x.pts);
+      if (now > x.best) {
+        x.best = now; const rk = WG.RANKS[now], id = pickRelic(rk.relic);
+        x.bag.push(newRelic(id)); reward.stars += rk.stars; reward.rankUp = now; reward.rankRelic = id; reward.rankStars = rk.stars;
+      }
+      me.stars += reward.stars; me.coins += reward.gold;
       x.log.unshift({ at: Date.now(), n: w.opp.n, r: result, mine: w.mine, theirs: w.opp.relic }); x.log.length = Math.min(10, x.log.length);
       if (result !== 'draw') x.board = x.board.filter((o) => o.id !== w.opp.id);
+      // The winner keeps the seat with your relic on the table, so it can be won back today.
+      if (result === 'lose') x.board.unshift({ ...w.opp, id: 'o' + rnd(1e9).toString(36), relic: w.mine, grudge: true });
+      x.board.length = Math.min(5, x.board.length);
     }
     x.pending = null;
     ensureBoard();
@@ -1301,8 +1339,8 @@ window.LocalEngine = (() => {
       if (!body.practice) {
         const r = x.bag.find((v) => v.u === body.stake), a = r && TX.relicOf(r.id), b = TX.relicOf(o.relic);
         if (!a || relicLocked(x, r.u)) return { error: say('這件遺物不能押', 'This relic cannot be staked') };
-        if (!fairValue(a.v, b.v)) return { error: say('兩件遺物價值差太多', 'Relic values are too far apart') };
-        if (x.plays >= WG.DAILY) return { error: say('今天的 10 場賭局用完了，可以改玩練習', 'Daily limit reached. Practice is still open') };
+        if (!fairValue(a.v, b.v, o.grudge)) return { error: say('兩件遺物價值差太多', 'Relic values are too far apart') };
+        if (x.plays >= WG.DAILY) return { error: say('今天的 20 場賭局用完了，可以改玩練習', 'Daily limit reached. Practice is still open') };
         if (x.losses >= WG.STREAK && a.r > 0) return { error: say('今天連輸 5 場，剩下只能押普通遺物', 'After 5 straight losses only common relics can be staked today') };
         x.plays++;
       }
@@ -1333,6 +1371,12 @@ window.LocalEngine = (() => {
       const n = Math.round(TX.relicOf(r.id).v / 2);
       x.bag = x.bag.filter((v) => v !== r); x.marks += n; persist();
       return snapshot({ note: say('分解完成，月痕 +' + n, 'Moon Marks +' + n) });
+    }
+    if (op === 'relicGoal') {
+      const x = rel(), g = WG.GOALS[x.goals];
+      if (!g || x.seen.length < g[0]) return { error: say('收藏還不夠', 'Not enough relics discovered') };
+      x.goals++; const c = (store.me.currencies ||= {}); c.heroTickets = (Number(c.heroTickets) || 0) + g[1]; persist();
+      return snapshot({ note: say('角色召喚券 +' + g[1], 'Hero Tickets +' + g[1]) });
     }
     if (op === 'relicBuy') {
       const x = rel(), r = Number(body.r), cost = WG.PRICE[r];

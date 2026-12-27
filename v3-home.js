@@ -91,6 +91,7 @@
     off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="m16 9 5 6m0-6-5 6"/></svg>'
   };
   const MENU_SVG = {
+    adventure: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg>',
     wager: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M12 4a1.5 1.5 0 1 0 0-.1"/><path d="M5 7 2.5 13h5L5 7zM19 7l-2.5 6h5L19 7z"/></svg>',
     offer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
     checkin: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="m9.5 15 1.8 1.8 3.6-3.8"/></svg>',
@@ -160,16 +161,21 @@
     const anyBadge = b.quests || b.ach || b.mail || b.checkin || b.events;
     const stageStr = (Math.floor(stIdx / 5) + 1) + '-' + (stIdx % 5 + 1);
     const H = window.V3Heroes, h = H?.getById?.(id), prog = H && m.owned?.includes(id) ? H.getProg(id, m) : null, hasArt = !!H?.DATA?.some((x) => x.id === id); // retired heroes have no weapon or skill art
-    const pics = { team: 'bust-' + id + '.webp', weapons: hasArt ? 'weapon/w' + id + '.webp?v=1' : 'ui/shard.svg?v=1', checkin: 'ui/chest.svg?v=1', wager: 'ui/coins.svg?v=1' };
-    const shortcuts = ['team', 'weapons', 'checkin', 'wager'].map(key =>
+    const pics = { team: 'bust-' + id + '.webp', weapons: hasArt ? 'weapon/w' + id + '.webp?v=1' : 'ui/shard.svg?v=1', checkin: 'ui/chest.svg?v=1', adventure: 'ui/map-icon.svg?v=1' };
+    const shortcuts = ['team', 'weapons', 'checkin', 'adventure'].map(key =>
       '<button type="button" data-v3h="' + key + '" class="hm-' + key + '"><img class="hmPic" src="' + pics[key] + '" alt="" draggable="false">' + MENU_SVG[key] +
-      '<span>' + esc(key === 'wager' ? (isEn() ? 'Wager' : '賭桌') : t(key)) + '</span>' + (key==='checkin' && b.checkin ? '<i class="v3Dot"></i>' : '') + '</button>'
+      '<span>' + esc(key === 'adventure' ? (isEn() ? 'Story' : '冒險') : t(key)) + '</span>' + (key==='checkin' && b.checkin ? '<i class="v3Dot"></i>' : '') + '</button>'
     ).join('');
     const stageNo = Duel.stages?.[stIdx], stageName = stageNo ? (window.I18n ? I18n.stageName(stIdx, stageNo.name) : stageNo.name) : '';
     const heroX = h ? '<div class="hmX" style="--rc:' + (H.RARITY_COLOR?.[h.rarity] || '#ffd46e') + '">' +
       '<span class="hmRank"><b>' + h.rarity + '</b><i>' + Array.from({ length: 6 }, (_, i) => i < (prog?.star || 1) ? '★' : '☆').join('') + '</i></span>' +
       (hasArt ? '<span class="hmSkills">' + [0, 1, 2].map((k) => '<button type="button" data-v3shard="' + id + '" aria-label="' + esc(isEn() ? 'Skill ' + (k + 1) : '技能 ' + (k + 1)) + '"><img src="skill/c' + id + '_' + k + '.webp?v=1" alt="" draggable="false"></button>').join('') + '</span>' : '') + '</div>' : '';
     const battleLbl = isEn() ? 'Battle' : '開始戰鬥';
+    // The wager table is the main mode. New players still open with the tutorial stage.
+    const x = m.relics, table = !free && (m.tutorialDone || (m.journey?.open || 0) > 0 || (x?.total || 0) > 0), rk = table && window.Wager?.rankInfo(x);
+    const top = table && !x?.pending && x?.boardDay ? [...(x.board || [])].sort((p, q) => (q.grudge ? 1 : 0) - (p.grudge ? 1 : 0) || window.Tactics.relicOf(q.relic).v - window.Tactics.relicOf(p.relic).v)[0] : null, tr = top && window.Tactics.relicOf(top.relic);
+    const tableHtml = table ? '<button type="button" class="hmTable" data-v3h="wager" style="--rc:' + rk.col + '"><span class="wMoon r' + rk.k + '" aria-hidden="true"></span><span class="hmTRank"><b>' + rk.name + '</b><span class="wBar"><i style="width:' + rk.pct + '%"></i></span></span>' +
+      (x?.pending ? '<span class="hmTFoe"><small>' + (isEn() ? 'Unfinished duel' : '有一場還沒打完') + '</small><b>' + esc(window.Wager.who(x.pending.wager.opp.n)) + '</b></span>' : top ? '<span class="hmTFoe"><small>' + esc(window.Wager.who(top.n)) + (top.grudge ? (isEn() ? ' holds yours' : ' 拿走了你的') : (isEn() ? ' stakes' : ' 押上')) + '</small><b>' + window.Wager.icon(tr.id) + ' ' + esc(isEn() ? tr.en : tr.zh) + '</b></span>' : '') + '</button>' : '';
     return '<div class="v3Home v3HomeClean" id="v3Home"' + (heroName(id).length > (isEn() ? 13 : 5) ? ' data-long' : '') + ' style="--ec:' + (ELC[h?.element] || '#ffd46e') + '">' +
       '<header class="v3Top">' +
         '<button type="button" class="v3Profile' + (eqBg ? ' hasCustomBg' : '') + '"' + profStyle + ' data-v3h="profile" aria-label="' + esc(name) + '">' +
@@ -190,10 +196,11 @@
         '<div class="v3Sparks" aria-hidden="true">' + Array.from({ length: 8 }, (_, i) => '<i style="--i:' + i + '"></i>').join('') + '</div>' +
         '<div class="v3Quote" role="status" aria-live="polite"></div>' +
         '<div class="v3HeroTag"><small>' + esc(heroTag(id)) + (m.owned?.includes(id) ? ' · ' + t('lv') + ' ' + heroLv(id) : '') + '</small><b>' + esc(heroName(id)) + '</b></div>' +
-        heroX +
+        heroX + tableHtml +
         '<div class="v3StageCta"><span class="hmStage"><small>' + esc(isEn() ? 'Next stage' : '下一關') + '</small><b>' + stageStr + ' ' + esc(stageName) + '</b><i class="hmBar"><i style="width:' + Math.round((m.journey?.open || 0) / 25 * 100) + '%"></i></i></span>' +
           (free
             ? '<button type="button" class="v3Cta gold v3BattleBig" data-do="first">✦ ' + esc(t('freeFirst')) + '</button>'
+            : table ? '<button type="button" class="v3Cta gold v3BattleBig hmWager" data-v3h="wager">✦ ' + (x?.pending ? (isEn() ? 'Resume Duel' : '繼續賭局') : (isEn() ? 'Take a Seat' : '上賭桌')) + ' <span class="v3CtaStam">⚖ ' + Math.max(0, 20 - (x?.plays || 0)) + '/20</span></button>'
             : '<button type="button" class="v3Cta gold v3BattleBig continueAdv" data-do="continueAdv">✦ ' + esc(battleLbl) + ' <span class="hmNb">· ' + stageStr + '</span> <span class="v3CtaStam">🌙 ' + st.cur + '/' + st.max + '</span></button>') +
         '</div>' +
       '</section>' +
@@ -228,7 +235,7 @@
       // Patch top/docks/tag/cta without tearing down the live hero <img>
       const tmp = document.createElement('template'); tmp.innerHTML = html;
       const n = tmp.content.firstElementChild;
-      for (const selQ of ['.v3Top', '.moonLinks', '.v3Left', '.v3Right', '.v3HeroTag', '.hmX', '.hmDeco', '.v3StageCta', '.v3Bottom']) {
+      for (const selQ of ['.v3Top', '.moonLinks', '.v3Left', '.v3Right', '.v3HeroTag', '.hmX', '.hmTable', '.hmDeco', '.v3StageCta', '.v3Bottom']) {
         const a = curHome.querySelector(selQ), b = n.querySelector(selQ);
         if (a && b && a.outerHTML !== b.outerHTML) a.replaceWith(b);
       }
@@ -247,8 +254,34 @@
     if (!root.querySelector('main.pick')) { const m = document.createElement('main'); m.className = 'pick v3PickMarker'; m.hidden = true; root.append(m); }
   }
 
+  // Shown once after old heroes were exchanged (see retireOldHeroes in v3-roster.js).
+  let swapTimer;
+  // Rivals are drawn once a day so the home screen can show what is on the table tonight.
+  let dealt = '';
+  async function dealTable() {
+    const m = me(), day = new Date().toDateString();
+    if (!m?.starter || dealt === day || !isHomeEligible() || !m.owned?.length) return;
+    dealt = day;
+    await LocalEngine.dispatch({ op: 'wagerBoard' });
+    if (isHomeEligible()) { S.me = structuredClone(LocalEngine.v3Store().me); render(); }
+  }
+  function swapNotice() {
+    const list = me()?.heroSwapNew;
+    if (!list?.length || view !== 'home') return;
+    clearTimeout(swapTimer);
+    swapTimer = setTimeout(async () => {
+      if (!isHomeEligible() || view !== 'home') return;
+      if (document.querySelector('dialog[open],#opening,.v3StoryPlayer')) return swapNotice();
+      const rows = list.map(([from, to]) => {
+        const h = window.V3Heroes?.getById?.(to);
+        return '<button type="button" class="cdShard cdSwap" data-v3shard="' + to + '" style="--tc:' + (window.V3Heroes?.RARITY_COLOR?.[h?.rarity] || '#b58aff') + '"><img src="bust-' + to + '.webp" alt=""><b>' + esc(heroName(to)) + '</b><small>' + esc(isEn() ? 'was ' + heroName(from) : '原本是 ' + heroName(from)) + '</small></button>';
+      }).join('');
+      showPanel(isEn() ? 'Heroes exchanged' : '角色換新', '<p class="v3Note">' + (isEn() ? 'Old-style heroes have left. Each became a hero of the same rarity, with levels, stars and shards kept.' : '舊版角色已退場，換成同稀有度的新角色。等級、星數和碎片都保留。') + '</p><div class="cdShards">' + rows + '</div>', '<button type="button" class="v3Gold cdWide" data-v3hclose>' + (isEn() ? 'OK' : '知道了') + '</button>', 'mail');
+      await V3.mutate((m) => { delete m.heroSwapNew; });
+    }, 700);
+  }
   const _render = render;
-  render = function () { const r = _render.apply(this, arguments); try { mount(); } catch (e) { console.error('v3 home', e); } return r; };
+  render = function () { const r = _render.apply(this, arguments); try { mount(); swapNotice(); if (view === 'home') dealTable(); } catch (e) { console.error('v3 home', e); } return r; };
   const _sync = syncHeaderUi;
   syncHeaderUi = function () { const r = _sync.apply(this, arguments); try { if (document.body.classList.contains('v3-home-on')) refreshTop(); } catch (_) {} return r; };
   function refreshTop() {
@@ -419,9 +452,9 @@
           row('events', MENU_SVG.events, t('events'), { dot: b.events }) +
         '</div>' +
         '<div class="v3MenuSec"><h4>' + esc(en ? 'Modes & Story' : '玩法與劇情') + '</h4>' +
+          row('wager', MENU_SVG.wager, en ? 'Moonlit Table' : '月光賭桌', { sub: en ? 'Wager relics against rivals' : '押遺物對戰，贏家全拿' }) +
           row('story', MENU_SVG.story, t('mainStory')) +
           row('hunt', MENU_SVG.hunt, t('hunt')) +
-          row('wager', MENU_SVG.wager, en ? 'Moonlit Table' : '月光賭桌', { sub: en ? 'Wager relics against rivals' : '押遺物對戰，贏家全拿' }) +
           row('arena', MENU_SVG.arena, t('arena'), { locked: !arenaOk, lockMsg: V3.modeUnlockLabel('arena', en), sub: arenaOk ? '' : V3.modeUnlockLabel('arena', en) }) +
           row('boss', MENU_SVG.boss, t('worldBoss'), { locked: !bossOk, lockMsg: V3.modeUnlockLabel('boss', en), sub: bossOk ? '' : V3.modeUnlockLabel('boss', en) }) +
           row('dungeon', MENU_SVG.dungeon, t('dungeon'), { locked: !dungOk, lockMsg: V3.modeUnlockLabel('dungeon', en), sub: dungOk ? '' : V3.modeUnlockLabel('dungeon', en) }) +
@@ -527,6 +560,7 @@
     try { window.DuelFXControl?.play('tap'); } catch (_) {}
     switch (a) {
       case 'menu': menuDrawer(); break;
+      case 'adventure': homeDlg?.close(); if (typeof handle === 'function') handle('stages'); break;
       case 'wager': homeDlg?.close(); window.Wager?.open(); break;
       case 'sound': {
         const C = window.DuelFXControl; const a = C?.getAudio?.() || { sfx: true, music: true };
