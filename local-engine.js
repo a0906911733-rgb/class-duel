@@ -1062,6 +1062,7 @@ window.LocalEngine = (() => {
       }
       store.me.guidedOnboardingV1Done = true;
       store.me.guidedOnboardingV1Skipped = !!body.skip;
+      if (!body.skip) { const q = store.me.tour || (store.me.tour = { on: false, done: [] }); q.on = q.done.length < 10; }
       if (!body.skip) store.me.tutorialDone = true;
       let bonus = 0;
       if (!body.skip && !store.me.tutorialRewarded) {
@@ -1082,6 +1083,18 @@ window.LocalEngine = (() => {
       try { sessionStorage.removeItem('cd_tut_step'); } catch (_) {}
       persist();
       return snapshot();
+    }
+    if (op === 'tour') { // guided tour: progress plus a small one-time tip per chapter
+      const m = store.me, ids = ['home', 'summon', 'heroes', 'team', 'weapons', 'wager', 'relics', 'daily', 'story', 'more'];
+      const q = m.tour || (m.tour = { on: false, done: [] }); let got = null;
+      if (typeof body.on === 'boolean') q.on = body.on;
+      if (ids.includes(body.done) && !q.done.includes(body.done)) {
+        q.done.push(body.done);
+        m.coins += 100;
+        if (q.done.length === ids.length) { const x = rel(), pool = Tactics.RELICS.filter((r) => r.r === 1), fresh = pool.filter((r) => !x.seen.includes(r.id)), r = (fresh.length ? fresh : pool)[rnd((fresh.length ? fresh : pool).length)]; x.bag.push(newRelic(r.id)); if (!x.seen.includes(r.id)) x.seen.push(r.id); m.stars += 30; q.on = false; got = r.id; }
+      }
+      persist();
+      return snapshot(got ? { gotRelic: got } : {});
     }
     if (op === 'guidedReplay') {
       store.me.guidedOnboardingV1Done = false;

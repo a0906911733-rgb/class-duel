@@ -468,6 +468,7 @@
         '</div>' +
         '<div class="v3MenuSec"><h4>' + esc(en ? 'System' : '系統') + '</h4>' +
           row('stamina', MENU_SVG.stamina, t('stamina') + ' (' + st.cur + '/' + st.max + ')') +
+          (window.Tour ? row('tour', MENU_SVG.story, en ? 'Tutorial' : '新手教學', { sub: Tour.progress() }) : '') +
           row('settings', MENU_SVG.settings, t('settings')) +
         '</div>';
       showPanel(esc(en ? 'Menu' : '功能選單'), '<div class="v3MenuDrawer">' + body + '</div>');
@@ -561,6 +562,7 @@
     switch (a) {
       case 'menu': menuDrawer(); break;
       case 'adventure': homeDlg?.close(); if (typeof handle === 'function') handle('stages'); break;
+      case 'tour': homeDlg?.close(); window.Tour?.hub(); break;
       case 'wager': homeDlg?.close(); window.Wager?.open(); break;
       case 'sound': {
         const C = window.DuelFXControl; const a = C?.getAudio?.() || { sfx: true, music: true };

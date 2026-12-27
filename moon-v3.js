@@ -354,7 +354,7 @@ function updateGuide(){
    title=T('教學完成！','Tutorial Complete!');
    const playing=inBattle() && S.room.phase==='play';
    const bonus=G.reward?T('獲得 +'+G.reward+' 星石。','+'+G.reward+' Starstones. '):'';
-   text=bonus+(playing?T('戰鬥還在進行，繼續出牌擊敗魔物吧！','The battle continues. Play your cards to defeat the monster!'):T('你已經學會基本操作，繼續冒險吧！','You know the basics. Enjoy your adventure!'));
+   text=bonus+(playing?T('戰鬥還在進行，先打倒牠。打完回主畫面，有人要帶你認識其他地方。','The battle continues, so finish it first. Then head Home, where someone will show you around.'):T('你已經學會基本操作。回主畫面，有人要帶你認識其他地方。','You know the basics. Head Home, where someone will show you around.'));
    foot='<button type="button" class="mgNext" data-mg="next">'+(playing?T('繼續戰鬥','Continue Battle'):T('繼續冒險','Continue Adventure'))+'</button>';
  }
  const vis=targets.filter(visible);

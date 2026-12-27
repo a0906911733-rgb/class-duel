@@ -400,3 +400,28 @@ html[data-home=h] #v3Home:has(.hmTable) .dkMate.m0 b{left:calc(16.1% + 6px)}html
 .wPeek,.wCase{margin:7px 0 3px;font-size:15px;line-height:1.55;color:#efe8ff}.wCase{color:#ffe2a0;font-family:"Noto Serif TC","Songti TC",serif}
 @media (max-width:374px){.wDay{grid-template-columns:96px 1fr}.wDayPic .rIco{width:92px;height:92px}}
 #wagerDlg .wTabs{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:6px!important}#wagerDlg .wTabs button{padding:0 4px!important;min-width:0;white-space:nowrap}
+/* ---- guided tour ---- */
+#cdTour{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;pointer-events:none;z-index:2147483000;overflow:hidden;color:#fff}
+#cdTour[hidden]{display:none!important}
+#cdTour .tb{position:fixed;background:rgba(3,6,20,.74);pointer-events:auto}
+#cdTour .tHole{position:fixed;box-sizing:border-box;border:2px solid #ffe08a;border-radius:12px;animation:tGlow 1.2s ease-in-out infinite}
+@keyframes tGlow{0%,100%{box-shadow:0 0 0 3px #ffe08a44,0 0 16px 2px #ffd36a77}50%{box-shadow:0 0 0 6px #ffe08a66,0 0 30px 8px #ffd36aaa}}
+#cdTour .tCard{position:fixed;box-sizing:border-box;width:min(344px,calc(100vw - 16px));padding:12px 14px;border-radius:16px;border:1px solid #d9b66a;background:linear-gradient(170deg,#1d2850,#0d1430);box-shadow:0 14px 40px #000b;pointer-events:auto;text-align:left}
+#cdTour header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#cdTour .tFace{flex:0 0 44px;width:44px;height:44px;border-radius:50%;overflow:hidden;border:2px solid #d9b66a;background:#0a1026}
+#cdTour .tFace img,#cdTour .tFace .tBust{display:block;width:100%;height:100%;object-fit:cover}
+#cdTour .tWho{flex:1;min-width:0;font-weight:800;font-size:14px;color:#ffe9b8}
+#cdTour .tWho small{display:block;font-size:12px;font-weight:600;color:#b9c6ea}
+#cdTour .tCard strong{display:block;font-size:17px;margin-bottom:4px;color:#fff}
+#cdTour .tCard p{margin:0;font-size:15px;line-height:1.6;color:#e6ecff}
+#cdTour footer{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px}
+#cdTour footer em{font-style:normal;font-size:14px;font-weight:700;color:#ffe08a}
+#cdTour button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid #52639a;background:#17204a;color:#dfe7ff;font-size:14px;font-weight:700}
+#cdTour button.tGo{min-height:44px;padding:8px 22px;border:0;background:linear-gradient(#ffe6a3,#e2ad49);color:#2a1a02;font-size:15px}
+#tourHub .v3Panel{width:100%;box-sizing:border-box}#tourHub .v3PHead{width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;padding:12px 14px 12px 18px!important}#tourHub .v3PHead h2{font-size:23px!important}#tourHub .v3PBody{width:100%;box-sizing:border-box}
+#tourHub .tList{display:grid;gap:8px}
+#tourHub .tRowBtn{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;min-height:52px;padding:6px 14px;border-radius:12px;border:1px solid #45558c;background:#141c40;color:#fff;text-align:left}
+#tourHub .tRowBtn i{font-style:normal;font-size:20px}#tourHub .tRowBtn b{font-size:16px}#tourHub .tRowBtn small{font-size:13px;color:#ffe08a}
+#tourHub .tRowBtn.ok{border-color:#5d8a72}#tourHub .tRowBtn.ok small{color:#9fdcb8}
+@media(min-width:700px){#cdTour .tCard{width:400px}}
+@media(prefers-reduced-motion:reduce){#cdTour .tHole{animation:none}}
