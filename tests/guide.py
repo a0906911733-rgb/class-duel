@@ -28,7 +28,7 @@ with sync_playwright() as pw:
   wait(480)
  def maybe(s):
   if p.locator(s).first.is_visible():tap(s)
- tap('[data-v3sskip]')
+ tap('.cineSkip')
  tap('[data-v3iact=tut]')
  wait(700)
  maybe('.storySkip')

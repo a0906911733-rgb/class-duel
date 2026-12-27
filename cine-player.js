@@ -1,0 +1,84 @@
+'use strict';
+/* 影片播放器：把 cine.js 的畫面放進遊戲（關卡前後、賭桌、角色故事），開場則播 mp4。點一下跳到下一句，右上角可以整段跳過。 */
+window.CinePlayer = (() => {
+  const en = () => !!window.I18n?.isEn?.(), L = (z, e) => (en() ? e : z);
+  const cfg = () => window.V3Settings?.get?.() || {}, seen = (k) => { try { return localStorage.getItem('cd-film-' + k) === '1'; } catch { return false; } }, mark = (k) => { try { localStorage.setItem('cd-film-' + k, '1'); } catch { /* private mode */ } };
+  const S = window.CDScript; S.titles = Object.fromEntries((window.V3_HEROES_DATA || []).map((h) => [h.id, h.nameZh.split('・')[0]]));
+  // stage list, map and journal read titles from here
+  window.DuelStories = Object.fromEntries(S.stages.map((s, i) => [i, { title: { zh: s.t, en: s.t }, setting: { zh: '第一季', en: 'Season 1' }, art: { 1: 'bell', 2: 'lake', 3: 'hollow', 4: 'king' }[i], before: s.b, after: s.a }]));
+
+  // ---- sound ----
+  let ac = null, gain = null, loop = null; const buf = {};
+  async function sound(name) { if (!ac) return null; return (buf[name] ||= fetch('sfx/' + name + '.m4a').then((r) => r.arrayBuffer()).then((b) => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).catch(() => null)); }
+  const volume = () => { const c = cfg(); return c.muted ? 0 : (c.master ?? 80) / 100; };
+  function wake() { try { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); gain = ac.createGain(); gain.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); gain.gain.value = volume(); } catch { ac = null; } }
+  async function hit(name, v = 1) { const b = await sound(name); if (!b || !ac || ac.state !== 'running' || !el) return; const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = b; g.gain.value = v * (cfg().ui ?? 70) / 100; n.connect(g); g.connect(gain); n.start(); }
+  async function music() { const me = el, b = await sound('loop'); if (!b || !ac || el !== me || !me) return; const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = b; n.loop = true; g.gain.value = 0; g.gain.linearRampToValueAtTime((cfg().bgm ?? 60) / 100 * .8, ac.currentTime + .6); n.connect(g); g.connect(gain); n.start(); loop = { n, g }; }
+  function hush() { if (!loop) return; const { n, g } = loop; loop = null; try { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .12); n.stop(ac.currentTime + .7); } catch { /* already stopped */ } }
+  function cue(s) { if (s.k === 'title') { hit('boom', .7); hit('bell', .4); } else if (s.k === 'mob') { hit('growl', .9); } else if (s.k === 'memory') hit('shimmer', 1); else if (s.k === 'you') hit('boom', 1); else { hit('whoosh', .6); hit('hit', s.big ? .9 : .5); } }
+
+  let el = null, raf = 0, quality = 1;
+  function shell(html) {
+    const d = document.createElement('dialog'); d.id = 'cineDlg'; d.setAttribute('aria-label', L('劇情影片', 'Story film')); d.innerHTML = html + '<button type="button" class="cineSkip">' + L('跳過', 'Skip') + ' ▸▸</button>'; document.body.append(d); document.body.classList.add('readingStory'); d.showModal(); return d;
+  }
+  function close(d) { cancelAnimationFrame(raf); hush(); document.body.classList.remove('readingStory'); if (d.open) d.close(); d.remove(); if (el === d) el = null; }
+
+  async function play(film, done) {
+    if (el) return done?.(); wake();
+    const d = el = shell('<canvas></canvas><div class="cineDots" aria-hidden="true">' + film.shots.map(() => '<i><b></b></i>').join('') + '</div><div class="cineLive" aria-live="polite"></div>');
+    let over = false, time = 0, last = 0, at = -1, q = Math.max(.4, quality), slow = 0; const cv = d.querySelector('canvas'), c = cv.getContext('2d', { alpha: false }), dots = [...d.querySelectorAll('.cineDots b')], live = d.querySelector('.cineLive');
+    const end = () => { if (over) return; over = true; removeEventListener('resize', size); close(d); done?.(); };
+    const size = () => { const w = d.clientWidth || innerWidth, h = d.clientHeight || innerHeight, k = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1500000 / (w * h))) * q; cv.width = Math.round(w * k); cv.height = Math.round(h * k); };
+    const next = () => { const s = film.shots[at]; if (!s) return; const full = s.at + Math.min(s.d - .4, [...(s.text || '')].length * .045 + .5); if (time < full) time = full; else if (at === film.shots.length - 1) end(); else time = film.shots[at + 1].at; };
+    d.addEventListener('cancel', (e) => { e.preventDefault(); end(); });
+    d.addEventListener('click', (e) => { e.stopPropagation(); wake(); if (e.target.closest('.cineSkip')) end(); else next(); });
+    d.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('.cineSkip')) { e.preventDefault(); next(); } });
+    size(); addEventListener('resize', size); music();
+    await Promise.race([Promise.all(Cine.needs(film).map(Cine.load)), new Promise((r) => setTimeout(r, 6000))]); if (over) return;
+    const w = document.createElement('canvas'); w.width = 54; w.height = 96; const wc = w.getContext('2d'); for (const s of film.shots) Cine.render(wc, 54, 96, film, s.at + .5); // warm the caches so the first cut does not stutter
+    const still = cfg().reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tick = (now) => { if (over) return; const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; time += dt; slow = slow * .9 + dt * .1; if (slow > .042 && q > .45 && at >= 0) { q *= .78; quality = q; slow = 0; size(); } // slow phone: fewer pixels, same motion
+      let i = 0; while (i < film.shots.length - 1 && time >= film.shots[i + 1].at) i++; if (i !== at) { at = i; const s = film.shots[i]; live.textContent = (s.name || (typeof s.who === 'number' ? S.titles[s.who] : '') || '') + ' ' + (s.text || ''); cue(s); }
+      const s = film.shots[at]; dots.forEach((b, j) => { b.style.transform = 'scaleX(' + (j < at ? 1 : j > at ? 0 : Math.min(1, (time - s.at) / s.d)) + ')'; });
+      Cine.render(c, cv.width, cv.height, film, still ? s.at + s.d - .01 : time); if (time > film.dur + .5) return end(); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+  }
+  function opening(done) {
+    if (el) return done?.(); const quiet = volume() === 0;
+    const d = el = shell('<video playsinline preload="auto" src="film/opening.mp4?v=1"></video><button type="button" class="cineSound" hidden>🔊 ' + L('點一下開聲音', 'Tap for sound') + '</button>'), v = d.querySelector('video'), b = d.querySelector('.cineSound'); let over = false;
+    const end = () => { if (over) return; over = true; v.pause(); close(d); done?.(); }; v.volume = Math.max(0, Math.min(1, volume())); v.muted = quiet;
+    v.addEventListener('ended', end); v.addEventListener('error', end); d.addEventListener('cancel', (e) => { e.preventDefault(); end(); });
+    d.addEventListener('click', (e) => { e.stopPropagation(); if (e.target.closest('.cineSkip')) return end(); if (v.paused) v.play().catch(() => {}); else if (v.muted && !quiet) { v.muted = false; v.currentTime = 0; } b.hidden = true; });
+    v.play().catch(() => { v.muted = true; b.hidden = quiet; v.play().catch(() => {}); });
+  }
+
+  // ---- table rivals ----
+  function duel(a, b) {
+    const i = S.duels.findIndex((d) => (d.a.includes(a) && d.b.includes(b)) || (d.a.includes(b) && d.b.includes(a))); return i < 0 || seen('duel' + i) ? null : i;
+  }
+  const playDuel = (i, done) => { mark('duel' + i); play(Cine.duelFilm(S.duels[i]), done); };
+
+  // ---- hero stories ----
+  const NEED = [10, 20, 30];
+  function heroHtml(id, lv, owned) {
+    const st = S.heroes[id]; if (!st) return '';
+    return '<section class="cineHero"><h3>' + L('角色故事', 'Character story') + (S.names[id] ? '：' + S.names[id] : '') + '</h3><div class="cineCards">' + [0, 1, 2].map((k) => { const plot = k === 2 && st[3], ok = owned && lv >= NEED[k] && !plot; return '<button type="button" data-film="h' + id + '-' + k + '"' + (ok ? '' : ' disabled') + ' style="--i:url(bust-' + id + '.webp)"><b>' + [L('他的說法', 'The claim'), L('露出破綻', 'The crack'), L('說出實話', 'The truth')][k] + '</b><small>' + (ok ? '▶ ' + L('播放', 'Play') : plot ? L('主線第 50 章後', 'After chapter 50') : 'Lv.' + NEED[k]) + '</small></button>'; }).join('') + '</div></section>';
+  }
+
+  // ---- film library ----
+  let lib = null;
+  function library() {
+    const j = window.ClassDuelV3?.me?.()?.journey || window.S?.me?.journey || { open: 0, score: {} }, area = (n) => (window.I18n ? I18n.areaName(n, Duel.stages[n * 5].area) : Duel.stages[n * 5].area);
+    if (!lib) { lib = document.createElement('dialog'); lib.id = 'cineLib'; lib.className = 'v3Dlg'; lib.addEventListener('click', (e) => { if (e.target === lib || e.target.closest('[data-x]')) lib.close(); }); document.body.append(lib); }
+    lib.innerHTML = '<div class="v3Panel v3Wide"><div class="v3PanelHead"><h2>' + L('劇情影片', 'Story films') + '</h2><button type="button" class="v3Close" data-x aria-label="' + L('關閉', 'Close') + '">✕</button></div><div class="v3PanelBody">' +
+      '<button type="button" class="cineBig" data-film="opening"><b>' + L('開場預告', 'Trailer') + '</b><small>▶ ' + L('新郎不見了', 'The groom is gone') + '</small></button>' +
+      [0, 1, 2, 3, 4].map((n) => '<h3>' + L('第 ' + (n + 1) + ' 集　', 'Episode ' + (n + 1) + ' · ') + area(n) + '</h3><div class="cineRows">' + [0, 1, 2, 3, 4].map((k) => { const i = n * 5 + k, open = i <= j.open, won = !!j.score[i]; return '<div class="cineRow' + (open ? '' : ' off') + '"><span><small>' + (n + 1) + '-' + (k + 1) + '</small><b>' + (open ? S.stages[i].t : '？？？') + '</b></span><button type="button" data-film="s' + i + '-before"' + (open ? '' : ' disabled') + '>' + L('開打前', 'Before') + '</button><button type="button" data-film="s' + i + '-after"' + (won ? '' : ' disabled') + '>' + L('打贏後', 'After') + '</button></div>'; }).join('') + '</div>').join('') +
+      '<h3>' + L('賭桌恩怨', 'Table feuds') + '</h3><div class="cineRows">' + S.duels.map((d, i) => { const ok = seen('duel' + i), nm = (l) => l.map((x) => S.names[x] || S.titles[x]).join(L('、', ', ')); return '<div class="cineRow' + (ok ? '' : ' off') + '"><span><b>' + (ok ? nm(d.a) + L(' 對 ', ' vs ') + nm(d.b) : L('在賭桌遇到仇人就會解鎖', 'Meet a rival at the table')) + '</b></span>' + (ok ? '<button type="button" data-film="d' + i + '">▶</button>' : '') + '</div>'; }).join('') + '</div></div></div>';
+    if (!lib.open) lib.showModal();
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('[data-film]'); if (!b || b.disabled) return; e.preventDefault(); const k = b.dataset.film, m = k.match(/^([hsd])(\d+)(?:-(\w+))?$/);
+    if (k === 'opening') opening(); else if (m[1] === 'h') play(Cine.heroFilm(+m[2], +m[3])); else if (m[1] === 's') play(Cine.stageFilm(+m[2], m[3])); else play(Cine.duelFilm(S.duels[+m[2]]));
+  });
+  return { play, opening, duel, playDuel, heroHtml, library, isOpen: () => !!el };
+})();

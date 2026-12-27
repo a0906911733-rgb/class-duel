@@ -238,7 +238,7 @@
     const lg = getLang();
     const nm = hero ? (window.V3Heroes ? window.V3Heroes.heroDisplayName(starterId) : (lg === 'en' ? hero.nameEn : hero.nameZh)) : 'Vanguard Fighter';
     const quote = (lg === 'zh-Hant' || lg === 'zh-Hans')
-      ? (hero?.lines?.intro || '')
+      ? (window.CDScript?.heroes?.[starterId]?.[0] || hero?.lines?.intro || '')
       : (lg === 'ja'
           ? ('私は' + nm + '。砕かれた月の下で、共に戦おう！')
           : lg === 'ko'
@@ -249,7 +249,7 @@
         '<div class="v3PanelHead"><h2>⚔️ ' + esc(t('storyHeroIntroTitle')) + '</h2><button type="button" class="v3Close" data-v3ix>✕</button></div>' +
         '<div class="v3PanelBody v3IntroBody">' +
           '<div class="v3IntroArt">' + port + '</div>' +
-          '<h3>' + esc(nm) + '</h3>' +
+          '<h3>' + esc(nm + (lg.startsWith('zh') && window.CDScript?.names?.[starterId] ? '・' + window.CDScript.names[starterId] : '')) + '</h3>' +
           '<p class="v3Quote">' + esc(quote) + '</p>' +
           '<div class="v3BtnCol">' +
             '<button type="button" class="v3Gold" data-v3iact="tut">⚔️ ' + esc(t('storyStartTutBattle')) + '</button>' +
@@ -279,6 +279,11 @@
   }
 
   function play(chapterId, opts = {}) {
+    if (window.CinePlayer) {
+      try { window.MoonGuideUpdate?.(); } catch (_) {}
+      CinePlayer.opening(async () => { await markWatched('prologue'); try { window.MoonGuideUpdate?.(); } catch (_) {} if (opts.isOnboarding) showHeroIntroModal(); opts.onComplete?.({ skipped: false }); });
+      return;
+    }
     const ch = BY_ID.get(chapterId) || CHAPTERS[0];
     if (!ch) return;
     closePlayer();
@@ -595,6 +600,7 @@
   }
 
   function openArchive() {
+    if (window.CinePlayer) return CinePlayer.library();
     const dlg = ensureArchiveDlg();
     const m = getMe();
     const watched = m?.story?.watched || {};
@@ -672,6 +678,6 @@
     openPromptsInspector,
     launchLinkedBattle,
     checkFirstTimeOpening,
-    isOpen: () => !!overlay,
+    isOpen: () => !!overlay || !!window.CinePlayer?.isOpen(),
   };
 })();

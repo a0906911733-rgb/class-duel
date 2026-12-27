@@ -110,7 +110,7 @@ window.Wager = (() => {
   async function begin(practice) {
     const before = S.room?.id;
     await act('wagerStart', { opp, stake, cl: hero0 ?? hero(), practice });
-    if (S.room && S.room.id !== before) dlg.close(); else paint(true);
+    if (S.room && S.room.id !== before) { dlg.close(); const w = S.room.wager, i = window.CinePlayer?.duel(S.room.game.p[0].cl, w.opp.hero); if (i != null) CinePlayer.playDuel(i); } else paint(true);
   }
   async function onClick(e) {
     if (e.target === dlg) { dlg.close(); return; }

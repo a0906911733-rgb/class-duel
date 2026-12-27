@@ -4,7 +4,7 @@ window.StoryPlayer=(()=>{
  const sessionSeen=new Set(),low=matchMedia('(prefers-reduced-motion: reduce)');
  const book=()=>window.DuelStories||{};
  const has=(id,part='before')=>!!book()[id]?.[part]?.length;
- const storageKey=(id,part)=>'cd-story-v1-'+id+'-'+part;
+ const storageKey=(id,part)=>'cd-story-v2-'+id+'-'+part;
  let active=null,scheduled,guard=0;
  function seen(id,part){
    const key=storageKey(id,part);
@@ -34,6 +34,7 @@ window.StoryPlayer=(()=>{
    if(active)return;
    if(!has(id,part)||!replay&&seen(id,part))return done?.();
    clearTimeout(scheduled);
+   if(window.CinePlayer){active={};return CinePlayer.play(Cine.stageFilm(id,part),()=>{active=null;if(!replay)remember(id,part);guard=performance.now()+300;done?.()})}
    const info=book()[id],loc=v=>window.DuelStoryText?DuelStoryText.loc(v):(typeof v==='string'?v:''),lines=info[part].map(l=>({...l,who:loc(l.who),text:loc(l.text)})),el=document.createElement('dialog');
    el.id='episode';el.setAttribute('aria-labelledby','sceneTitle');el.dataset.part=part;
    if(info.art)el.dataset.scene=info.art;

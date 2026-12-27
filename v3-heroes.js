@@ -763,9 +763,10 @@
       '</div>' : '') +
       '<h3>' + esc(t('signatureWeapon')) + ': ' + esc(sigW ? (isEn() ? sigW.nameEn : sigW.nameZh) : h.signatureWeaponId) + '</h3>' +
       (sigW ? '<p class="v3Note">' + esc(isEn() ? sigW.exclusivePassive.descEn : sigW.exclusivePassive.descZh) + '</p>' : '') +
-      '<div class="v3LoreBox"><p class="v3Lore">' + esc(localizedLore(h)) + '</p><p class="v3Quote">' + esc(localizedIntro(h)) + '</p></div>';
+      (window.CinePlayer?.heroHtml(h.id, p.lv, has) || '') +
+      (window.CDScript?.heroes?.[h.id] ? '' : '<div class="v3LoreBox"><p class="v3Lore">' + esc(localizedLore(h)) + '</p><p class="v3Quote">' + esc(localizedIntro(h)) + '</p></div>');
 
-    showModal(esc(heroDisplayName(h.id)), html, (dlg) => {
+    showModal(esc(heroDisplayName(h.id) + (!isEn() && window.CDScript?.names?.[h.id] ? '・' + window.CDScript.names[h.id] : '').replace(/^・(露娜|阿爾忒|索倫)$/, '')), html, (dlg) => {
       dlg.querySelectorAll('[data-v3back]').forEach((b) => b.addEventListener('click', () => openRosterModal(true)));
       dlg.querySelectorAll('[data-v3skidx]').forEach((b) => b.addEventListener('click', () => {
         expandedSkillIdx = Number(b.dataset.v3skidx) || 0;

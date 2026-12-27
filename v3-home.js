@@ -195,7 +195,7 @@
         '<div class="v3Hero' + (eqSkin ? ' hasSkin' : '') + '" data-v3h="taphero" role="img" aria-label="' + esc(heroName(id)) + '"><span class="v3Float"><span class="v3Breath"' + heroSkinStyle + '>' + artHtml(id) + '<i class="v3Shim" aria-hidden="true"></i></span></span><span class="v3Shadow" aria-hidden="true"></span></div>' +
         '<div class="v3Sparks" aria-hidden="true">' + Array.from({ length: 8 }, (_, i) => '<i style="--i:' + i + '"></i>').join('') + '</div>' +
         '<div class="v3Quote" role="status" aria-live="polite"></div>' +
-        '<div class="v3HeroTag"><small>' + esc(heroTag(id)) + (m.owned?.includes(id) ? ' · ' + t('lv') + ' ' + heroLv(id) : '') + '</small><b>' + esc(heroName(id)) + '</b></div>' +
+        '<div class="v3HeroTag"><small>' + esc((!isEn() && window.CDScript?.names?.[id] ? window.CDScript.names[id] + ' · ' : '') + heroTag(id)) + (m.owned?.includes(id) ? ' · ' + t('lv') + ' ' + heroLv(id) : '') + '</small><b>' + esc(heroName(id)) + '</b></div>' +
         heroX + tableHtml +
         '<div class="v3StageCta"><span class="hmStage"><small>' + esc(isEn() ? 'Next stage' : '下一關') + '</small><b>' + stageStr + ' ' + esc(stageName) + '</b><i class="hmBar"><i style="width:' + Math.round((m.journey?.open || 0) / 25 * 100) + '%"></i></i></span>' +
           (free
