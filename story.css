@@ -235,3 +235,40 @@ button.chapterShelf{width:100%;max-width:920px;margin:14px auto 0;padding:10px 1
  .moonPrologue small{letter-spacing:.14em;font-size:13px}
  .moonPrologue>div{padding-inline:10px}
 }
+
+/* Chapter skies and the witness portrait. */
+#episode[data-region="1"]{--x:0%;--y:0%;--tint:#18365e}
+#episode[data-region="2"]{--x:100%;--y:0%;--tint:#441506}
+#episode[data-region="3"]{--x:0%;--y:100%;--tint:#2e1043}
+#episode[data-region="4"]{--x:100%;--y:100%;--tint:#4c1119}
+#episode[data-region] .storySky{
+ overflow:hidden;background:linear-gradient(#060920,var(--tint,#15304d) 50%,#061126)
+}
+#episode[data-region] .storySky:before{
+ content:"";position:absolute;width:max(104vw,85dvh);aspect-ratio:1;
+ top:45%;left:50%;transform:translate(-50%,-50%);
+ background:url(regions.webp) var(--x) var(--y)/200% 200%;
+ mask-image:linear-gradient(transparent,#000 16% 84%,transparent)
+}
+#episode[data-region="memory"] .storySky:before{
+ background:url(traveler.webp) center/cover;width:min(114vw,91dvh);top:52%
+}
+#episode[data-region] .storySky:after{background:linear-gradient(#020919ed,transparent 40%,#04122526 55%,#040b1c)}
+#episode[data-region="memory"] .storyTitle h2{font-size:clamp(21px,5vw,30px)}
+.cd-notes header{display:flex;align-items:center;gap:16px;background:linear-gradient(115deg,#213757,#0c132b);border:1px solid #bba276;border-radius:14px;overflow:hidden}
+.cd-notes header img{width:32%;max-width:132px}
+.cd-notes header h3{margin:6px 0}
+.cd-notes nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0}
+.cd-notes nav button{min-width:0;padding:4px 0;font-size:13px;min-height:44px}
+.cd-notes nav .active{color:#ffe4a7;border-color:#e9bf78;background:#47332e}
+.cd-notes article{border-top:1px solid #96774c77;padding:14px 0}
+.cd-notes article b{color:#ffdc99}
+.cd-notes p{color:#d3e4fc;line-height:1.6;margin:10px 0}
+.cd-notes .two{margin-top:8px}
+#root #f2.cd-taint .frame{outline:3px solid #ab4fe7;outline-offset:-4px}
+#root #f2.cd-taint .frame:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse,transparent 40%,#a207bcaa)}
+#root #f2 .cd-whisper{color:#ffdf98;font-size:13px}
+@keyframes cd-release{from{filter:brightness(1.7) drop-shadow(0 0 22px #82faff)}to{filter:none}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.v3-reduced-motion) #root #f2.cd-clear .frame,body:not(.v3-reduced-motion) #episode[data-part="after"] .storySky{animation:cd-release 1.35s ease-out}
+}

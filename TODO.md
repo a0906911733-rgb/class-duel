@@ -56,3 +56,8 @@ Codex 和 Claude 共用。做完一步就打勾，並在底下寫一行：做了
 - [x] 1-1 至 1-5 中英戰前、戰後對話串聯救人、失憶與凍原追查（story.js）。保留五枚月核，動畫回顧中的其他劇本標為平行故事。
 - [x] 教學由同行英雄接入戰前劇情，未解鎖的動畫關聯戰鬥改開地圖（v3-story-player.js、v3-i18n.js）。調整單人對戰與首關提示（adventure.js、cd-layout.css、moonlight.css、index.html）。
 - 測試方式為 python3 tests/guide.py results/guide（先建立 results 目錄，可用 CHROMIUM 指定瀏覽器），確認三種視窗、教學出牌與獎勵。舊存檔已讀內容可從關卡回顧重看。
+
+## 五章調查筆記與月之記憶（Codex）
+- [x] 延續第一章，補上 2-1 至 5-5 中英文戰前與戰後故事、五段首領記憶與半血台詞。沿用五枚月核的戰役設定，100 章細綱未接入。檔案為 story.js、story-view.js、story.css、regions.webp、traveler.webp。
+- [x] 從動畫回顧及地圖進入調查筆記。使用原有通關紀錄，加入結伴劇情、污染與淨化光效。檔案為 adventure.js、v3-story-player.js、index.html。
+- 檢查方式為 python3 tests/memories.py results/memories 及 python3 tests/guide.py results/guide，可用 CHROMIUM 指定瀏覽器。另用 tests/battle-show.py 對照第一章分支。筆記測試使用模擬通關資料。

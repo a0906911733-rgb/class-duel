@@ -36,7 +36,7 @@ window.DuelStories = {
       {"who": {"zh": "旁白", "en": "Narrator"}, "text": {"zh": "史萊姆群正吞沒發光的星石。再不趕走牠們，你唯一的記憶線索就要消失了。", "en": "Slimes close over the glowing stone. Drive them back before your only clue to the past disappears."}}
     ],
     after:[
-      {"who": {"zh": "旁白", "en": "Narrator"}, "text": {"zh": "水面映出王城尖塔。你把一枚軍徽塞進守鐘人手裡，身後站著戴王冠的人。", "en": "The water shows the royal spire. You press a crest into the keeper’s palm. A crowned figure stands behind you."}},
+      {"who": {"zh": "旁白", "en": "Narrator"}, "text": {"zh": "水面映出王城尖塔。你把半枚軍徽塞進守鐘人手裡，身後站著戴王冠的人。", "en": "The water shows the royal spire. You press half a crest into the keeper’s palm. A crowned figure stands behind you."}},
       {"who": {"zh": "守鐘人", "en": "Bell Keeper"}, "text": {"zh": "我不記得見過你……可這枚軍徽一直在我口袋裡。上頭刻著遠征隊的路標。", "en": "I don’t remember you… but that crest is in my pocket. It bears the expedition’s trail mark."}}
     ]
   },
@@ -66,64 +66,53 @@ window.DuelStories = {
       {who:{zh:'陌生的聲音',en:'Unknown voice'},text:{zh:'碎片裡傳來一聲耳語。「你答應過我……不要讓他們把月亮拼回去。」',en:'A whisper rises from the shard. “You promised me… Don’t let them put the moon back together.”'}},
       {"who": {"zh": "你", "en": "You"}, "text": {"zh": "我的遠征隊？……先去凍原找人。在查清那十秒發生了什麼之前，我不會把月核交給任何人。", "en": "My expedition? I’ll find them in the north. Until I know what happened in those ten seconds, the core stays with me."}}
     ]
-  },
-  9:{
-    title:{zh:'凍住的軍徽',en:'The Frozen Crest'},
-    setting:{zh:'第二章 · 首領',en:'Chapter II · Boss'},
-    before:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'霜牙狼王伏在冰層之下，身下壓著第二枚月核。',en:'The Frostfang Wolf King lies upon the ice, the second Mooncore pinned beneath it.'}},
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'牠頸間的冰晶裡，封著一枚王都軍徽。',en:'Frozen in the crystal at its throat is a royal army crest.'}},
-      {who:{zh:'宮廷魔法師',en:'Court Mage'},side:'left',face:'mage',text:{zh:'上一支遠征隊的徽記……他們從未回到王都。',en:'The mark of the last expedition… They never returned to the capital.'}}
-    ],
-    after:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'冰層裂開，露出一面凍結的旗幟，旗上寫著：「奉王座之命，回收。」',en:'The ice splits, revealing a frozen banner: "By order of the throne: recover."'}},
-      {who:{zh:'下班騎士',en:'Off-duty Knight'},side:'left',face:'knight',text:{zh:'他們不是來拯救這裡的。',en:'They did not come here to save anything.'}},
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'灰燼礦坑的深處，傳來第三枚月核的脈動。',en:'Deep in the Ashen Mine, the third Mooncore begins to pulse.'}}
-    ]
-  },
-  14:{
-    title:{zh:'熔爐中的序號',en:'Serials in the Forge'},
-    setting:{zh:'第三章 · 首領',en:'Chapter III · Boss'},
-    before:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'熔岩巨像守著礦坑最深的熔爐，胸口嵌著第三枚月核。',en:'The Lava Golem guards the mine’s deepest forge, the third Mooncore set into its chest.'}},
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'爐壁上排列著數十個煉金序號，每一個都被劃去。',en:'Dozens of alchemical serials line the forge walls. Every one is struck through.'}},
-      {who:{zh:'宮廷魔法師',en:'Court Mage'},side:'left',face:'mage',text:{zh:'這些序號……和我腰間星石上的一樣。',en:'These serials… match the one on the Starstone at my belt.'}}
-    ],
-    after:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'巨像崩解，爐底露出一份燒焦的名冊：「召喚名冊 · 第三次」。',en:'The golem crumbles. Beneath the forge lies a scorched ledger: "Summoning Roll · Third."'}},
-      {who:{zh:'下班騎士',en:'Off-duty Knight'},side:'left',face:'knight',text:{zh:'第三次……那我們，是第幾次？',en:'Third… Then which attempt are we?'}},
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'名冊最後一頁，被蛛絲封住了。',en:'The ledger’s final page is sealed shut with spider silk.'}}
-    ]
-  },
-  19:{
-    title:{zh:'被織住的十秒',en:'Ten Seconds in Silk'},
-    setting:{zh:'第四章 · 首領',en:'Chapter IV · Boss'},
-    before:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'幽絲洞窟的頂端，毒蛛女王懸在第四枚月核織成的網中。',en:'At the cavern’s crown, the Venom Spider Queen hangs in a web spun around the fourth Mooncore.'}},
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'每一根絲線上，都纏著一小段發光的記憶。',en:'Every thread holds a small, glowing fragment of memory.'}},
-      {who:{zh:'宮廷魔法師',en:'Court Mage'},side:'left',face:'mage',text:{zh:'全城失去的那十秒……原來被藏在這裡。',en:'The ten seconds the city lost… They were hidden here.'}}
-    ],
-    after:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'蛛網斷裂，記憶如螢火般升起：尖塔之上，一名戴冠者舉起了手。',en:'The web snaps and memories rise like fireflies: atop the spire, a crowned figure raises a hand.'}},
-      {who:{zh:'下班騎士',en:'Off-duty Knight'},side:'left',face:'knight',text:{zh:'然後，另一道光從天而降——不，是從更深的地方。',en:'Then another light falls from the sky—no. From somewhere far deeper.'}},
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'龍焰之巔上，最後一枚月核正在燃燒。',en:'On Dragonfire Peak, the final Mooncore is burning.'}}
-    ]
-  },
-  24:{
-    title:{zh:'古龍的最後一句話',en:'The Dragon’s Last Words'},
-    setting:{zh:'第五章 · 首領',en:'Chapter V · Boss'},
-    before:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'赤焰古龍盤踞在最後一枚月核上，胸口烙著王都的徽記。',en:'The Ancient Flame Dragon coils upon the last Mooncore, the royal crest branded into its chest.'}},
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'牠曾是封印的看守者。直到那一夜，王座命令牠沉默。',en:'Once it kept the seal. Until the night the throne commanded it to be silent.'}},
-      {who:{zh:'宮廷魔法師',en:'Court Mage'},side:'left',face:'mage',text:{zh:'如果碎片回到王座……封印會重新合上嗎？',en:'If the shards return to the throne… will the seal close again?'}}
-    ],
-    after:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'古龍倒下前低語：「你們不是第一次把碎片送回去。」',en:'As it falls, the dragon whispers: "You are not the first to carry the shards back."'}},
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'五枚月核在你掌中同時亮起，指向南方——王城尖塔。',en:'The five Mooncores flare together in your palm, pointing south—to the royal spire.'}},
-      {who:{zh:'下班騎士',en:'Off-duty Knight'},side:'left',face:'knight',text:{zh:'我們是在拯救世界，還是在重蹈覆轍？',en:'Are we saving the world, or repeating an old mistake?'}}
-    ]
   }
 };
 window.DuelStoryText = {
   loc(v){ return v && typeof v === 'object' ? ((window.I18n && I18n.isEn()) ? (v.en ?? v.zh) : (v.zh ?? v.en)) : (v ?? ''); }
 };
+
+// The five campaign regions share the same zero-based indices as the battle map.
+(()=>{
+  const pair=(zh,en)=>({zh,en});
+  const line=(zh,en,who=pair('旁白','Narrator'))=>({who,text:pair(zh,en)});
+  const regions=[pair('第二章 · 凍原小徑','II · Frost Trail'),pair('第三章 · 灰燼礦坑','III · Ashen Mine'),pair('第四章 · 幽絲洞窟','IV · Gossamer Caves'),pair('第五章 · 龍焰之巔','V · Dragonfire Summit')];
+  // Title, before, after (Traditional Chinese and English for each).
+  const episodes=[
+    ["雪中的回信", "A reply in snow", "斥候帶你到了凍原，雪狐卻叼起他的信袋往冰河拖。你得在冰面裂開前奪回信袋。", "The scout leads you north. A fox drags his satchel across cracking ice. Get it back before it sinks.", "信裡只有一枚凍硬的哨子。背面刻著「隊長，吹兩短一長」。", "Inside is a frozen whistle. Engraved on it are the words “Captain, two short notes and a long one.”"],
+    ["隔冰之聲", "Under the ice", "哨音引來冰晶蝠。牠們的尖鳴蓋過冰下的敲擊聲。趕走牠們，聽清回訊。", "Crystal bats drown out a tapping beneath the ice. Drive them off and listen.", "兩短一長。你循聲掃開積雪，露出一扇堵死的救生門。", "Two short, one long. You brush snow off a jammed rescue hatch."],
+    ["最後一盞燈", "The last lamp", "冰原熊撞翻了吊架。先引開牠，才能轉動絞盤，救出門下的人。", "A bear has toppled the hoist. Draw it away so the crew can crank the hatch open.", "獲救的老兵抓住你的衣袖。「隊長，你又回來了。上次你走後，狼群就守住了軍旗。」", "A rescued veteran grabs your sleeve. “Captain, you came back. Wolves have guarded our banner since you left.”"],
+    ["守旗者", "The standard bearers", "霜牙狼群圍住傷兵。你吹響銅哨，把牠們引離救生門。", "Frostfang wolves surround the wounded. You whistle to draw them away from the hatch.", "狼群退到旗旁，竟然排成遠征隊的護衛陣形。狼王頸間閃著一枚軍徽。", "The pack falls back into expedition guard formation. A crest gleams at the wolf king’s throat."],
+    ["冰封的命令", "Orders under ice", "第二枚月核正把救生門凍死。狼王咬住纜繩不放，你只能先逼牠鬆口。", "The second core is freezing the hatch shut. Force the wolf king to release the rescue cable.", "取下月核，冰層裂開。「奉王座之命，回收。」旗角另有一行你的字跡。「查灰燼礦坑的熔爐。」", "The core comes free. Beneath the ice the banner reads “Recover by royal order.” Your handwriting adds “Search the Ashen Mine furnace.”"],
+    ["火線", "The fuse", "老兵帶你抵達礦坑。火鼠沿著火藥線往礦工的避難所竄去。截住牠們，讓老兵剪斷引線。", "The veteran guides you to the mine. Fire rats race along a fuse toward the miners’ shelter. Hold them off while the veteran cuts it.", "引線盡頭沒有炸藥，只有一箱待銷毀的軍徽。每枚都刻著同一個號碼。", "The fuse leads to a crate of crests marked for destruction. Every one bears the same number."],
+    ["冷卻渠", "Coolant channel", "熔岩蟲堵住水渠。再不疏通，軍徽上的鑄字就要熔掉了。", "Lava worms clog the sluice. Clear them before the inscriptions melt.", "冷水澆下，徽背浮出第二層字。「召喚批次」。號碼記的是批次，那人名在哪裡？", "Cold water reveals a second engraving. “Summoning batch.” If the number marks a batch, where are the names?"],
+    ["偷走名字的人", "The name thief", "哥布林抱著刻名銅版往爐口跑。你橫劍擋住牠的去路。", "A goblin runs for the furnace with a nameplate. Block its path.", "「我是怕他們再用它叫你回來！」牠把銅版翻過來。你的名字被刮了三遍。", "“I can’t let them call you back again!” It turns the plate over. Your name has been scratched out three times."],
+    ["第三道刻痕", "The third cut", "爆裂石怪把銅版當成引火石。打落牠手裡的火星，保住最後一道刻痕。", "A blast golem strikes sparks off the plate. Disarm it to save the last inscription.", "刻痕是你慣用的反手刀法。你曾親手刮掉自己的名字。爐底還壓著一張紙。", "The cut matches your backhand stroke. You erased your own name. A page lies trapped under the furnace."],
+    ["灰燼名冊", "The ash ledger", "熔岩巨像舉起第三枚月核，準備焚毀整座工坊。壓制它，讓礦工撤離。", "The magma colossus lifts the third core to burn the workshop. Hold it back while the miners escape.", "你取回月核，撿起「第三次召喚名冊」。最後一欄寫著「記憶寄存處，幽絲洞窟」。", "You recover the core and the Third Summoning Roll. Its last column reads “Memories held in the Gossamer Caves.”"],
+    ["啞鈴", "A silent bell", "獲救的礦工帶你找到洞口。洞口掛著一串無舌鈴。毒蝙蝠衝向帶路的礦工，護住他手中的解毒燈。", "The rescued miner leads you past silent bells. Venom bats dive. Shield the miner’s antidote lamp.", "燈光穿過鈴孔，照出一條銀絲。你碰了碰它，耳邊竟響起第十三聲鐘。", "Lamplight through the bells reveals a silver thread. One touch and you hear the thirteenth toll."],
+    ["會痛的線", "A thread that hurts", "洞穴蜘蛛正在剪斷銀絲。每斷一根，老兵就忘掉一名同伴。攔住牠們！", "Cave spiders cut the threads. With each cut the veteran forgets a comrade. Stop them!", "你接回一根線。老兵哭著喊出妹妹的名字。記憶還在網裡。", "You tie a strand together. The veteran sobs his sister’s name. The web still holds the memories."],
+    ["影子的口供", "The shadow speaks", "影蛛披著你的影子，命令老兵割網。擊散幻影，別讓他動刀。", "A shadow spider wears your shape and orders the veteran to cut the web. Break the illusion before he obeys.", "幻影散去，命令卻還在重複。老兵說：「這是你那晚親口說的。」", "The illusion fades. The order keeps repeating. “Those were your words that night,” says the veteran."],
+    ["繭中人", "Inside the cocoon", "繭繞屍骸被黑絲牽動，正用斷劍割網。斬斷操縱它的絲線。", "Black strands jerk a wrapped corpse into sawing through the web. Sever its puppet strings.", "屍骸掌中攥著你的半枚軍徽。另一半的斷口，正好吻合守鐘人那枚。", "The hand holds half your crest. Its torn edge matches the bell keeper’s half."],
+    ["被藏起來的十秒", "Ten hidden seconds", "毒蛛女王將第四枚月核裹進網心。絲線開始勒緊活人，先救出繭裡的人。", "The spider queen seals the fourth core into her web. The strands tighten around living captives. Free them.", "月核鬆脫。十秒記憶浮現，戴冠者站在塔頂，光從腳下升起。畫面邊緣有一隻龍眼。", "The core falls loose. Ten seconds surface. Light rises beneath a crowned figure on the spire. A dragon’s eye watches from the edge."],
+    ["逆流的火", "Fire against the wind", "村民認出龍眼，帶你趕往龍焰之巔。山間索橋著火了。火蜥蜴纏著橋索，趕走牠們，讓獲救的村民下山。", "The villagers recognize the eye and lead you up Dragonfire Summit. The bridge burns. Drive fire lizards off the ropes so the freed villagers can cross.", "火焰逆風指向山巔。你看見那隻龍眼再次眨動，和記憶裡一模一樣。", "Flames lean uphill against the wind. The eye on the summit blinks exactly as it did in the memory."],
+    ["拒絕通行", "No passage", "龍人兵認出軍徽，舉矛封路。「上次你奉命帶走月核。這次呢？」你收劍，用劍鞘格開長矛。", "A dragon soldier bars the path. “Last time you came for the cores. And now?” Parry the spear with your scabbard.", "「我要找回那十秒。」士兵讓路，交給你一片記錄誓言的龍鱗。", "“I want those ten seconds back.” The soldier steps aside and gives you a scale that records oaths."],
+    ["被奪走的誓言", "The stolen oath", "熔岩鷹叼走龍鱗，飛向熔池。逼牠降低高度，接住掉落的鱗片。", "A lava hawk snatches the scale and dives toward molten rock. Force it lower and catch the scale.", "你的聲音從鱗片裡傳出。「若我忘了，就讓我每一次都重新選。」", "Your own voice rises from the scale. “If I forget, let me choose again. Every time.”"],
+    ["最後一道門", "The last gate", "龍之守衛把老兵擋在噴火口。你用軍徽引開守衛，替他爭取脫身的時間。", "A dragon guard traps the veteran over a fire vent. Distract it with the crest so he can escape.", "守衛放下兵器。「你終於先救人了。前兩次，你都先去拿月核。」", "The guard lowers its blade. “You saved him first this time. Twice before, you went straight for the core.”"],
+    ["第三次選擇", "The third choice", "第五枚月核烙進古龍胸口，王室印記正逼牠焚村。擊破印記，讓牠能自己開口。", "The fifth core burns in the dragon’s chest. A royal brand compels it to burn the village. Break the brand so it can speak.", "「你們不是第一次把碎片送回去。」五核指向王城。你把它們分交同伴。「這次，讓證人一起回去。」", "“You’ve returned the shards before.” Five cores point to the capital. You divide them among your allies. “This time the witnesses come too.”"]
+  ];
+  episodes.forEach(([title,en,intro,start,ending,end],i)=>{
+    DuelStories[i+5]={title:pair(title,en),setting:regions[Math.floor(i/5)],before:[line(intro,start)],after:[line(ending,end)]};
+  });
+  const memories=[
+    ['別把它交回去。','Keep it from the throne.','一隻沾滿墨水的手把半枚軍徽交給守鐘人。','An ink-stained hand passes half a crest to the keeper.','我認得那道疤。那是我的手。','I know that scar. That hand is mine.'],
+    ['聽，兩短一長。','Listen. Two short, one long.','雪地裡，你吹響撤退的哨音。狼群轉身護住傷員。','You whistle a retreat in the snow. Wolves turn to shield the injured.','我下令撤退，誰又下令回收？','I ordered a retreat. Who ordered recovery?'],
+    ['這是第三次了。','This is the third time.','爐火裡，三張名冊疊在一起。三次簽名都出自你手。','Firelight reveals three rolls. All three signatures are yours.','每次回來，我都得重新認識自己嗎？','Must I learn who I am each time I return?'],
+    ['看清楚，誰在拉線？','Who pulls the strings?','塔頂的人舉起雙手，手腕也纏著絲線。光從塔底射向月亮。','The crowned figure raises both hands. Threads bind both wrists. Light shoots up from below.','王冠證明了有人在場，卻不能證明是誰動手。','The crown places someone there. It cannot prove who fired.'],
+    ['你還記得誓言嗎？','Remember your oath?','前兩次，你把五核放回塔座。每次亮光過後，所有證人都忘了那一夜。','Twice you set five cores into the tower. Each flash erased that night from every witness.','第三次，我親手刮掉名字，讓王宮無法再召我回塔。這次我要帶著證詞回王城，查出誰啟動了塔。','The third time I erased my name so the palace could never summon me back. Now I’ll take the testimony to the capital and find who activated the tower.']
+  ];
+  memories.forEach(([zh,en,a,b,c,d],i)=>{
+    const boss=DuelStories[i*5+4];
+    boss.warning=pair(zh,en);
+    boss.memory=[line(a,b,pair('月之記憶','Moon Memory')),line(c,d,pair('你','You'))];
+  });
+})();
