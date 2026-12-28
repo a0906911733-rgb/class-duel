@@ -90,25 +90,36 @@ function mapBook(ch=Math.floor(S.me.journey.open/5)){
  }).join('')}</div>
  <p>${T('每關首勝 +50 星石。全章滿星得「'+s.title+'」和 100 星石。','First clear: +50 Starstones. 15★ chapter bonus: +100 Starstones.')}</p>
  ${a.score[s.index]?btn('fog:'+s.index,T('重溫 · 章末殘響','Replay · Chapter Echo'),'wide'):''}
- <div class="two mapFooter">${btn('classic',T('經典討伐 ','Classic Hunt ')+S.me.firstClears.length+'/5')}${btn('world',T('王都手記','Lore'))}</div>`)
+ ${chapterShelf()}<div class="two mapFooter">${btn('classic',T('經典討伐 ','Classic Hunt ')+S.me.firstClears.length+'/5')}${btn('world',T('王都手記','Lore'))}</div>`)
 }
 
 function chapterShelf(){
- const cleared=Duel.stages.slice(0,5).filter(s=>S.me.journey.score[s.index]).length;
- return btn('journal',`<span class="leaf">${icon('book',22)}</span><span><small>V7 ${T('月夜啟程','Moonlight Journey')} · ${cleared} / 5</small><strong>${T('誰打碎了月亮？','Who Broke the Moon?')}</strong></span><span>${T('劇情回顧','Story')} ${icon('arrow',14)}</span>`,'chapterShelf')
+ const cleared=Duel.stages.filter(s=>S.me.journey.score[s.index]).length;
+ return btn('journal',icon('book',19)+T(' 調查筆記',' Investigation journal')+' · '+cleared+' / 25','wide')
 }
-function journal(){
- const journey=S.me.journey;
- dialog(T('第一章 · 苔光林地','Ch.1 · Mossy Glade'),`<div class="volumeCover"><small>${T('月夜啟程 ／ 第一章','Moonlight Journey / Ch.1')}</small><h2>${T('誰打碎了月亮？','Who Broke the Moon?')}</h2></div>
-  <p>${T('選一段重看。通關後會解鎖結尾，回顧不會消耗星石。','Replay unlocked scenes anytime for free.')}</p>`+
-  Duel.stages.slice(0,5).map(s=>{
-    const i=s.index,tale=DuelStories[i],canStart=i<=journey.open,won=!!journey.score[i];
-    return `<div class="storyIndex journalItem" ${tale.art?`data-scene="${tale.art}"`:''}><span aria-hidden="true"></span>
-      <div><small>${numStage(s)} ${sName(s)}</small><b>${canStart?storyLoc(tale.title):T('尚未解鎖','Locked')}</b></div></div>
-      <div class="two journalNav">${btn('prologue:'+i,T('出發前','Prologue'),'',canStart?'':'disabled')}${btn('epilogue:'+i,won?T('勝利後','Epilogue'):T('通關解鎖','Clear to Unlock'),'',won?'':'disabled')}</div>`
-  }).join('')+btn('chapter:0',T('前往第一章','Open Chapter 1'),'gold'))
+function journal(page){
+ const {open,score}=S.me.journey;
+ const ch=Number.isInteger(page)&&page>=0&&page<5?page:Math.min(4,Math.floor(open/5));
+ const boss=ch*5+4;
+ const pages=Duel.stages.slice(ch*5,boss+1);
+ const next=pages.find(s=>!score[s.index]);
+ const heading=T('調查筆記','Investigation journal');
+ const objective=!next?T('本章結案 · 重看月之記憶','Chapter cleared · Review memory'):
+   next.index<=open?numStage(next)+' · '+storyLoc(DuelStories[next.index].before.at(-1).text):T('完成前一章後解鎖','Finish the previous chapter');
+ dialog(heading,`<section class="cd-notes">
+   <header><img src="traveler.webp" alt=""><div><small>${T('失憶的旅人','The lost traveler')}</small>
+   <h3>${sArea(pages[0])}</h3></div></header>
+   <nav>${Duel.chapters.map((_,i)=>btn('notes:'+i,T('第'+(i+1)+'章','Ch '+(i+1)),ch===i?'active':'')).join('')}</nav>
+   <p>${objective}</p>
+   ${btn('memory:'+boss,'☾ '+(score[boss]?T('重播月之記憶','Replay Moon Memory'):T('擊敗首領解鎖記憶','Defeat boss to unlock memory')),'wide',score[boss]?'':'disabled')}
+   ${pages.map(s=>{
+     const i=s.index,tale=DuelStories[i],can=i<=open,won=!!score[i];
+     return `<article><b>${numStage(s)} · ${can?storyLoc(tale.title):T('尚未解鎖','Locked')}</b>
+       ${won?'<p>'+storyLoc(tale.after.at(-1).text)+'</p>':''}
+       ${can?'<div class="two">'+btn('prologue:'+i,T('戰前','Before'))+btn('epilogue:'+i,T('戰後','After'),'',won?'':'disabled')+'</div>':''}</article>`
+   }).join('')}
+   ${btn('chapter:'+ch,T('前往地圖','Open map'),'gold')}</section>`)
 }
-
 function storyIndex(id){
  if(!window.StoryPlayer?.has(id))return '';
  const tale=DuelStories[id];
@@ -126,7 +137,7 @@ function storyMenu(id){
  ${btn('mission:'+id,T('返回關卡','Back to Stage'),'wide')}`)
 }
 function storyResult(r){
- return r.mode==='quest'&&r.game.won&&r.game.p.length===1&&window.StoryPlayer?.has(r.quest,'after')?
+ return r.mode==='quest'&&r.game.won&&window.StoryPlayer?.has(r.quest,'after')?
    btn('epilogue:'+r.quest,icon('book',17)+T('戰後劇情','Epilogue'),'storyCoda'):''
 }
 function mission(n){
@@ -214,13 +225,13 @@ function questBoard(r){
  if(over){ battleAuto=false; stopAuto(); } else if(battleAuto && active && !battlePaused){ scheduleAutoPlay(); }
  const canMull=!over&&g.t===1&&g.mull&&!p.attacks&&!Object.keys(p.plays||{}).length;
  const canRedraw=!over&&!r.wager&&!canMull&&active&&!r.adRedrawn&&window.PlatformSDK?.canShowRewarded();
- return `<main class="journey ${ally?'withAlly':'solo'}">
+ return `<main class="journey ${r.quest===0&&!s.wager?'cd-first ':''}${ally?'withAlly':'solo'}">
  <div class="fightTop"><b class="stageTurn">${numStage(s)} · ${T('第 '+g.t+' 輪','Turn '+g.t)}${s.ch&&g.t>=12?T(' 暴走',' ENRAGE'):''}</b><div class="ctrlGroup">${over?'':btn('battleSpeed',battleSpeed+'x','plain ctrlBtn'+(battleSpeed===2?' active':''))+(()=>{const aOk=!window.ClassDuelV3||window.ClassDuelV3.isAutoUnlocked();return btn('battleAuto',aOk?T('自動','Auto'):icon('lock',18),'plain ctrlBtn'+(battleAuto&&aOk?' active':'')+(aOk?'':' locked'),aOk?'':'data-why="'+T('通關第 1 章解鎖','Unlocks after Chapter 1')+'" aria-label="'+T('自動戰鬥（未解鎖）','Auto-Battle (Locked)')+'"')})()+btn('battlePause','Ⅱ','plain ctrlBtn','aria-label="'+T('暫停','Pause')+'"')+btn('giveup',icon('flag',18),'plain ctrlBtn retreatBtn','aria-label="'+T('撤退','Retreat')+'" title="'+T('撤退','Retreat')+'"')}</div></div>
  ${over?'':TacticsUI.bar(g)}
  <div class="moonField">
- <section class="enemy pane ${e.phase2?'rage':''}" id="f2">
+ <section class="enemy pane ${r.wager?'':over&&g.won?'cd-clear':'cd-taint'} ${e.phase2?'rage':''}" id="f2">
  <div class="frame">${monsterPic(s)}</div>
- <div class="enemyInfo">${!over?BattleUI.intent(e,a,to):''}<small>${sArea(s)} · ${e.phase2?T('第二階段','Phase 2'):s.wager?cName(s.hero):s.boss?T('首領','Boss'):T('魔物','Monster')} ${status}</small><h2>${badge(e.el)} ${sName(s)}</h2>
+ <div class="enemyInfo">${!over?BattleUI.intent(e,a,to):''}<small>${!over&&e.hp<=e.max/2&&DuelStories[r.quest]?.warning?'<strong class="cd-whisper">'+storyLoc(DuelStories[r.quest].warning)+'</strong>':sArea(s)} · ${e.phase2?T('第二階段','Phase 2'):s.wager?cName(s.hero):s.boss?T('首領','Boss'):T('魔物','Monster')} ${status}</small><h2>${badge(e.el)} ${sName(s)}</h2>
  ${miniBar(e)}${over?'':TacticsUI.foe(g)}
  </div></section>
  ${e.parts&&!over?`<div class="two split">${e.parts.map((v,k)=>btn('part:'+k,`${T('分身 ','Split ')}${k+1} · ${v} HP <progress value="${v}" max="${Math.ceil(e.max/4)}"></progress>`,part===k?'active':'',v?'':'disabled')).join('')}</div>`:''}
@@ -324,6 +335,7 @@ function questEnd(r,s){
  ${canDouble?btn('adDoubleStars','<span class="adTag">AD</span>'+T('看廣告星石 ×2','Watch Ad: 2x Starstones'),'adBtn wide'):''}
  ${canRevive?btn('adRevive','<span class="adTag">AD</span>'+T('看廣告復活續戰 (50% HP)','Watch Ad: Revive (50% HP)'),'adBtn wide'):''}
  ${storyResult(r)}
+ ${w&&s.boss?btn('memory:'+r.quest,'☾ '+T('月之記憶','Moon Memory'),'wide'):''}
  ${w&&s.index<24?btn('next',T('前往下一關','Next Stage'),'gold'):''}
  ${btn('again',w?T('再戰一局','Play Again'):T('再試一次','Try Again'),w&&s.index<24?'wide':'gold')}
  <div class="two">${btn('log',T('戰報','Log'))}${btn('leave',T('返回選角','Lobby'))}</div></div></div>`
@@ -339,6 +351,8 @@ function adventureAction(a,n){
   case 'fog':scene(n);break;
   case 'party':party(n);break;
   case 'journal':journal();break;
+  case 'notes':journal(n);break;
+  case 'memory':if(S.me.journey.score[n]&&DuelStories[n]?.memory)StoryPlayer.replay(n,'memory');break;
   case 'recap':storyMenu(n);break;
   case 'prologue':StoryPlayer.replay(n,'before');break;
   case 'epilogue':StoryPlayer.replay(n,'after');break;
@@ -349,7 +363,7 @@ function adventureAction(a,n){
     break
   }
   case 'online':if(window.ENABLE_ONLINE_PVP)act('start',{mode:'room',quest:n,cl:sel});break;
-  case 'ally':{const q=+modal.querySelector('[data-stage]').dataset.stage;if(window.Stamina&&!Stamina.canEnter(q)){Stamina.openRefill(q);break}act('start',{mode:'quest',quest:q,cl:sel,companion:n});break;}
+  case 'ally':{const q=+modal.querySelector('[data-stage]').dataset.stage;if(window.Stamina&&!Stamina.canEnter(q)){Stamina.openRefill(q);break}const start=()=>act('start',{mode:'quest',quest:q,cl:sel,companion:n});if(window.StoryPlayer)StoryPlayer.before(q,start);else start();break;}
   case 'cast':{
     if(selectedCardIdx!==n){
       window._lastCardPlayed=false;
