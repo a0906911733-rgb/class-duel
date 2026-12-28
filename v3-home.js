@@ -528,14 +528,15 @@
   }
 
   function toast(msg) { try { notify(msg); } catch (_) {} }
+  const shownHero = () => Number(root.querySelector('[data-hero-id]')?.dataset.heroId ?? root.dataset?.heroId ?? document.querySelector('#v3Home')?.dataset.heroId);
   function tapHero() {
     const el = root.querySelector('.v3Hero'); if (!el) return;
-    const pool = QUOTES[I.lang] || QUOTES.en;
-    const line = pool[Math.floor(Math.random() * pool.length)];
+    // Each hero says a line of their own, as text only: the phone's reading voice made everyone sound the same.
+    const own = /^zh/.test(I.lang) && window.CDScript?.heroes?.[shownHero()]?.[0], pool = QUOTES[I.lang] || QUOTES.en;
+    const line = own || pool[Math.floor(Math.random() * pool.length)];
     el.classList.remove('acting'); void el.offsetWidth; el.classList.add('acting');
     const q = root.querySelector('.v3Quote'); if (q) { q.textContent = '「' + line + '」'; q.classList.remove('show'); void q.offsetWidth; q.classList.add('show'); }
     const sp = root.querySelector('.v3Sparks'); if (sp) { sp.classList.remove('burst'); void sp.offsetWidth; sp.classList.add('burst'); }
-    window.V3Settings?.speak(line);
     setTimeout(() => el.classList.remove('acting'), 900);
   }
 

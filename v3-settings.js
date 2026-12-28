@@ -102,19 +102,6 @@
   function set(k, v) { S[k] = v; persist(); apply(); }
   function reset() { S = DEF(); persist(); apply(); }
 
-  // ---------- voice (character lines use speech synthesis, scaled by master × voice) ----------
-  function speak(text) {
-    try {
-      if (!('speechSynthesis' in window) || S.muted || !S.voice || !S.master) return false;
-      if (S.bgMute && document.hidden) return false;
-      const u = new SpeechSynthesisUtterance(String(text).replace(/[「」]/g, ''));
-      u.volume = clamp((S.master / 100) * (S.voice / 100), 0, 1);
-      u.lang = { 'zh-Hant': 'zh-TW', 'zh-Hans': 'zh-CN', en: 'en-US', ja: 'ja-JP', ko: 'ko-KR' }[I.lang] || 'en-US';
-      u.rate = 1.02;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
-      return true;
-    } catch (_) { return false; }
-  }
   function uiSound() { try { if (!S.muted) window.DuelFXControl?.play('tap'); } catch (_) {} }
 
   // ---------- auto battle ----------
@@ -153,10 +140,10 @@
     const tabs = [['audio', 'setAudio'], ['graphics', 'setGraphics'], ['lang', 'setLanguage'], ['access', 'setAccess'], ['system', 'setSystem']];
     let body = '';
     if (tab === 'audio') {
-      body = slider('master', t('master')) + slider('bgm', t('bgm')) + slider('battle', t('battleSfx')) + slider('voice', t('voice')) + slider('ui', t('uiSfx')) +
+      body = slider('master', t('master')) + slider('bgm', t('bgm')) + slider('battle', t('battleSfx')) + slider('ui', t('uiSfx')) +
         '<button type="button" class="v3Row v3Toggle ' + (S.muted ? 'on' : '') + '" data-v3mute role="switch" aria-checked="' + !!S.muted + '"><span>🔇 ' + t('muteAll') + '</span><i class="v3Sw"><em></em></i><b>' + (S.muted ? t('on') : t('off')) + '</b></button>' +
         toggle('bgMute', t('bgMute')) +
-        '<div class="v3BtnRow"><button type="button" data-v3test="battle">♪ ' + t('testSound') + ' · ' + t('battleSfx') + '</button><button type="button" data-v3test="ui">♪ ' + t('testSound') + ' · ' + t('uiSfx') + '</button><button type="button" data-v3test="voice">♪ ' + t('testSound') + ' · ' + t('voice') + '</button></div>';
+        '<div class="v3BtnRow"><button type="button" data-v3test="battle">♪ ' + t('testSound') + ' · ' + t('battleSfx') + '</button><button type="button" data-v3test="ui">♪ ' + t('testSound') + ' · ' + t('uiSfx') + '</button></div>';
     } else if (tab === 'graphics') {
       const eff = document.documentElement.dataset.v3PresetEff;
       body = choice('preset', t('preset'), [['auto', t('auto')], ['low', t('low')], ['medium', t('medium')], ['high', t('high')], ['ultra', t('ultra')]]) +
@@ -246,7 +233,7 @@
     if ('v3mute' in ds) { set('muted', !S.muted); paint(); return; }
     if (ds.v3choice) { let v = ds.v; if (ds.v3choice === 'fps' || ds.v3choice === 'battleSpeed') v = Number(v); set(ds.v3choice, v); uiSound(); syncAuto(); paint(); return; }
     if (ds.v3lang) { I.setLang(ds.v3lang); paint(); return; }
-    if (ds.v3test) { if (ds.v3test === 'voice') speak(t('welcomeMail')); else window.DuelFXControl?.play(ds.v3test === 'ui' ? 'tap' : 'burst'); return; }
+    if (ds.v3test) { window.DuelFXControl?.play(ds.v3test === 'ui' ? 'tap' : 'burst'); return; }
     if ('v3back' in ds) { open(); return; }
     if ('v3copy' in ds) { copyText(ds.v3copy === 'save' ? saveJson() : diagnostics(), el); return; }
     if ('v3download' in ds) { download('class-duel-save.json', saveJson()); return; }
@@ -287,7 +274,7 @@
 
   window.V3Settings = {
     get: (k) => (k ? S[k] : { ...S }),
-    set, reset, apply, open, speak, syncAuto,
+    set, reset, apply, open, syncAuto,
     onChange: (fn) => listeners.add(fn),
     audioState: () => window.__moonAudio?.buses?.() || null,
     effectivePreset: () => document.documentElement.dataset.v3PresetEff
