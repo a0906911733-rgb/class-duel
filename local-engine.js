@@ -345,16 +345,19 @@ window.LocalEngine = (() => {
 
   // ---------- QUEST ENGINE (25-stage adventure) ----------
   const stageOf = (r) => r.stageData || stages[r.quest];
+  // HP tuning per hero for stages, measured with auto-play, so no hero is hopeless against one element.
+  const STAGE_ATK = { 4: 1, 9: .5, 46: .5, 49: .5 };
+  const STAGE_HP = { 0: 1.40, 1: 0.99, 2: 0.97, 3: 1.15, 4: 1.80, 8: 0.75, 9: 1.51, 10: 0.81, 13: 0.90, 18: 0.64, 19: 0.60, 20: 0.60, 21: 0.60, 24: 0.74, 29: 0.67, 32: 0.87, 34: 1.12, 35: 0.60, 37: 0.60, 38: 0.60, 39: 0.85, 41: 1.22, 46: 1.27, 49: 0.99, 50: 1.17, 55: 1.31, 57: 1.14, 60: 0.88, 62: 0.98, 63: 1.07, 64: 0.92, 66: 1.00, 67: 0.90, 68: 1.01, 69: 0.61, 70: 0.60, 78: 0.79, 87: 0.63, 88: 0.93, 89: 0.97, 90: 0.75, 91: 0.60, 92: 0.63, 93: 0.73, 94: 1.16, 95: 0.65, 96: 0.60, 97: 0.77, 98: 0.73, 99: 0.60 };
   function makeQuestUnit(cl, fairLv = 0) {
     const c = C[cl];
     const lv = fairLv || lvl(cl);
     const kit = buildKit(cl, !!fairLv, false);
-    const max = c.h + (lv - 1) * 2 + (kit.v3Combat?.hpBonus || 0);
+    const max = Math.round((c.h + (lv - 1) * 2 + (kit.v3Combat?.hpBonus || 0)) * (fairLv ? 1 : STAGE_HP[cl] || 1));
     const bIdx = kit.pet >= 0 ? link(cl, kit.pet) : -1;
     const same = kit.pet >= 0 && pets[kit.pet][4] === c.el;
-    const limit = bIdx === 3 ? 14 : 10;
+    const k = fairLv ? 1 : 1 + (lv - 1) / 15, limit = Math.round((bIdx === 3 ? 14 : 10) * k);
     const u = {
-      cl, lv, max, hp: max, ar: Math.min(limit, (kit.pet === 1 ? 4 : 0) + (kit.v3Combat?.startArmor || 0)), limit,
+      cl, lv, k, max, hp: max, ar: Math.min(limit, (kit.pet === 1 ? 4 : 0) + (kit.v3Combat?.startArmor || 0)), limit,
       bo: 0, wk: 0, dg: 0, evades: kit.pet === 3 ? (bIdx === 6 ? 2 : 1) : 0,
       ps: 0, h: [], dk: mix([...kit.deck]), ds: [], left: 0,
       turns: 0, skin: kit.skin || 0, pet: kit.pet, petLv: kit.petLv, same, b: bIdx,
@@ -378,23 +381,24 @@ window.LocalEngine = (() => {
     const fl = Math.floor(s.attack);
     const baseAtk = fl + (t % 2 === 0 && (s.attack - fl) >= 0.5 ? 1 : 0);
     let dmg = isBig ? (units.length > 1 ? s.partyBig : s.moves[3]) : baseAtk;
-    dmg += rage;
-    if (s.index === 8 && e.hp <= e.max / 2) dmg += 2;
-    if (s.index === 20 && e.hp <= e.max / 2) dmg += 2;
-    if (s.index === 10 && t === 1) dmg += 2;
-    if (s.index === 13 && t % 3 === 0) dmg += 3;
-    if (s.index === 22 && t % 3 === 0) dmg += 4;
-    const pack = (s.index === 9 && e.phase2) ? 2 : 0;
-    const shield = s.wager ? (t % 4 === 3 ? 6 : 0) : (s.index === 7 && t % 3 === 0) ? 3
+    // From chapter 2 on, every third round is a wind-up shown a full turn ahead: block it, weaken it, or win first.
+    const f = s.wager ? 1 : Math.max(1, s.attack / 5.5), heavy = s.ch > 0 && !s.wager && !s.boss && t % 3 === 0;
+    if (heavy) dmg = Math.round(dmg * 2.6); else if (s.ch > 0 && !s.wager && !isBig) dmg = Math.max(1, Math.round(dmg * .85));
+    dmg += Math.round(rage * f);
+    if (s.index === 8 && e.hp <= e.max / 2) dmg += Math.round(2 * f);
+    if (s.index === 20 && e.hp <= e.max / 2) dmg += Math.round(2 * f);
+    if (s.index === 10 && t === 1) dmg += Math.round(2 * f);
+    const pack = (s.index === 9 && e.phase2) ? Math.round(2 * f) : 0;
+    const shield = s.wager ? (t % 4 === 3 ? 6 : 0) : Math.round(f * ((s.index === 7 && t % 3 === 0) ? 3
       : (s.index === 11 || s.index === 14) ? (units.length > 1 && s.index === 14 ? 3 : 1)
-      : (s.index === 23 && t % 2 === 0) ? 3 : 0;
+      : (s.index === 23 && t % 2 === 0) ? 3 : 0));
     const heal = (s.index === 2 && (t === 3 || t === 6)) ? 2
-      : (s.index === 18 && t % 3 === 0) ? 4 : 0;
+      : (s.index === 18 && t % 3 === 0) ? Math.round(4 * f) : 0;
     const debuff = s.wager ? (t % 4 === 1 && t > 1 ? s.debuff : '') : (s.index === 15 && t % 2 === 0) ? 'poison'
       : ((s.index === 12 || s.index === 16) && t % 3 === 0) ? 'weak'
       : ((s.index === 1 && t % 2 === 0) || s.index === 6) ? 'drain' : '';
-    const moveName = isBig ? s.moves[2] : (t % 2 === 0 ? s.moves[1] : s.moves[0]);
-    return { name: moveName, damage: Math.max(0, dmg), big: isBig, aoe: isBig && units.length > 1, target, pack, shield, heal, debuff };
+    const moveName = isBig || heavy ? s.moves[2] : (t % 2 === 0 ? s.moves[1] : s.moves[0]);
+    return { name: moveName, damage: Math.max(0, dmg), big: isBig || heavy, aoe: isBig && units.length > 1, target, pack, shield, heal, debuff };
   }
 
   function startQuest(questIdx, cl, companion = null) {
@@ -435,8 +439,10 @@ window.LocalEngine = (() => {
     return { amount: before - e.hp, block, hp: e.hp, ar: e.ar };
   }
 
-  // ---------- WAGER DUEL (賭注對決, single-player edition) ----------
-  const WG = { LV: 10, DAILY: 20, STREAK: 5,
+  // ---------- RELIC DUEL (遺物對決, single-player edition) ----------
+  const WG = { LV: 10, DAILY: 20,
+    // Nothing is ever staked or lost. The first TAKE wins a day hand over the rival's relic, later wins pay Moon Marks.
+    TAKE: 3, WINMARK: [8, 14, 24, 40], GUARD: [0, .06, .14, .22], // a rarer relic has a tougher keeper (HP)
     // Table ranks: points to enter, rival HP bonus, one-time reward. Points never fall below a rank already reached.
     RANKS: [{ at: 0, hp: 0 }, { at: 60, hp: 0.02, stars: 30, relic: 0 }, { at: 160, hp: 0.04, stars: 40, relic: 1 }, { at: 300, hp: 0.06, stars: 50, relic: 1 }, { at: 480, hp: 0.08, stars: 60, relic: 2 }, { at: 700, hp: 0.1, stars: 100, relic: 3 }],
     GOALS: [[5, 1], [10, 1], [15, 2], [20, 3], [30, 3], [40, 5]], // relics discovered -> hero tickets
@@ -459,8 +465,8 @@ window.LocalEngine = (() => {
     for (const [k, v] of [['pts', 0], ['streak', 0], ['best', 0], ['goals', 0]]) if (!Number.isFinite(x[k])) x[k] = v;
     if (!Array.isArray(x.seen)) x.seen = [];
     if (x.day !== todayStr()) {
-      x.day = todayStr(); x.plays = 0; x.losses = 0;
-      // Nobody is locked out of the table: a nearly empty bag gets common relics each day.
+      x.day = todayStr(); x.plays = 0; x.taken = 0;
+      // A nearly empty bag gets common relics each day.
       x.gift = 0;
       while (x.bag.length < 4 && x.gift < 2) { x.bag.push(newRelic(pickRelic(0))); x.gift++; }
     }
@@ -487,16 +493,9 @@ window.LocalEngine = (() => {
   }
   function bounty(k, n = 1) { const x = rel(); for (const b of x.daily.b) if (b.k === k) b.p = Math.min(BOUNTY[k].n, b.p + n); }
   const rankOf = (pts) => { let k = 0; WG.RANKS.forEach((r, i) => { if (pts >= r.at) k = i; }); return k; };
-  // A revenge rival holds your own relic, so a cheaper stake (one rarity down) is enough to win it back.
-  const fairValue = (mine, theirs, grudge) => mine / theirs >= (grudge ? 0.3 : 0.8) && mine / theirs <= 1.25;
-  const relicLocked = (x, uid) => x.pending?.wager?.stake === uid || Object.values(x.equip).includes(uid);
-  function makeOpp(x, forBag) {
-    let relic;
-    const mine = x.bag.filter((r) => !relicLocked(x, r.u));
-    if (forBag && mine.length) {
-      const m0 = TX.relicOf(mine[rnd(mine.length)].id), near = TX.RELICS.filter((r) => fairValue(m0.v, r.v)), other = near.filter((r) => r !== m0), fit = other.length ? other : near;
-      relic = fit[rnd(fit.length)].id;
-    } else { const q = Math.random() + rankOf(x.pts) * 0.05; relic = pickRelic(q < 0.5 ? 0 : q < 0.82 ? 1 : q < 0.96 ? 2 : 3); }
+  const relicLocked = (x, uid) => Object.values(x.equip).includes(uid);
+  function makeOpp(x, floor = 0) {
+    const q = Math.random() + rankOf(x.pts) * 0.03, relic = pickRelic(Math.max(floor, q < 0.58 ? 0 : q < 0.89 ? 1 : q < 0.985 ? 2 : 3));
     const used = new Set(x.board.map((o) => o.n)), names = WG.NAMES.map((_, i) => i).filter((i) => !used.has(i));
     const busy = new Set(x.board.map((o) => o.hero)), pool = roster.filter((h) => !busy.has(h));
     return { id: 'o' + rnd(1e9).toString(36), n: names[rnd(names.length)], hero: pool[rnd(pool.length)], relic };
@@ -504,11 +503,11 @@ window.LocalEngine = (() => {
   function ensureBoard() {
     const x = rel();
     if (x.boardDay !== todayStr()) { x.boardDay = todayStr(); x.board = []; }
-    while (x.board.length < 4) x.board.push(makeOpp(x, x.board.length < 2));
+    while (x.board.length < 4) x.board.push(makeOpp(x, x.board.some((o) => TX.relicOf(o.relic).r > 0) || x.board.length < 3 ? 0 : 1)); // always one rare or better
     return x;
   }
   const oppName = (o) => (window.I18n?.isEn?.() ? WG.NAMES_EN : WG.NAMES)[o.n];
-  // ---- wager rounds: both sides lay down one card at a time, and the lead changes hands every round ----
+  // ---- duel rounds: both sides lay down one card at a time, and the lead changes hands every round ----
   const REST = () => ({ name: '', damage: 0, base: 0, big: false, aoe: false, target: 0, pack: 0, shield: 0, heal: 0, debuff: '', curse: 0, done: true });
   const leads = (g) => (g.lead0 + g.t - 1) % 2; // 0 you, 1 rival
   // The rival plans like a player: 3 Energy a round, a small set of cards, and a look ahead over every order of play.
@@ -587,14 +586,13 @@ window.LocalEngine = (() => {
   // The rival won the toss: their first card waits until the coin has been shown.
   function openWager(g, s, visuals) { if (!g.wait) return; g.wait = false; rivalPlays(g, s, visuals); }
 
-  function startWager(o, cl, stake, practice) {
+  function startWager(o, cl, practice) {
     const h = C[o.hero], sk = h.v3?.skills, en = window.I18n?.isEn?.(), nm = (k) => (sk ? (en ? sk[k].nameEn : sk[k].nameZh) : h.n);
-    const mineRelic = stake && rel().bag.find((r) => r.u === stake)?.id;
     const act2 = sk?.active.kind || '';
     const s = {
       wager: true, index: -1, ch: 3, k: 0, boss: false, lv: WG.LV, hero: o.hero, el: h.v3El || h.el, name: oppName(o),
-      hp: Math.round((72 + h.h * 1.5) * (1 + WG.RANKS[rankOf(rel().pts)].hp)), partyHp: 0, attack: 9, partyBig: 0, moves: [nm('normal'), nm('active'), nm('ultimate'), 18],
-      debuff: /poison|drain|leech/.test(act2) ? 'poison' : 'weak', curse: ['dark', 'void'].includes(TX.norm(h.v3El || h.el)) ? 1 : 0, power: WG.POWER[rankOf(rel().pts)], slip: WG.SLIP[rankOf(rel().pts)], tip: '', title: '', area: '月光賭桌'
+      hp: Math.round((72 + h.h * 1.5) * (1 + WG.RANKS[rankOf(rel().pts)].hp + WG.GUARD[TX.relicOf(o.relic).r])), partyHp: 0, attack: 9, partyBig: 0, moves: [nm('normal'), nm('active'), nm('ultimate'), 18],
+      debuff: /poison|drain|leech/.test(act2) ? 'poison' : 'weak', curse: ['dark', 'void'].includes(TX.norm(h.v3El || h.el)) ? 1 : 0, power: WG.POWER[rankOf(rel().pts)], slip: WG.SLIP[rankOf(rel().pts)], tip: '', title: '', area: '遺物對決'
     };
     const u = makeQuestUnit(cl, WG.LV);
     u.max = u.hp = Math.round(24 + u.max * 0.45) + (WG.HP[TX.classOf(cl)] || 0); // squeeze HP gaps between heroes: this mode is about play, not roster
@@ -604,33 +602,36 @@ window.LocalEngine = (() => {
     TX.initGame(g, s, store.me); planRound(g, s); g.wait = g.lead0 === 1;
     // Going first means acting blind, so whoever leads round one starts with a little armor.
     enemy.ar = g.wait ? WG.LEAD : 0; if (!g.wait) u.ar = Math.min(u.limit, u.ar + WG.LEAD);
-    room = { id: 'w' + Date.now().toString(36), mode: 'quest', quest: -1, stageData: s, wager: { opp: o, stake: stake || null, mine: mineRelic || null, practice: !!practice },
+    room = { id: 'w' + Date.now().toString(36), mode: 'quest', quest: -1, stageData: s, wager: { opp: o, practice: !!practice },
       phase: 'play', round: 1, seq: 1, mine: 0, game: g, reward: null, adDoubled: false, adRevived: false, adRedrawn: true };
   }
   function finishWager(result, reason) { // result: 'win' | 'lose' | 'draw'
     const x = rel(), w = room.wager, g = room.game;
     room.phase = 'over'; g.won = result === 'win'; g.reason = reason;
-    const reward = { wager: result, practice: w.practice, marks: 0, theirs: w.opp.relic, mine: w.mine, stars: 0, gold: 0, pts: 0, streak: x.streak };
+    const reward = { wager: result, practice: w.practice, marks: 0, theirs: w.opp.relic, taken: false, stars: 0, gold: 0, pts: 0, streak: x.streak };
     const me = store.me, fled = reason === '主動認輸', p0 = g.p[0];
     if (!fled) { me.played++; me.daily++; }
     if (!w.practice && !fled) {
       const d = x.daily; bounty('play3'); bounty('react5', g.reactions || 0);
       if (!d.heroes.includes(p0.cl)) { d.heroes.push(p0.cl); bounty('hero2'); }
-      if (result === 'win') { d.wins++; bounty('win1'); bounty('win2'); if (p0.hp >= p0.max / 2) bounty('hp50'); if (g.t <= 8) bounty('fast'); if (x.streak >= 1) bounty('streak2'); if (TX.relicOf(w.mine).v < TX.relicOf(w.opp.relic).v) bounty('under'); }
+      if (result === 'win') { d.wins++; bounty('win1'); bounty('win2'); if (p0.hp >= p0.max / 2) bounty('hp50'); if (g.t <= 8) bounty('fast'); if (x.streak >= 1) bounty('streak2'); if (TX.relicOf(w.opp.relic).r > 0) bounty('under'); }
     }
     if (!w.practice) {
       x.total++;
       const paid = !fled && x.plays <= StarGain.wagerPaid, before = rankOf(x.pts);
       if (result === 'win') {
-        x.wins++; x.losses = 0; x.streak++; x.bag.push(newRelic(w.opp.relic));
-        if (!x.seen.includes(w.opp.relic)) { x.seen.push(w.opp.relic); reward.isNew = true; }
+        x.wins++; x.streak++;
+        if ((x.taken || 0) < WG.TAKE && x.bag.length < WG.BAG) {
+          x.taken = (x.taken || 0) + 1; reward.taken = true; x.bag.push(newRelic(w.opp.relic));
+          if (!x.seen.includes(w.opp.relic)) { x.seen.push(w.opp.relic); reward.isNew = true; }
+        } else { reward.marks = WG.WINMARK[TX.relicOf(w.opp.relic).r]; x.marks += reward.marks; }
         me.wins++; me.first = true;
         reward.pts = 20 + 5 * Math.min(3, x.streak - 1) + (w.opp.grudge ? 10 : 0);
         reward.gold = 30; if (paid) reward.stars = StarGain.wagerWin;
         trackCommissions({ win: 1, boss: 1, hp50: p0.hp >= p0.max / 2 ? 1 : 0, fast: g.t <= 8 ? 1 : 0 });
       }
       if (result === 'lose') {
-        x.losses++; x.streak = 0; x.bag = x.bag.filter((r) => r.u !== w.stake); x.marks += WG.CONSOLE; reward.marks = WG.CONSOLE;
+        x.streak = 0; if (!fled) { x.marks += WG.CONSOLE; reward.marks = WG.CONSOLE; }
         reward.pts = -Math.min(10, x.pts - WG.RANKS[before].at); // a rank, once reached, is kept
         if (!fled) { reward.gold = 10; if (paid) reward.stars = StarGain.wagerLoss; }
       }
@@ -641,10 +642,10 @@ window.LocalEngine = (() => {
         x.bag.push(newRelic(id)); reward.stars += rk.stars; reward.rankUp = now; reward.rankRelic = id; reward.rankStars = rk.stars;
       }
       me.stars += reward.stars; me.coins += reward.gold;
-      x.log.unshift({ at: Date.now(), n: w.opp.n, r: result, mine: w.mine, theirs: w.opp.relic }); x.log.length = Math.min(10, x.log.length);
+      x.log.unshift({ at: Date.now(), n: w.opp.n, r: result, theirs: w.opp.relic, taken: reward.taken, marks: reward.marks }); x.log.length = Math.min(10, x.log.length);
       if (result !== 'draw') x.board = x.board.filter((o) => o.id !== w.opp.id);
-      // The winner keeps the seat with your relic on the table, so it can be won back today.
-      if (result === 'lose') x.board.unshift({ ...w.opp, id: 'o' + rnd(1e9).toString(36), relic: w.mine, grudge: true });
+      // The same rival waits for a rematch, still holding the same relic.
+      if (result === 'lose') x.board.unshift({ ...w.opp, id: 'o' + rnd(1e9).toString(36), grudge: true });
       x.board.length = Math.min(5, x.board.length);
     }
     x.pending = null;
@@ -685,7 +686,7 @@ window.LocalEngine = (() => {
     const shownHits = [];
     const previousStatus = { ps: e.ps, wk: e.wk };
     let dmgTotal = 0, healedTotal = 0, edgeHit = false;
-    const lvAtk = Math.floor(p.lv / 3);
+    const lvAtk = Math.floor(p.lv / 3) + (s.wager ? 0 : Math.round((STAGE_ATK[p.cl] || 0) * (2 + p.lv / 7)));
     const rec = (allySupport && ally && ally.hp > 0) ? ally : p;
 
     if (f.cost) p.hp = Math.max(1, p.hp - f.cost);
@@ -968,8 +969,11 @@ window.LocalEngine = (() => {
         store.me.wins++;
         if (isFirstWinToday) store.me.first = true;
       }
-      const baseXp = won ? (40 + s.ch * 10 + s.k * 3) : 15;
+      // A hero far above the stage learns less from it, so the next chapter stays worth reaching.
+      const above = Math.max(0, lvl(p0.cl) - s.lv - 2), learn = Math.max(0.1, 1 - above * 0.2);
+      const baseXp = Math.round((won ? (40 + s.ch * 10 + s.k * 3) : 15) * learn);
       reward.xp = isFirstWinToday ? baseXp * 2 : baseXp;
+      if (learn < 1) reward.mark = window.I18n?.t('等級已超過這關，經驗變少', 'Over-levelled: less XP') || 'Less XP';
       if (isFirstWinToday) reward.mark = window.I18n?.t('每日首勝經驗 ×2', 'First Win 2x XP') || '2x XP';
 
       const prevLv = lvl(p0.cl);
@@ -1523,16 +1527,12 @@ window.LocalEngine = (() => {
     if (op === 'wagerStart') {
       const x = ensureBoard(), o = x.board.find((v) => v.id === body.opp), cl = Number(body.cl);
       if (x.pending) return { error: say('還有一場沒打完，請先繼續', 'Finish your open duel first') };
-      if (!o || !store.me.owned.includes(cl)) return { error: say('這場賭局已經不在了', 'This wager is gone') };
+      if (!o || !store.me.owned.includes(cl)) return { error: say('這位對手已經離開了', 'This rival has left') };
       if (!body.practice) {
-        const r = x.bag.find((v) => v.u === body.stake), a = r && TX.relicOf(r.id), b = TX.relicOf(o.relic);
-        if (!a || relicLocked(x, r.u)) return { error: say('這件遺物不能押', 'This relic cannot be staked') };
-        if (!fairValue(a.v, b.v, o.grudge)) return { error: say('兩件遺物價值差太多', 'Relic values are too far apart') };
-        if (x.plays >= WG.DAILY) return { error: say('今天的 20 場賭局用完了，可以改玩練習', 'Daily limit reached. Practice is still open') };
-        if (x.losses >= WG.STREAK && a.r > 0) return { error: say('今天連輸 5 場，剩下只能押普通遺物', 'After 5 straight losses only common relics can be staked today') };
+        if (x.plays >= WG.DAILY) return { error: say('今天的 20 場對決打完了，可以改玩練習', 'Daily limit reached. Practice is still open') };
         x.plays++;
       }
-      startWager(o, cl, body.practice ? null : body.stake, !!body.practice);
+      startWager(o, cl, !!body.practice);
       x.pending = structuredClone(room);
       persist();
       return snapshot();
@@ -1549,7 +1549,6 @@ window.LocalEngine = (() => {
       const x = rel(), cl = Number(body.cl), r = x.bag.find((v) => v.u === body.uid);
       if (!r) { delete x.equip[cl]; }
       else {
-        if (x.pending?.wager?.stake === r.u) return { error: say('這件正押在賭局裡', 'This relic is staked') };
         for (const k of Object.keys(x.equip)) if (x.equip[k] === r.u) delete x.equip[k];
         x.equip[cl] = r.u;
       }
@@ -1558,7 +1557,7 @@ window.LocalEngine = (() => {
     }
     if (op === 'relicBreak') {
       const x = rel(), r = x.bag.find((v) => v.u === body.uid);
-      if (!r || relicLocked(x, r.u)) return { error: say('裝備中或押注中的遺物不能分解', 'Equipped or staked relics cannot be broken') };
+      if (!r || relicLocked(x, r.u)) return { error: say('裝備中的遺物不能分解', 'Equipped relics cannot be broken') };
       const n = Math.round(TX.relicOf(r.id).v / 2);
       x.bag = x.bag.filter((v) => v !== r); x.marks += n; persist();
       return snapshot({ note: say('分解完成，月痕 +' + n, 'Moon Marks +' + n) });

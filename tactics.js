@@ -70,10 +70,10 @@ window.Tactics = (() => {
   // The card as this unit would play it right now.
   function view(u, key) {
     const f = K[key]; if (!f) return f;
-    const lv = lvOf(u, key); if (!lv) return f;
-    const m = [1, 1.3, 1.6][lv], v = { ...f, up: lv };
+    const lv = lvOf(u, key), gk = u.k > 1 ? u.k : 1; if (!lv && gk === 1) return f; // u.k: armor and healing grow with the hero's level in stages
+    const m = [1, 1.3, 1.6][lv], v = lv ? { ...f, up: lv } : { ...f };
     if (f.d) { if ((f.hits || 1) > 1) { if (f.d <= 2) v.hits = f.hits + lv; else v.d = f.d + lv; } else v.d = Math.round(f.d * m); }
-    for (const k of ['ar', 'heal']) if (f[k]) v[k] = Math.round(f[k] * m);
+    for (const k of ['ar', 'heal']) if (f[k]) v[k] = Math.round(f[k] * m * gk);
     if (f.bo) v.bo = f.bo + lv;
     return v;
   }
@@ -101,7 +101,7 @@ window.Tactics = (() => {
   }
 
   // ---- stage tuning. The fights were balanced for plain cards, so monsters scale with the new tools. ----
-  const TUNE = [[1.25, 1], [1.7, 1.3], [1.9, 1.6], [2.05, 1.85], [2.25, 1.95]];
+  const TUNE = [[1.25, 1], [1, 1], [1, 1], [1, 1], [1, 1]];
   for (const s of Duel.stages) {
     const [h, a] = s.index < 2 ? [1.1, 1] : TUNE[s.ch];
     s.hp = Math.round(s.hp * h); s.partyHp = Math.round(s.partyHp * h);
@@ -214,6 +214,7 @@ window.Tactics = (() => {
     if (a.moon) n = Math.round(n * 1.5);
     if (!a.fixed) n = Math.max(0, n - (e.wk || 0));
     if (e.shock) n = Math.round(n / 2);
+    if (a.broke) n = Math.round(n * .4); // a reaction during a wind-up breaks it
     a.damage = n;
   }
 
@@ -254,6 +255,7 @@ window.Tactics = (() => {
       if (id === 'eclipse') heal(Math.min(6, Math.ceil(info.dealt / 2)));
       if (id === 'wither') { e.ps = Math.max(e.ps, 4); e.wk = Math.max(e.wk, 2); }
       e.mark = null; g.reactions = (g.reactions || 0) + 1;
+      if (g.next?.big && !g.plan && !g.next.broke) { g.next.broke = true; notes.push(['打斷蓄力！', 'Wind-up broken!']); }
     } else if (el && (!info || info.hit)) e.mark = el;
     if (f.purify) {
       let n = 0; u.h = u.h.map((k) => (k === 'curse' ? (n++, 'shard') : k)); u.ps = 0; u.wk = 0;

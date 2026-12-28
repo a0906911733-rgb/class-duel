@@ -1,4 +1,4 @@
-"""Tactics + wager rules: the shown intent is what lands, and relics never vanish or duplicate."""
+"""Tactics + relic duel rules: the shown intent is what lands, and no relic is ever lost."""
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
@@ -17,17 +17,19 @@ JS='''async()=>{
  for(let q=0;q<25;q++)for(let r=0;r<6;r++){me().stamina={cur:60,max:60,updatedAt:Date.now()};let R=await D({op:'start',mode:'quest',quest:q,cl:me().owned[(q*7+r*11)%50]}),n=0;
   while(R.room.phase==='play'&&n++<400)R=await step(R);if(R.room.phase!=='over')throw Error('stuck '+q);out.reacts+=R.room.game.reactions||0;await D({op:'leave'})}
  for(let r=0;r<60;r++){await D({op:'wagerBoard'});const x=me().relics;x.plays=0;x.losses=0;x.pending=null;x.equip={};
-  x.bag=['ring','badge','mask','crown'].map((id,i)=>({u:'t'+i,id}));x.board=[];await D({op:'wagerBoard'});
-  const o=x.board[0],m=x.bag.find(b=>{const k=Tactics.relicOf(b.id).v/Tactics.relicOf(o.relic).v;return k>=.8&&k<=1.25}),bad=x.bag.find(b=>b!==m&&Math.abs(Tactics.relicOf(b.id).v/Tactics.relicOf(o.relic).v-1)>.3);
-  if(!(await D({op:'wagerStart',opp:o.id,cl:0,stake:bad.u})).error)throw Error('unfair stake accepted');
-  let R=await D({op:'wagerStart',opp:o.id,cl:me().owned[r%50],stake:m.u}),n=0;if(R.error)throw Error(R.error);
+  x.bag=['ring','badge','mask','crown'].map((id,i)=>({u:'t'+i,id}));x.board=[];x.taken=r%4;await D({op:'wagerBoard'});
+  if(!x.board.some(o=>Tactics.relicOf(o.relic).r>0))throw Error('no rare on the board');
+  const o=x.board[r%4],before=x.bag.map(b=>b.u),marks=x.marks;
+  let R=await D({op:'wagerStart',opp:o.id,cl:me().owned[r%50]}),n=0;if(R.error)throw Error(R.error);
   if(r%5===0)R=await D({op:'giveup'});else while(R.room.phase==='play'&&n++<400)R=await step(R);
-  const k=R.room.reward.wager,b=me().relics.bag;out[k]++;const rw=R.room.reward,rl=me().relics,want={win:5,lose:3,draw:4}[k]+(rw.rankUp?1:0);
-  if(rw.rankUp&&!b.some(z=>z.id===rw.rankRelic))throw Error('rank relic');
-  if(k==='lose'&&(rl.board[0].relic!==m.id||!rl.board[0].grudge||rl.streak))throw Error('revenge seat');
+  const rw=R.room.reward,k=rw.wager,rl=me().relics,b=rl.bag;out[k]++;
+  if(before.some(u=>!b.some(z=>z.u===u)))throw Error('a relic was lost');
+  const took=k==='win'&&r%4<3;if(!!rw.taken!==took)throw Error('daily three');
+  if(b.length!==4+(took?1:0)+(rw.rankUp?1:0)||rl.pending)throw Error('settlement '+k+' '+b.length);
+  if(k==='win'&&!took&&rl.marks<=marks)throw Error('no marks after the daily three');
+  if(k==='lose'&&(rl.board[0].relic!==o.relic||!rl.board[0].grudge||rl.streak||r%5&&rl.marks!==marks+10))throw Error('rematch');
   if(k==='win'&&!(rl.streak>0&&rw.pts>=20))throw Error('streak');
   if(rl.pts<[0,60,160,300,480,700][rl.best])throw Error('rank lost');
-  if(b.length!==want||b.some(z=>z.u===m.u)!==(k!=='lose')||me().relics.pending)throw Error('settlement '+k+' '+b.length);
   await D({op:'leave'})}
  return out}'''
 with sync_playwright() as pw:

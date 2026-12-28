@@ -467,6 +467,9 @@
     return Math.max(10, Math.round((base + step * scale) * cm));
   }
 
+  // Levels get dearer after 20, so the last chapters take about two weeks of play, not four days.
+  const levelCost = (h, lv) => Math.round(upgradeCost(h, 25, 10, lv) * (1 + Math.max(0, lv - 15) * 0.15));
+
   async function doUpgrade(id, kind, slot) {
     const h = BY_ID.get(Number(id));
     if (!h) return { error: 'Unknown hero' };
@@ -477,7 +480,7 @@
       const maxLv = 20 + p.bt * 20;
       if (kind === 'level') {
         if (p.lv >= maxLv) { err = t('needBreakthrough'); return; }
-        const cost = upgradeCost(h, 25, 10, p.lv);
+        const cost = levelCost(h, p.lv);
         if ((m.coins || 0) < cost) { err = t('notEnoughGold'); return; }
         m.coins -= cost; p.lv++; if (!m.xp || typeof m.xp !== 'object') m.xp = {}; m.xp[h.id] = Math.max(Number(m.xp[h.id]) || 0, (p.lv - 1) * 60);
       } else if (kind === 'breakthrough') {
@@ -755,7 +758,7 @@
       '</div>' +
       '<h3>' + esc(t('skillsTitle')) + '</h3><div class="v3SkillList">' + skillRows + '</div>' +
       (has ? '<h3>' + esc(t('progressionTitle')) + ' (🪙 ' + (m.coins || 0) + ')</h3><div class="v3ProgGrid">' +
-        '<button type="button" data-v3up="level">' + esc(t('levelUp')) + ' (Lv.' + p.lv + '/' + maxLv + ')<small>🪙 ' + upgradeCost(h, 25, 10, p.lv) + '</small></button>' +
+        '<button type="button" data-v3up="level">' + esc(t('levelUp')) + ' (Lv.' + p.lv + '/' + maxLv + ')<small>🪙 ' + levelCost(h, p.lv) + '</small></button>' +
         '<button type="button" data-v3up="breakthrough">' + esc(t('breakthrough')) + ' (' + p.bt + '/4)<small>🪙 ' + upgradeCost(h, 80, 60, p.bt) + '</small></button>' +
         '<button type="button" data-v3up="gear">' + esc(t('gearEnhance')) + ' (+' + p.gear + '/20)<small>🪙 ' + upgradeCost(h, 30, 15, p.gear) + '</small></button>' +
         '<button type="button" data-v3up="awake">' + esc(t('awakening')) + ' (' + p.awake + '/3)<small>🪙 ' + upgradeCost(h, 120, 100, p.awake) + '</small></button>' +

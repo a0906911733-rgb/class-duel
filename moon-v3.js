@@ -249,7 +249,7 @@ function storyOpen(){
   || !!document.getElementById('v3PauseDlg')?.open;
 }
 function visible(el){ if(!el)return false; const r=el.getBoundingClientRect(); if(r.width<2||r.height<2)return false; const cs=getComputedStyle(el); return cs.visibility!=='hidden'&&cs.display!=='none'; }
-function inBattle(){const r=S?.room; return !!(r&&r.mode==='quest'&&r.game?.enemy)}
+function inBattle(){const r=S?.room; return !!(r&&r.mode==='quest'&&!r.wager&&r.game?.enemy)}
 function lifted(keep=[]){qa('.mgLift').forEach(e=>{if(!keep.includes(e))e.classList.remove('mgLift')})}
 function hideGuide(){ if(guideEl){guideEl.hidden=true;} lifted(); }
 
@@ -332,8 +332,8 @@ function updateGuide(){
  } else if(step===3){
    const tell=q('.journey .tell'), en=q('.journey .energyPill');
    targets=[tell,en].filter(visible);
-   title=T('看懂魔物意圖與能量','Enemy Intent & Energy');
-   text=T('魔物上方的標籤會預告牠下回合要打你多少傷害。','The badge above the monster shows how much damage it will deal next turn.')+' <br>'+T('你每回合有 3 點能量 ⚡，可以連續出好幾張牌。','You get 3 Energy ⚡ each turn, so you can play several cards.');
+   title=T('先讓牠停下來','Stop It First');
+   text=T('月亮的碎片插在這朵蘑菇身上，牠發狂了。','A shard of the moon is stuck in this mushroom and drove it mad.')+' <br>'+T('紅色標籤是牠下回合要打你多少。你每回合有 3 點能量 ⚡，可以連續出牌。','The red badge shows its next hit. You get 3 Energy ⚡ a turn, enough for several cards.');
    foot='<button type="button" class="mgNext" data-mg="next">'+T('下一步','Next')+'</button>';
  } else if(step===4||step===5){
    const c=pickCard(step===4?'setup':'attack');

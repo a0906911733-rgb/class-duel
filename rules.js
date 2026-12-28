@@ -155,15 +155,17 @@ const chapters=[
 // Keep the original co-op health and special attack values.
 const soloStats=[
  [32,4], [44,5], [62,5.5], [69,5], [68,5,8],
- [72,5.5], [75,5.5], [62,6.5], [73,5], [68,5.5,9],
- [84,5], [79,5], [82,5], [65,6], [72,5.5,9],
- [70,5], [93,5.5], [92,5.5], [95,5], [78,6,10],
- [80,5.5], [71,6.5], [74,5.5], [89,5], [100,5,8]
+ [170,5.5], [191,6.0], [170,7.0], [183,7.0], [230,8,13],
+ [244,8.5], [247,9.0], [245,12.5], [270,12.0], [306,14.5,24],
+ [349,13.5], [379,18.0], [401,17.0], [433,20.5], [539,25,40],
+ [533,20.0], [599,23.5], [576,30.0], [617,28.0], [754,36.5,60]
 ];
+// Recommended level per stage. Chapters 2-5 expect a hero who has been trained along the way.
+const stageLv=[1,1,2,2,3, 5,6,7,8,10, 12,14,16,18,20, 23,26,29,32,35, 39,43,47,51,56];
 const stages=chapters.flatMap(([area,el,names,hps,tips,moves,egg,title,scene],ch)=>names.split(' ').map((name,k)=>({
  name,ch,k,area,el,hp:soloStats[5*ch+k][0],attack:soloStats[5*ch+k][1],
- partyHp:Math.round(hps[k]*1.7),partyBig:moves[3],tip:tips[k],
- moves:[...moves.slice(0,3),soloStats[5*ch+k][2]??moves[3]],egg,title,scene,boss:k===4,lv:ch*3+1+Math.floor(k/2),index:5*ch+k
+ partyHp:ch?Math.round(soloStats[5*ch+k][0]*1.6):Math.round(hps[k]*1.7),partyBig:ch?Math.round((soloStats[5*ch+k][2]??moves[3])*.8):moves[3],tip:tips[k],
+ moves:[...moves.slice(0,3),soloStats[5*ch+k][2]??moves[3]],egg,title,scene,boss:k===4,lv:stageLv[5*ch+k],index:5*ch+k
 })));
 
 const pets=[

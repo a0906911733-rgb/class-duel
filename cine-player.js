@@ -1,5 +1,5 @@
 'use strict';
-/* 影片播放器：把 cine.js 的畫面放進遊戲（關卡前後、賭桌、角色故事），開場則播 mp4。點一下跳到下一句，右上角可以整段跳過。 */
+/* 影片播放器：把 cine.js 的畫面放進遊戲（關卡前後、遺物對決、角色故事），開場則播 mp4。點一下跳到下一句，右上角可以整段跳過。 */
 window.CinePlayer = (() => {
   const en = () => !!window.I18n?.isEn?.(), L = (z, e) => (en() ? e : z);
   const cfg = () => window.V3Settings?.get?.() || {}, seen = (k) => { try { return localStorage.getItem('cd-film-' + k) === '1'; } catch { return false; } }, mark = (k) => { try { localStorage.setItem('cd-film-' + k, '1'); } catch { /* private mode */ } };
@@ -79,7 +79,7 @@ window.CinePlayer = (() => {
       '<details class="caseBox"' + (j.score[0] ? ' open' : '') + '><summary>' + L('案情筆記：目前查到什麼', 'Case notes so far') + '</summary><p>' + L('要找的人：新郎裴立熙。婚禮那晚四點，月亮碎了，他也不見了。', 'Missing: the groom, Pei Lixi. At four that night the moon broke and he vanished.') + '</p><ol>' + S.stages.map((s, i) => (j.score[i] ? '<li>' + s.c + '</li>' : '')).join('') + '</ol></details>' +
       '<details class="caseBox"><summary>' + L('人物表：誰是誰', 'Who is who') + '</summary>' + S.cast.map((g) => '<h4>' + g[0] + '</h4>' + (g[1] ? '<p>' + g[1] + '</p>' : '') + '<div class="caseCast">' + g[2].map(([id, who]) => '<div><img src="bust-' + id + '.webp" alt="" loading="lazy"><b>' + (S.names[id] || '裂隙行者') + '</b><small>' + who + '</small></div>').join('') + '</div>').join('') + '</details>' +
       [0, 1, 2, 3, 4].map((n) => '<h3>' + L('第 ' + (n + 1) + ' 集　', 'Episode ' + (n + 1) + ' · ') + area(n) + '</h3><div class="cineRows">' + [0, 1, 2, 3, 4].map((k) => { const i = n * 5 + k, open = i <= j.open, won = !!j.score[i]; return '<div class="cineRow' + (open ? '' : ' off') + '"><span><small>' + (n + 1) + '-' + (k + 1) + '</small><b>' + (open ? S.stages[i].t : '？？？') + '</b></span><button type="button" data-film="s' + i + '-before"' + (open ? '' : ' disabled') + '>' + L('開打前', 'Before') + '</button><button type="button" data-film="s' + i + '-after"' + (won ? '' : ' disabled') + '>' + L('打贏後', 'After') + '</button></div>'; }).join('') + '</div>').join('') +
-      '<h3>' + L('賭桌恩怨', 'Table feuds') + '</h3><div class="cineRows">' + S.duels.map((d, i) => { const ok = seen('duel' + i), nm = (l) => l.map((x) => S.names[x] || S.titles[x]).join(L('、', ', ')); return '<div class="cineRow' + (ok ? '' : ' off') + '"><span><b>' + (ok ? nm(d.a) + L(' 對 ', ' vs ') + nm(d.b) : L('在賭桌遇到仇人就會解鎖', 'Meet a rival at the table')) + '</b></span>' + (ok ? '<button type="button" data-film="d' + i + '">▶</button>' : '') + '</div>'; }).join('') + '</div></div></div>';
+      '<h3>' + L('對手恩怨', 'Rival feuds') + '</h3><div class="cineRows">' + S.duels.map((d, i) => { const ok = seen('duel' + i), nm = (l) => l.map((x) => S.names[x] || S.titles[x]).join(L('、', ', ')); return '<div class="cineRow' + (ok ? '' : ' off') + '"><span><b>' + (ok ? nm(d.a) + L(' 對 ', ' vs ') + nm(d.b) : L('在遺物對決遇到仇人就會解鎖', 'Meet this rival in a Relic Duel')) + '</b></span>' + (ok ? '<button type="button" data-film="d' + i + '">▶</button>' : '') + '</div>'; }).join('') + '</div></div></div>';
     if (!lib.open) lib.showModal();
   }
   document.addEventListener('click', (e) => {

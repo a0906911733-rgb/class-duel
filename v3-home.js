@@ -164,11 +164,11 @@
       '<span class="hmRank"><b>' + h.rarity + '</b><i>' + Array.from({ length: 6 }, (_, i) => i < (prog?.star || 1) ? '★' : '☆').join('') + '</i></span>' +
       (hasArt ? '<span class="hmSkills">' + [0, 1, 2].map((k) => '<button type="button" data-v3shard="' + id + '" aria-label="' + esc(isEn() ? 'Skill ' + (k + 1) : '技能 ' + (k + 1)) + '"><img src="skill/c' + id + '_' + k + '.webp?v=2" alt="" draggable="false"></button>').join('') + '</span>' : '') + '</div>' : '';
     const battleLbl = isEn() ? 'Battle' : '開始戰鬥';
-    // The wager table is the main mode. New players still open with the tutorial stage.
+    // Relic Duel is the main mode. New players still open with the tutorial stage.
     const x = m.relics, table = !free && (m.tutorialDone || (m.journey?.open || 0) > 0 || (x?.total || 0) > 0), rk = table && window.Wager?.rankInfo(x);
     const top = table && !x?.pending && x?.boardDay ? [...(x.board || [])].sort((p, q) => (q.grudge ? 1 : 0) - (p.grudge ? 1 : 0) || window.Tactics.relicOf(q.relic).v - window.Tactics.relicOf(p.relic).v)[0] : null, tr = top && window.Tactics.relicOf(top.relic);
     const tableHtml = table ? '<button type="button" class="hmTable" data-v3h="wager" style="--rc:' + rk.col + '">' + (window.Wager.ready(x) ? '<i class="wDot">' + window.Wager.ready(x) + '</i>' : '') + '<span class="wMoon r' + rk.k + '" aria-hidden="true"></span><span class="hmTRank"><b>' + rk.name + '</b><span class="wBar"><i style="width:' + rk.pct + '%"></i></span></span>' +
-      (x?.pending ? '<span class="hmTFoe"><small>' + (isEn() ? 'Unfinished duel' : '有一場還沒打完') + '</small><b>' + esc(window.Wager.who(x.pending.wager.opp.n)) + '</b></span>' : top ? '<span class="hmTFoe"><small>' + esc(window.Wager.who(top.n)) + (top.grudge ? (isEn() ? ' holds yours' : ' 拿走了你的') : (isEn() ? ' stakes' : ' 押上')) + '</small><b>' + window.Wager.icon(tr.id) + ' ' + esc(isEn() ? tr.en : tr.zh) + '</b></span>' : '') + '</button>' : '';
+      (x?.pending ? '<span class="hmTFoe"><small>' + (isEn() ? 'Unfinished duel' : '有一場還沒打完') + '</small><b>' + esc(window.Wager.who(x.pending.wager.opp.n)) + '</b></span>' : top ? '<span class="hmTFoe"><small>' + esc(window.Wager.who(top.n)) + (top.grudge ? (isEn() ? ' wants a rematch' : ' 等你再戰') : (isEn() ? ' guards' : ' 守著')) + '</small><b>' + window.Wager.icon(tr.id) + ' ' + esc(isEn() ? tr.en : tr.zh) + '</b></span>' : '') + '</button>' : '';
     return '<div class="v3Home v3HomeClean" id="v3Home"' + (heroName(id).length > (isEn() ? 13 : 5) ? ' data-long' : '') + ' style="--ec:' + (ELC[h?.element] || '#ffd46e') + '">' +
       '<header class="v3Top">' +
         '<button type="button" class="v3Profile' + (eqBg ? ' hasCustomBg' : '') + '"' + profStyle + ' data-v3h="profile" aria-label="' + esc(name) + '">' +
@@ -192,7 +192,7 @@
         '<div class="v3StageCta"><span class="hmStage"><small>' + esc(isEn() ? 'Next stage' : '下一關') + '</small><b>' + stageStr + ' ' + esc(stageName) + '</b><i class="hmBar"><i style="width:' + Math.round((m.journey?.open || 0) / 25 * 100) + '%"></i></i></span>' +
           (free
             ? '<button type="button" class="v3Cta gold v3BattleBig" data-do="first">✦ ' + esc(t('freeFirst')) + '</button>'
-            : table ? '<button type="button" class="v3Cta gold v3BattleBig hmWager" data-v3h="wager">✦ ' + (x?.pending ? (isEn() ? 'Resume Duel' : '繼續賭局') : (isEn() ? 'Take a Seat' : '上賭桌')) + ' <span class="v3CtaStam">⚖ ' + Math.max(0, 20 - (x?.plays || 0)) + '/20</span></button>'
+            : table ? '<button type="button" class="v3Cta gold v3BattleBig hmWager" data-v3h="wager">✦ ' + (x?.pending ? (isEn() ? 'Resume Duel' : '繼續對決') : (isEn() ? 'Relic Duel' : '遺物對決')) + ' <span class="v3CtaStam">⚖ ' + Math.max(0, 20 - (x?.plays || 0)) + '/20</span></button>'
             : '<button type="button" class="v3Cta gold v3BattleBig continueAdv" data-do="continueAdv">✦ ' + esc(battleLbl) + ' <span class="hmNb">· ' + stageStr + '</span> <span class="v3CtaStam">🌙 ' + st.cur + '/' + st.max + '</span></button>') +
         '</div>' +
       '</section>' +
@@ -444,7 +444,7 @@
           row('events', MENU_SVG.events, t('events'), { dot: b.events }) +
         '</div>' +
         '<div class="v3MenuSec"><h4>' + esc(en ? 'Modes & Story' : '玩法與劇情') + '</h4>' +
-          row('wager', MENU_SVG.wager, en ? 'Moonlit Table' : '月光賭桌', { sub: en ? 'Wager relics against rivals' : '押遺物對戰，贏家全拿' }) +
+          row('wager', MENU_SVG.wager, en ? 'Relic Duel' : '遺物對決', { sub: en ? 'Beat rivals to earn their relics' : '打贏對手，拿走他守的遺物' }) +
           row('story', MENU_SVG.story, t('mainStory')) +
           row('hunt', MENU_SVG.hunt, t('hunt')) +
           row('arena', MENU_SVG.arena, t('arena'), { locked: !arenaOk, lockMsg: V3.modeUnlockLabel('arena', en), sub: arenaOk ? '' : V3.modeUnlockLabel('arena', en) }) +

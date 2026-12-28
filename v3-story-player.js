@@ -652,18 +652,26 @@
   }
 
   // ---------- First-Time Automatic Prologue Launch ----------
-  let onboardingChecked = false;
+  let onboardingChecked = false, firstFight = false;
 
   function checkFirstTimeOpening() {
+    if (firstFight) return true;
     if (onboardingChecked) return false;
     const m = getMe();
     if (!m) return false;
-    onboardingChecked = true;
     const watched = Boolean(m.story?.prologueWatched);
+    // Brand-new players fight first. The story film waits until they are back home.
+    if (!watched && !m.story?.introAfter && !m.played && !m.guidedOnboardingV1Done && typeof act === 'function') {
+      try { document.getElementById('opening')?.remove(); } catch (_) {}
+      firstFight = true;
+      V3.mutate((x) => { x.story = { watched: {}, chapter: 0, prologueWatched: false, ...(x.story || {}), introAfter: 1 }; }).then(() => act('start', { mode: 'quest', quest: 0, cl: m.owned?.[0] ?? 0 })).finally(() => { firstFight = false; });
+      return true;
+    }
+    onboardingChecked = true;
     if (!watched) {
       // Dismiss legacy splash cleanly so brand-new players enter Prologue directly with zero menu clutter
       try { document.getElementById('opening')?.remove(); } catch (_) {}
-      play('prologue', { isOnboarding: true });
+      play('prologue', { isOnboarding: !m.story?.introAfter });
       return true;
     }
     return false;

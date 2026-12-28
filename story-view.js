@@ -127,14 +127,19 @@ window.StoryPlayer=(()=>{
      e.stopImmediatePropagation();e.preventDefault()
    }
  },true);
- function before(id,start){play(id,'before',start)}
+ function before(id,start){
+   const go=()=>play(id,'before',start),st=S?.me?.story;
+   // Went straight on from the first fight: show the opening film before the next chapter of it.
+   if(st?.introAfter&&!st.prologueWatched&&window.V3StoryPlayer)return V3StoryPlayer.play('prologue',{onComplete:go});
+   go()
+ }
  function replay(id,part){
    const firstResult=part==='after'&&document.querySelector('.questEnd')&&!seen(id,part);
    play(id,part,null,!firstResult)
  }
  function after(r,op,rewardDelay){
    clearTimeout(scheduled);
-   if(op!=='play'||r?.mode!=='quest'||r.phase!=='over'||!r.game?.won||r.game.p.length!==1||
+   if(op!=='play'||S?.me?.story?.introAfter&&!S.me.story.prologueWatched||r?.mode!=='quest'||r.phase!=='over'||!r.game?.won||r.game.p.length!==1||
       !has(r.quest,'after')||seen(r.quest,'after'))return;
    const panel=document.querySelector('.questEnd');
    if(!panel)return;

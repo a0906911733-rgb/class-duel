@@ -62,7 +62,7 @@ const cName=id=>window.I18n?I18n.className(id,C[id]?.n):C[id]?.n;
 const cTag=id=>window.I18n?I18n.classTag(id,C[id]?.tag):C[id]?.tag;
 const stg=r=>r.stageData||Duel.stages[r.quest];
 const sName=s=>s.wager?s.name:window.I18n?I18n.stageName(s.index,s.name):s.name;
-const sArea=s=>s.wager?T('月光賭桌','Moonlit Table'):window.I18n?I18n.areaName(s.ch,s.area):s.area;
+const sArea=s=>s.wager?T('遺物對決','Relic Duel'):window.I18n?I18n.areaName(s.ch,s.area):s.area;
 const sTip=s=>window.I18n?I18n.stageTip(s.index,s.tip):s.tip;
 const CHAPTER_ECHO_EN=['The hum fades from the glade. Beneath the first Mooncore lies a royal serial—and a whisper: "Do not return this to the throne."','The ice gives up a frozen banner: "By order of the throne: recover." The last expedition never came home.','A scorched ledger surfaces in the forge: "Summoning Roll · Third." Which attempt are we?','Ten lost seconds rise from the broken web: a crowned figure atop the spire, and a light rising from below.','The dragon’s last whisper: "You are not the first to carry the shards back." The five Mooncores point south, to the royal spire.'];
 const storyLoc=v=>window.DuelStoryText?DuelStoryText.loc(v):v;
@@ -79,7 +79,7 @@ const numStage=s=>s.wager?Wager.vsLabel():(s.ch+1)+'–'+(s.k+1);
 function mapBook(ch=Math.floor(S.me.journey.open/5)){
  const a=S.me.journey,s=Duel.stages[ch*5+4],c=C[sel];
  dialog(T('月輝大陸','Moonlit Realm'),`<div class="mapHero" style="--a:${Duel.colors[Duel.wheel.indexOf(s.el)]}">
- <div><small>${T('第 '+(ch+1)+' 章','Ch. '+(ch+1))} · Lv.${s.lv-2}–${s.lv}</small><h2>${sArea(s)}</h2>
+ <div><small>${T('第 '+(ch+1)+' 章','Ch. '+(ch+1))} · Lv.${Duel.stages[ch*5].lv}–${Duel.stages[ch*5+4].lv}</small><h2>${sArea(s)}</h2>
  <b>${badge(s.el)} ${T('弱點','Weak')} ${badge(Duel.weak(s.el))}${ch===4?' → '+badge('光'):''}</b>
  <small>${cName(sel)} Lv.${lvl(sel)} · ${edgeHint(c.el,s.el)}</small></div>
  <div class="atlas">${monsterPic(s)}</div></div>

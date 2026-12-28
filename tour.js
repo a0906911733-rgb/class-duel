@@ -13,7 +13,7 @@ window.Tour = (() => {
     { id: 'home', ico: '🏠', zh: '主畫面', en: 'Home', steps: [
       ['', '我是竇仕，送外送的', "I'm Dou Shi. I deliver.", '月亮碎了以後，訂單變很多。我順路，帶你把這裡走一遍。每章不到一分鐘，走完有小費。', 'Business picked up after the moon broke. I am going your way, so let me show you around. Each chapter takes under a minute, and there is a tip at the end.'],
       ['#v3Home .v3StarPill', '星石', 'Starstones', '召喚角色用的。打贏、簽到、解任務都會給。給得不多，省著花。', 'You summon heroes with these. Wins, check-ins and quests pay them out. They are scarce, so spend with care.'],
-      ['#v3Home .hmTable, #v3Home .hmWager', '月光賭桌', 'The Moonlit Table', '這裡最熱鬧。跟對手各押一件遺物，贏的人兩件都拿走。等一下帶你坐上去。', 'The liveliest spot in town. You and a rival each stake a relic, and the winner takes both. We will sit down there shortly.'],
+      ['#v3Home .hmTable, #v3Home .hmWager', '遺物對決', 'Relic Duel', '這裡最熱鬧。每位對手都守著一件遺物，打贏就是你的，輸了也不會少東西。等一下帶你去。', 'The liveliest spot in town. You and a rival each stake a relic, and the winner takes both. We will sit down there shortly.'],
       ['#v3Home .v3Bottom', '下面這排', 'The bottom bar', '角色、召喚、商城都在這。迷路就按「主畫面」，我也是這樣找路的。', 'Heroes, Summon and Shop live here. Lost? Tap Home. That is how I find my way too.'],
     ] },
     { id: 'summon', ico: '✨', zh: '召喚', en: 'Summon', steps: [
@@ -41,29 +41,29 @@ window.Tour = (() => {
       ['dialog[open] [data-v3rec]', '自動挑', 'Quick equip', '點「一鍵推薦裝備」，幫他拿手上最合適的。', 'Tap this to equip the best fit you own.', { tap: 1 }],
       ['dialog[open] [data-v3wa="lvl"]', '升級', 'Level up', '用鍛造礦石升級。拆掉多的武器會拿到礦石，商城也有。', 'Weapon Ore levels it up. Break down spare weapons for more, or check the Shop.'],
     ] },
-    { id: 'wager', ico: '⚖️', zh: '上賭桌', en: 'The Table', steps: [
-      ['#v3Home .hmWager, #v3Home .hmTable', '坐下來吧', 'Take a seat', '點這裡上桌。這次只練習，你的遺物很安全。', 'Tap to sit down. This one is practice, so your relics are safe.', { tap: 1 }],
-      ['#wagerDlg .wRank', '段位', 'Rank', '贏了會升段，升上去就不會掉。桌子越高，對手越硬，押的東西也越好。', 'Wins raise your rank, and a rank is never lost. Higher tables mean tougher rivals and better stakes.'],
-      ['#wagerDlg .wOpp', '挑對手', 'Pick a rival', '每張牌子都寫著對手、屬性、他押什麼。點這一位。', 'Each card shows the rival, their element and what they stake. Tap this one.', { tap: 1 }],
-      ['#wagerDlg .wScale', '公平才開局', 'Fair stakes only', '兩邊押的東西價值要差不多。輸了，遺物會被拿走；你可以找同一個人復仇一次。', 'Both stakes must be close in value. Lose and yours is gone, but you get one chance at revenge.'],
-      ['#wagerDlg [data-hold]', '正式下注', 'Staking for real', '真的要賭，就按住這顆 1 秒。按一下不會算，不怕手滑。', 'To wager for real, hold this for one second. A stray tap does nothing.'],
+    { id: 'wager', ico: '⚖️', zh: '遺物對決', en: 'Relic Duel', steps: [
+      ['#v3Home .hmWager, #v3Home .hmTable', '來對決吧', 'Step in', '點這裡進去。這次先練習。', 'Tap to enter. This one is practice.', { tap: 1 }],
+      ['#wagerDlg .wRank', '段位', 'Rank', '贏了會升段，升上去就不會掉。段位越高，對手越強，遺物也越好。', 'Wins raise your rank, and a rank is never lost. Higher ranks mean tougher rivals and better relics.'],
+      ['#wagerDlg .wOpp', '挑對手', 'Pick a rival', '每張牌子都寫著對手、屬性、他守著哪件遺物。點這一位。', 'Each card shows the rival, their element and the relic they guard. Tap this one.', { tap: 1 }],
+      ['#wagerDlg .wPrize', '打贏就拿走', 'Win and keep it', '打贏，這件遺物就是你的，每天最多 3 件。越稀有的遺物，守的人越強。輸了什麼都不會少。', 'Win and the relic is yours, up to 3 a day. Rarer relics have tougher keepers. Losing costs nothing.'],
+      ['#wagerDlg [data-wg="go"]', '正式對決', 'The real duel', '準備好了就按這顆。每天可以打 20 場。', 'Press this when you are ready. You have 20 duels a day.'],
       ['#wagerDlg [data-wg="practice"]', '先練一場', 'Practice first', '點「練習」。', 'Tap Practice.', { tap: 1 }],
       ['.journey .tacBar', '月相和屬性', 'Moon and elements', '上排是月相：符合的屬性傷害 +50%，每回合會換。下排是配對：先打一個屬性，再打它的搭檔，就會引爆反應。', 'Top row: the moon. Matching elements hit 50% harder, and it changes every turn. Bottom row: pairs. Hit with one, then its partner, to set off a reaction.', { battle: 1 }],
       ['.journey .tell', '偷看對手', 'Read the rival', '這裡寫著他下一張要出什麼，下面還有他在想什麼。他會看你的盾和閃避改打法，所以別每次都用同一招。', 'This shows their next card, and below it what they are thinking. They adapt to your shields and dodges, so mix it up.', { battle: 1 }],
       ['.journey .mullBtn', '手氣不好？', 'Bad hand?', '開局可以免費重抽一次。', 'You may redraw once for free at the start.', { battle: 1 }],
-      ['.journey .hand', '換你了', 'Your turn', '你出一張，他就出一張。不想出了按「結束回合」，他會把剩下的出完。這場輸贏都沒關係，想走就按右上角撤退。', 'You play one, they play one. End Turn when done and they finish theirs. Nothing is at stake; retreat is at the top right.', { battle: 1 }],
+      ['.journey .hand', '換你了', 'Your turn', '你出一張，他就出一張。不想出了按「結束回合」，他會把剩下的出完。這場輸贏都沒關係，想走就按右上角撤退。', 'You play one, they play one. End Turn when done and they finish theirs. This one does not count; retreat is at the top right.', { battle: 1 }],
     ] },
     { id: 'relics', ico: '💍', zh: '遺物', en: 'Relics', steps: [
-      ['#v3Home .hmWager, #v3Home .hmTable', '看看戰利品', 'Your spoils', '再點一次賭桌。', 'Tap the table again.', { tap: 1 }],
+      ['#v3Home .hmWager, #v3Home .hmTable', '看看戰利品', 'Your spoils', '再點一次遺物對決。', 'Tap Relic Duel again.', { tap: 1 }],
       ['#wagerDlg .wTabs [data-id="bag"]', '遺物', 'Relics', '點「遺物」分頁。', 'Tap the Relics tab.', { tap: 1 }],
       ['#wagerDlg .wSet', '40 件，8 組', '40 relics, 8 sets', '每組五件都是婚禮當晚的證物。集滿一組會看到一段案情，還送召喚券。', 'Each set holds five clues from the wedding night. Finish one for a case note and a Hero Ticket.'],
-      ['#wagerDlg [data-wg="equip"]', '戴起來', 'Wear one', '每位英雄能戴一件，只在冒險關卡有用。賭桌上大家都一樣，比的是腦袋。', 'Each hero wears one, and it works in adventure stages only. At the table everyone is equal and wits decide.'],
-      ['#wagerDlg .wBuy', '月痕', 'Moon Marks', '賭輸或分解遺物會拿到月痕，可以在這裡換新的。', 'Losing a wager or breaking a relic gives Moon Marks. Trade them here.'],
+      ['#wagerDlg [data-wg="equip"]', '戴起來', 'Wear one', '每位英雄能戴一件，只在冒險關卡有用。對決時大家都一樣，比的是腦袋。', 'Each hero wears one, and it works in adventure stages only. In a duel everyone is equal and wits decide.'],
+      ['#wagerDlg .wBuy', '月痕', 'Moon Marks', '打輸或分解遺物會拿到月痕，可以在這裡換新的。', 'Losing a duel or breaking a relic gives Moon Marks. Trade them here.'],
     ] },
     { id: 'daily', ico: '📅', zh: '每日獎勵', en: 'Daily rewards', steps: [
       [home('checkin'), '先簽到', 'Check in', '點「簽到」。', 'Tap Check-in.', { tap: 1 }],
       ['dialog[open] [data-v3checkin]', '每天一次', 'Once a day', '點下去就領到了。每天來一次，七天一輪。', 'Tap to claim. Come back daily; rewards run in a seven-day cycle.', { tap: 1 }],
-      ['#v3Home .hmWager, #v3Home .hmTable', '賭桌也有每日', 'The table has dailies too', '再去賭桌一下。', 'Back to the table for a moment.', { tap: 1 }],
+      ['#v3Home .hmWager, #v3Home .hmTable', '對決也有每日', 'Duels have dailies too', '再去遺物對決一下。', 'Back to Relic Duel for a moment.', { tap: 1 }],
       ['#wagerDlg .wTabs [data-id="day"]', '每日', 'Daily', '點「每日」分頁。', 'Tap the Daily tab.', { tap: 1 }],
       ['#wagerDlg .wDay', '今日寶物', "Today's treasure", '今天贏三場，這件就送你。半夜 12 點會換。', 'Win three today and it is yours. It changes at midnight.'],
       ['#wagerDlg .wBounty', '懸賞', 'Bounties', '每天三個小任務。全部做完蓋一枚章，七枚換一件史詩遺物。漏一天也不會歸零。', 'Three small jobs a day. Finish all for a stamp; seven stamps earn an Epic relic. Missing a day resets nothing.'],
@@ -135,7 +135,7 @@ window.Tour = (() => {
     const i = next(), c = CH.find((x) => x.id === card); card = c ? c.id : ''; show(); lay(null);
     const fresh = !st().done.length;
     paint('of' + i + card, head(st().done.length + '/' + CH.length) + '<strong>' + (c ? L('「' + c.zh + '」完成', c.en + ' done') : L('接下來，認識這個世界', 'Now, meet the rest')) + '</strong><p>' + (c ? tip() + ' ' : '') +
-      (i < 0 ? L('以後有問題，選單裡找得到我。去賭桌大鬧一場吧。', 'You can find me in the menu. Now go make some noise at the table.') : fresh ? L('你會打架了，很好。我是竇仕，送外送的。跟我走一圈，十站，每站都有小費。', 'You can fight. Good. I am Dou Shi, I deliver. Ten quick stops, and each one pays a tip.') : L('下一站：', 'Next stop: ') + CH[i].ico + ' ' + L(CH[i].zh, CH[i].en)) + '</p><footer>' +
+      (i < 0 ? L('以後有問題，選單裡找得到我。去打一場遺物對決吧。', 'You can find me in the menu. Now go make some noise at the table.') : fresh ? L('你會打架了，很好。我是竇仕，送外送的。跟我走一圈，十站，每站都有小費。', 'You can fight. Good. I am Dou Shi, I deliver. Ten quick stops, and each one pays a tip.') : L('下一站：', 'Next stop: ') + CH[i].ico + ' ' + L(CH[i].zh, CH[i].en)) + '</p><footer>' +
       (i < 0 ? '<button type="button" class="tGo" data-tour="stop">' + L('出發', "Let's go") + '</button>' : '<button type="button" data-tour="later">' + L('先休息', 'Later') + '</button><button type="button" class="tGo" data-tour="go">' + L('走吧', "Let's go") + '</button>') + '</footer>');
     place(null);
   }

@@ -28,11 +28,9 @@ with sync_playwright() as pw:
   wait(480)
  def maybe(s):
   if p.locator(s).first.is_visible():tap(s)
- tap('.cineSkip')
- tap('[data-v3iact=tut]')
- wait(700)
- maybe('.storySkip')
+ p.locator('.journey .hand .playCard').first.wait_for() # a new player lands in the first battle, no film in front
  wait(2300)
+ assert not e('!!window.CinePlayer?.isOpen()')
  shot('tutorial')
  maybe('#moonGuide .mgNext')
  shot('play')
@@ -58,4 +56,6 @@ with sync_playwright() as pw:
   tap('#moonGuide .mgNext')
   assert e('S.room.phase==="play" && !MoonGuide.active')
   assert e("LocalEngine.dispatch({op:'guidedDone'}).then(r=>!r.tutorialBonus)")
+ e("act('leave')");p.locator('.cineSkip').first.wait_for() # the opening film plays back home
+ tap('.cineSkip');assert e('S.me.story.prologueWatched')
  print('PASS')
