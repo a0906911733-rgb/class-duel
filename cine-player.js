@@ -13,9 +13,9 @@ window.CinePlayer = (() => {
   const volume = () => { const c = cfg(); return c.muted ? 0 : (c.master ?? 80) / 100; };
   function wake() { try { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); gain = ac.createGain(); gain.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); gain.gain.value = volume(); } catch { ac = null; } }
   async function hit(name, v = 1) { const b = await sound(name); if (!b || !ac || ac.state !== 'running' || !el) return; const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = b; g.gain.value = v * (cfg().ui ?? 70) / 100; n.connect(g); g.connect(gain); n.start(); }
-  async function music() { const me = el, b = await sound('loop'); if (!b || !ac || el !== me || !me) return; const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = b; n.loop = true; g.gain.value = 0; g.gain.linearRampToValueAtTime((cfg().bgm ?? 60) / 100 * .8, ac.currentTime + .6); n.connect(g); g.connect(gain); n.start(); loop = { n, g }; }
+  async function music() { const me = el, b = await sound('suspense'); if (!b || !ac || el !== me || !me) return; const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = b; n.loop = true; n.loopStart = .5; n.loopEnd = 32.5; g.gain.value = 0; g.gain.linearRampToValueAtTime((cfg().bgm ?? 60) / 100 * .8, ac.currentTime + .6); n.connect(g); g.connect(gain); n.start(); loop = { n, g }; }
   function hush() { if (!loop) return; const { n, g } = loop; loop = null; try { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .12); n.stop(ac.currentTime + .7); } catch { /* already stopped */ } }
-  function cue(s) { if (s.k === 'title') { hit('boom', .7); hit('bell', .4); } else if (s.k === 'mob') { hit('growl', .9); } else if (s.k === 'memory') hit('shimmer', 1); else if (s.k === 'you') hit('boom', 1); else { hit('whoosh', .6); hit('hit', s.big ? .9 : .5); } }
+  function cue(s) { if (s.k === 'title') { hit('boom', .6); hit('bell', .5); } else if (s.k === 'note') hit('boom', .3); else if (s.k === 'mob') { hit('growl', .55); } else if (s.k === 'memory') hit('shimmer', 1); else if (s.k === 'you') hit('sting', 1); else if (s.big) hit('sting', .55); else hit('whoosh', .2); }
 
   let el = null, raf = 0, quality = 1;
   function shell(html) {

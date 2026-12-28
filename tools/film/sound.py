@@ -63,5 +63,40 @@ def bed(m,a,b,lv=1,drums=0,mel=False):
                 if i in(2,6):m.add(clap(),q,.55,0,.35)
                 m.add(tick(),q,.5,.4);m.add(tick(),q+.125,.28,-.4)
         T+=2;k+=1
+# ---- suspense score: a clock, a heartbeat, a low drone and a few wrong-sounding piano notes. 32 s, loops without a seam. ----
+def piano(f,d=4.5,g=1):
+    x=t(d);return sum(a*np.sin(2*np.pi*f*r*(1+.0004*r*r)*x)*np.exp(-x*k) for r,a,k in((1,1,.9),(2,.5,1.4),(3,.28,2.1),(4,.14,3),(5,.08,4.2)))*np.minimum(1,x/.004)*g+lp(R.normal(size=x.size),900)*np.exp(-x*70)*.12
+def tock(hi):
+    x=t(.09);f=1900 if hi else 1350;return (np.sin(2*np.pi*f*x)*np.exp(-x*75)+.6*np.sin(2*np.pi*f*2.7*x)*np.exp(-x*130)+hp(R.normal(size=x.size),4000)*np.exp(-x*160)*.5)
+def heart(g=1):
+    x=t(.32);return np.tanh(2.4*np.sin(2*np.pi*(52*x+34*(1-np.exp(-x*30))/30))*np.exp(-x*13))*g
+def tremolo(fs,d):
+    x=t(d);e=(x/d)**2*np.minimum(1,(d-x)/.12);y=sum(((f*q*x)%1*2-1) for f in fs for q in(.997,1.004));return lp(y,1500)*e*(.62+.38*np.sin(2*np.pi*9.5*x))
+def sting():
+    m=Mix(3.4)
+    for n,g in((38,1),(39,.7),(50,.5),(56,.35)):m.add(piano(mid(n),3.4),0,.55*g,0,.6)
+    m.add(boom(3),0,.5,0,.5);return m.out(3.4)
+def suspense(D=32):
+    m=Mix(D+8);n=len(m.b);x=np.arange(n)/SR
+    for c,(q,ph) in enumerate(((1,0),(1.0,1.3))): # drone: D and its flat second drifting in and out; all partials complete whole cycles in D seconds
+        f=lambda v:round(v*D)/D
+        y=sum(a*np.sin(2*np.pi*f(v)*x+ph*i) for i,(v,a) in enumerate(((73.4,1),(73.9,.8),(146.8,.5),(147.6,.42),(220.2,.2),(293.7,.13))))
+        y+=.34*np.sin(2*np.pi*f(155.6)*x+ph)*(.5-.5*np.cos(2*np.pi*x*2/D)) ;m.b[:,c]+=y*.085*(1+.25*np.sin(2*np.pi*x*3/D+ph))
+    w=lp(hp(R.normal(size=int(D*SR)),300),1100);w=np.concatenate([w,w])[:n];m.b+=(w*(.5-.5*np.cos(2*np.pi*x*4/D))*.075)[:,None]
+    one=Mix(D+8)
+    for i in range(D):one.add(tock(i%2==0),i,.2 if i%2==0 else .15,(-.35,.35)[i%2],.5)
+    for i in range(0,D,2):
+        k=.62 if i<16 else .85;one.add(heart(),i+.02,k,0,.1);one.add(heart(.7),i+.34,k,0,.1)
+    for at,no,g in((1,74,.3),(2.5,77,.24),(4,73,.3),(9,74,.3),(10.5,80,.24),(12,79,.28),(17,74,.32),(18.5,77,.26),(19.25,76,.24),(20,73,.32),(25,69,.3),(26.5,68,.34),(28,62,.3)):one.add(piano(mid(no)),at,g,(-.3,.3)[int(at*2)%2],.9)
+    for at,no in((0,38),(8,34),(16,38),(24,39)):one.add(piano(mid(no),7),at,.6,0,.5)
+    one.add(bell(146.8,6),0,.3,0,1);one.add(bell(155.6,6),16,.22,0,1)
+    one.add(tremolo([mid(62),mid(63),mid(69)],5),11,.05,.2,.6);one.add(tremolo([mid(62),mid(63),mid(68),mid(74)],6.5),25.4,.085,-.1,.7)
+    r=whoosh(2.4);one.add(r,14.2,.3,-.4,.6)
+    L=D*SR
+    def wrap(b):y=b[:L].copy();q=b[L:2*L];y[:len(q)]+=q;return y
+    from scipy.signal import fftconvolve
+    k=int(3*SR);z=np.arange(k)/SR;ir=np.stack([lp(R.normal(size=k),3600)*np.exp(-z*1.7) for _ in(0,1)],1);ir/=np.sqrt((ir**2).sum(0))
+    dry=m.b[:L]+wrap(one.b);wet=np.concatenate([wrap(one.w)]*2);wet=np.stack([fftconvolve(wet[:,c],ir[:,c])[L:2*L] for c in(0,1)],1)
+    y=np.tanh((dry+wet*1.5)*1.1);return y*.72/np.abs(y).max()
 def save(y,path,br='192k'):
     p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-c:a','aac','-b:a',br,path],stdin=subprocess.PIPE);p.communicate(y.astype('<f4').tobytes());assert p.returncode==0

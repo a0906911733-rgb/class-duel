@@ -37,14 +37,18 @@ def music(what,info,path):
         for k,(q,n) in enumerate(((39.2,69),(39.45,72),(39.7,71),(40.2,64),(40.8,69),(41.05,72),(41.3,76),(41.55,75))):m.add(note(mid(n),.5,'pluck'),q,.42,(-.3,.3)[k%2],.3) # the band stops for the delivery man
         m.add(boom(3.4),42.5,1.25,0,.4);m.add(bell(174,4.4),42.5,.8,0,.6);m.add(glass(),42.5,.3);bed(m,42.5,46.3,.9)
     else:
-        bed(m,0,d-2.5,.62,0,True)
+        from sound import suspense,sting,SR
+        import numpy as np
+        y=suspense();N=len(m.b);bg=np.tile(y,(N//len(y)+1,1))[:N];q=np.arange(N)/SR;bg*=(np.minimum(1,q/1.5)*np.clip((d-q)/2.5,0,1))[:,None];m.b+=bg*.95
         for i,s in enumerate(info['shots']):
-            a=s['at'];k=s.get('k');m.add(whoosh(),max(0,a-.08),.55)
-            if k=='title':m.add(boom(),a+.12,.7,0,.4);m.add(bell(174,3),a+.12,.35,0,.6)
-            elif k=='mob':m.add(growl(),a+.1,.9,0,.3);m.add(hit(55),a+.08,.9)
-            elif k=='memory':m.add(shimmer(),a,1.1,0,.6)
-            elif k=='you':m.add(boom(3),a+.5,1.1,0,.5)
-            else:m.add(hit(66,.5),a+.1,.9 if s.get('big') else .5,0,.25)
+            a=s['at'];k=s.get('k')
+            if k=='title':m.add(boom(3),a+.1,.6,0,.5);m.add(bell(146.8,5),a+.1,.45,0,.8)
+            elif k=='note':m.add(boom(2),a+.05,.28,0,.5)
+            elif k=='mob':m.add(growl(1.1),a+.1,.5,0,.6);m.add(hit(46,.9,.1),a+.06,.5,0,.4)
+            elif k=='memory':m.add(shimmer(),a,.7,0,.9);m.add(boom(3),a,.45,0,.6)
+            elif k=='you':m.add(sting()[:,0],a+.4,1.1,0,.5)
+            elif s.get('big'):m.add(sting()[:,0],a+.1,.5,0,.4)
+            else:m.add(whoosh(),max(0,a-.08),.16,0,.4)
     save(m.out(d),path)
 if __name__=='__main__':
     what,out=sys.argv[1:3];W,H=(int(x) for x in sys.argv[3:5]) if len(sys.argv)>4 else (1080,1920)

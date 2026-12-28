@@ -114,7 +114,7 @@ window.Cine = (() => {
   function halo(c, x, y, r, col, a = 1) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col.slice(0, 7) + '00'); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= a; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore(); }
 
   // ---- one shot ----
-  const nameOf = (s) => s.name || (s.card ? '認識一下：' + (window.CDScript.names[s.who] || '') : '') || (typeof s.who === 'number' ? (window.CDScript.titles?.[s.who] || '') + (window.CDScript.names[s.who] ? '・' + window.CDScript.names[s.who] : '') : '');
+  const nameOf = (s) => s.name || (s.card ? window.CDScript.names[s.who] || '' : '') || (typeof s.who === 'number' ? (window.CDScript.titles?.[s.who] || '') + (window.CDScript.names[s.who] ? '・' + window.CDScript.names[s.who] : '') : '');
   function portrait(c, W, who, t, T, o) { if (typeof who === 'number') heroBust(c, W, who, t, { ...o, glow: T.glow }); }
   function shot(c, W, f, s, t, i) {
     const T = TONES[f.tone], d = i % 2 ? 1 : -1, hit = Math.exp(-t * 9) * (s.big ? 34 : 14); c.save(); c.translate(Math.sin(t * 90) * hit, Math.cos(t * 77) * hit);
