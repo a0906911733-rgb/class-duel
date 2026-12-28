@@ -552,31 +552,16 @@
     return '<button type="button" class="' + (equipped ? 'v3ShopEqOn' : 'v3Gold') + '" data-v3shop-equip="' + category + ':' + itemId + '">' + esc(equipped ? t('shopEquipped') : t('shopEquip')) + '</button>';
   }
 
-  function formatCountdown48h(startAt) {
-    const end = (Number(startAt) || Date.now()) + 48 * 3600 * 1000;
-    const rem = Math.max(0, end - Date.now());
-    const h = String(Math.floor(rem / 3600000)).padStart(2, '0');
-    const mn = String(Math.floor((rem % 3600000) / 60000)).padStart(2, '0');
-    const sc = String(Math.floor((rem % 60000) / 1000)).padStart(2, '0');
-    return h + ':' + mn + ':' + sc;
-  }
-
   function renderFeatured(m) {
     const en = lang() === 'en';
     const s = m.shop || {};
-    if (!s.newcomerStartAt) s.newcomerStartAt = Date.now();
-    const cd = formatCountdown48h(s.newcomerStartAt);
     const firstDone = !!s.firstTopupClaimed;
     const heroId = 78; // Astral Spellblade (SSR)
     const heroArt = window.V3Heroes?.portraitHtml ? window.V3Heroes.portraitHtml(heroId, 'v3FtHeroImg') : '';
     const heroTitle = window.V3Heroes?.heroDisplayName ? window.V3Heroes.heroDisplayName(heroId) : 'Astral Spellblade';
     return '<div class="v3ShopFeatWrap">' +
       '<div class="v3ShopAnchor48h">' +
-        '<div class="v3AnchorLeft">' +
-          '<span class="v3AnchorBadge">⚡ 800% ' + esc(en ? 'VALUE' : '超值') + '</span>' +
-          '<b>' + esc(en ? 'Newcomer Limited 48h Offer' : '新手限時 48 小時 · 800% 超值') + '</b>' +
-        '</div>' +
-        '<span class="v3AnchorTimer" id="v3Shop48hTimer">⏳ ' + cd + '</span>' +
+        '<b>' + esc(en ? 'Newcomer pack · one per player' : '新手禮包 · 每人限一次') + '</b>' +
       '</div>' +
 
       '<div class="v3FirstTopupCard">' +
@@ -807,14 +792,6 @@
     isOpen = true;
     render();
     if (!dlg.open) dlg.showModal();
-    if (!window._v3ShopCdInt) {
-      window._v3ShopCdInt = setInterval(() => {
-        if (!isOpen) return;
-        const el = document.getElementById('v3Shop48hTimer');
-        const m = me();
-        if (el && m?.shop?.newcomerStartAt) el.textContent = '⏳ ' + formatCountdown48h(m.shop.newcomerStartAt);
-      }, 1000);
-    }
   }
 
   function close() {

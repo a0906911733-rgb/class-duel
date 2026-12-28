@@ -541,7 +541,7 @@ modal.addEventListener('close',()=>syncGameplayState());
 
 // Boot: initialize PlatformSDK, then load local state & opening animation
 window.I18n?.applyDocumentLang();
-FX.opening(['arena.webp','heroes.webp','crew.webp','wild.webp']);
+FX.opening(['arena.webp']);
 (async()=>{
  if(window.PlatformSDK){
   await PlatformSDK.init({

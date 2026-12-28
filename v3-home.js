@@ -436,7 +436,7 @@
       const dungOk = V3.isModeUnlocked('dungeon');
       const body =
         '<div class="v3MenuSec"><h4>' + esc(en ? 'Daily & Rewards' : '每日與獎勵') + '</h4>' +
-          (!firstTopupDone ? row('starterOffer', MENU_SVG.offer, en ? '48h 800% Starter · $0.99' : '新手 48h 800% 超值 · $0.99', { sub: en ? 'SSR Hero + Weapon Pack' : 'SSR 英雄＋專屬武器禮包' }) : '') +
+          (!firstTopupDone ? row('starterOffer', MENU_SVG.offer, en ? 'Newcomer pack (preview)' : '新手禮包（預覽）', { sub: en ? 'SSR Hero + Weapon Pack' : 'SSR 英雄＋專屬武器禮包' }) : '') +
           row('checkin', MENU_SVG.checkin, t('checkin'), { dot: b.checkin }) +
           row('mail', MENU_SVG.mail, t('mail'), { dot: b.mail }) +
           row('quests', MENU_SVG.quests, t('dailyQuests'), { dot: b.quests }) +

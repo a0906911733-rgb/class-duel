@@ -150,10 +150,28 @@ window.LocalEngine = (() => {
     };
   }
 
-  function loadSave() {
+  const say2 = (zh, en) => window.I18n?.t(zh, en) || zh;
+  const warn = (msg) => setTimeout(() => { try { window.V3Home?.toast?.(msg); } catch (_) {} }, 1800);
+  const okSave = (r) => !!(r && r.me && typeof r.me === 'object' && !Array.isArray(r.me) && (r.me.version == null || Number(r.me.version) >= 1));
+  const disk = { get: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } } };
+  // Never throw a save away: an unreadable one is kept aside and the last good copy is used instead.
+  function readSave() {
     const raw = window.PlatformSDK?.storage?.get(SAVE_KEY, null);
+    if (okSave(raw)) { if ((raw.me.rev || 0) > 1) disk.set(SAVE_KEY + '_bak', JSON.stringify(raw)); return raw; }
+    const text = disk.get(SAVE_KEY);
+    if (!text) return raw;
+    disk.set(SAVE_KEY + '_broken', text);
+    let bak = null;
+    try { bak = JSON.parse(disk.get(SAVE_KEY + '_bak')); } catch (_) {}
+    if (okSave(bak)) { warn(say2('存檔讀取失敗，已改用上一份備份', 'Your save could not be read. The last backup was restored')); return bak; }
+    warn(say2('存檔讀取失敗，原始檔已保留在這台裝置', 'Your save could not be read. The original was kept on this device'));
+    return raw;
+  }
+
+  function loadSave() {
+    const raw = readSave();
     let loaded;
-    if (raw && raw.me && typeof raw.me === 'object' && (raw.me.version === 2 || raw.me.version == null || raw.me.version === 1 || raw.me.version === 3)) {
+    if (okSave(raw)) {
       const def = defaultMe();
       const me = { ...def, ...raw.me, version: 2, journey: { ...def.journey, ...(raw.me.journey || {}) }, commissions: raw.me.commissions && Array.isArray(raw.me.commissions.quests) ? { ...def.commissions, ...raw.me.commissions } : def.commissions };
       loaded = { ...raw, me, history: Array.isArray(raw.history) ? raw.history.slice(0, 50) : [] };
@@ -162,10 +180,30 @@ window.LocalEngine = (() => {
     }
     // Class Duel V3: backward-compatible v2 -> v3 migration (keeps me.version = 2 for legacy readers)
     if (window.ClassDuelV3?.migrateSaveV3) { try { loaded = window.ClassDuelV3.migrateSaveV3(loaded) || loaded; } catch (e) { console.warn('V3 migration skipped', e); } }
+    for (const k of ['stars', 'coins']) loaded.me[k] = Math.max(0, Math.floor(Number(loaded.me[k])) || 0);
+    // The page was closed in the middle of a stage: give the stamina back.
+    if (loaded.me.openRun > 0) {
+      const st = loaded.me.stamina;
+      if (st && Number.isFinite(Number(st.cur))) st.cur = Math.min(90, Number(st.cur) + Math.min(10, loaded.me.openRun));
+      warn(say2('上一場沒打完，已退回 ' + Math.min(10, loaded.me.openRun) + ' 點月光值', 'Your last battle was interrupted. ' + Math.min(10, loaded.me.openRun) + ' Stamina returned'));
+      delete loaded.me.openRun;
+    }
     return loaded;
   }
 
   let store = loadSave();
+  // Another tab saved after this one: stop writing here, or the older copy would overwrite the newer one.
+  let stale = false, warnedFull = false;
+  window.addEventListener('storage', (e) => {
+    if (e.key !== SAVE_KEY || !e.newValue || stale) return;
+    stale = true;
+    const d = document.createElement('dialog');
+    d.id = 'cdStale'; d.setAttribute('aria-label', say2('遊戲已在另一個分頁開啟', 'Game open in another tab'));
+    d.innerHTML = '<h2>' + say2('遊戲已在另一個分頁開啟', 'Game open in another tab') + '</h2><p>' + say2('為了保護進度，這個分頁先停止存檔。', 'To protect your progress, this tab has stopped saving.') + '</p><button type="button">' + say2('在這裡繼續玩', 'Play here') + '</button>';
+    d.addEventListener('cancel', (x) => x.preventDefault());
+    d.querySelector('button').onclick = () => location.reload();
+    document.body.append(d); d.showModal();
+  });
 
   // ---------- MOONLIGHT STAMINA (月光值) ----------
   const STAMINA_MAX = 60, STAMINA_REGEN_MS = 360000, STAMINA_OVERFLOW = 30;
@@ -234,11 +272,14 @@ window.LocalEngine = (() => {
   let roomCounter = 1;
 
   function persist() {
+    if (stale) return;
+    if (room && room.mode === 'quest' && room.phase === 'play' && room.staminaSpent) store.me.openRun = room.staminaSpent; else delete store.me.openRun;
     store.me.rev = (store.me.rev || 0) + 1;
     if (window.ClassDuelV3?.syncBeforePersist) { try { window.ClassDuelV3.syncBeforePersist(store.me); } catch (_) {} }
     const payload = { me: store.me, history: store.history.slice(0, 50) };
     for (const k of Object.keys(store)) if (k !== 'me' && k !== 'history') payload[k] = store[k];
-    window.PlatformSDK?.storage?.set(SAVE_KEY, payload);
+    const ok = window.PlatformSDK?.storage?.set(SAVE_KEY, payload);
+    if (ok === false && !warnedFull) { warnedFull = true; warn(say2('這個瀏覽器無法存檔，關掉後進度會消失', 'This browser cannot save. Progress will be lost when you close it')); }
   }
 
   function checkDaily() {
@@ -1372,6 +1413,7 @@ window.LocalEngine = (() => {
 
     if (op === 'leave') {
       room = null;
+      if (store.me.openRun) persist();
       return snapshot();
     }
 

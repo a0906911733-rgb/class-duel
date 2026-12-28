@@ -242,7 +242,8 @@
       try {
         let obj = JSON.parse(txt);
         if (obj && obj.me === undefined && obj.stars !== undefined) obj = { me: obj, history: [] };
-        if (!obj || typeof obj.me !== 'object') throw new Error('bad');
+        if (!obj || !obj.me || typeof obj.me !== 'object' || Array.isArray(obj.me) || !Array.isArray(obj.me.owned)) throw new Error('bad');
+        try { localStorage.setItem('class_duel_save_before_import', localStorage.getItem('class_duel_save') || ''); } catch (_) {}
         window.PlatformSDK.storage.set('class_duel_save', obj);
         alert(t('importOk')); location.reload();
       } catch (_) { alert(t('importBad')); }
