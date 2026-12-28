@@ -627,7 +627,7 @@
       '<div class="v3Panel v3Wide">' +
         '<div class="v3PanelHead"><h2>📖 ' + esc(t('storyArchiveTitle')) + '</h2><button type="button" class="v3Close" data-v3ax aria-label="' + esc(t('close')) + '">✕</button></div>' +
         '<div class="v3PanelBody">' +
-          '' +
+          '<button type="button" class="v3Gold" data-cd-notes>☾ ' + (getLang().startsWith('zh') ? '調查筆記 · 月之記憶' : 'Journal · Moon Memories') + '</button>' +
           '<div class="v3List v3GachaScroll">' + rows + '</div>' +
           '<div class="v3ActBar" style="margin-top:10px">' +
             '<button type="button" class="v3Btn" data-v3amap>🗺️ ' + esc(t('storyOpenMap')) + '</button>' +
@@ -637,6 +637,7 @@
     if (!dlg.open) dlg.showModal();
 
     dlg.querySelector('[data-v3ax]')?.addEventListener('click', () => dlg.close());
+    dlg.querySelector('[data-cd-notes]').onclick = () => { dlg.close(); handle('journal'); };
     dlg.querySelector('[data-v3amap]')?.addEventListener('click', () => {
       dlg.close();
       if (typeof handle === 'function') handle('stages');

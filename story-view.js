@@ -32,18 +32,21 @@ window.StoryPlayer=(()=>{
  }
  function play(id,part,done=null,replay=false){
    if(active)return;
+   if(part==='memory'&&!S.me.journey.score[id])return;
    if(!has(id,part)||!replay&&seen(id,part))return done?.();
    clearTimeout(scheduled);
    const info=book()[id],loc=v=>window.DuelStoryText?DuelStoryText.loc(v):(typeof v==='string'?v:''),lines=info[part].map(l=>({...l,who:loc(l.who),text:loc(l.text)})),el=document.createElement('dialog');
    el.id='episode';el.setAttribute('aria-labelledby','sceneTitle');el.dataset.part=part;
-   if(info.art)el.dataset.scene=info.art;
+   const memory=part==='memory';
+   if(memory||id>=5)el.dataset.region=memory?'memory':String(Math.floor(id/5));
+   else if(info.art)el.dataset.scene=info.art;
    const before=part==='before',stage=Math.floor(id/5)+1+'–'+(id%5+1);
    const T=(zh,en)=>window.I18n?I18n.t(zh,en):zh;
    const end=replay?T('結束回顧','Close'):before?T('開始討伐','Start Battle'):T('返回戰果','Continue');
    const portrait=`<span class="portraitArt"></span><b></b>`;
    el.innerHTML=`<div class="storySet">
      <div class="storySky" aria-hidden="true"></div>
-     <div class="storyTop"><span>${pages} ${stage} · ${before?T('出發前','Prologue'):T('勝利後','Epilogue')}</span>
+     <div class="storyTop"><span>${pages} ${stage} · ${memory?T('月之記憶','Moon Memory'):before?T('出發前','Prologue'):T('勝利後','Epilogue')}</span>
        <button type="button" class="storySkip gameSkip" data-story="skip">${replay?T('關閉','Close'):T('跳過','Skip')} ${advanceGlyph}</button></div>
      <div class="storyTitle"><small></small><h2 id="sceneTitle"></h2><div aria-hidden="true"><i></i>✦<i></i></div></div>
      <section class="storyStage">
@@ -133,7 +136,7 @@ window.StoryPlayer=(()=>{
  }
  function after(r,op,rewardDelay){
    clearTimeout(scheduled);
-   if(op!=='play'||r?.mode!=='quest'||r.phase!=='over'||!r.game?.won||r.game.p.length!==1||
+   if(op!=='play'||r?.mode!=='quest'||r.phase!=='over'||!r.game?.won||r.wager||
       !has(r.quest,'after')||seen(r.quest,'after'))return;
    const panel=document.querySelector('.questEnd');
    if(!panel)return;
