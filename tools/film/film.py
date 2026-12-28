@@ -2,9 +2,10 @@
 import sys,base64,subprocess,json,os;from pathlib import Path;from urllib.parse import urlparse;from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import sync_playwright
 sys.path.insert(0,str(Path(__file__).parent));root=Path(__file__).resolve().parents[2];FPS=30
-PAGE='<meta charset=utf8><body>'+''.join(f'<script src=/{f}></script>' for f in('v3-heroes-data.js','story-script.js','cine.js','tools/film/opening.js'))
+PAGE='<meta charset=utf8><body>'+''.join(f'<script src=/{f}></script>' for f in('v3-heroes-data.js','story-script.js','cine.js','tools/film/opening.js','tools/film/silent1.js'))
 SETUP="""async(what)=>{CDScript.titles=Object.fromEntries(V3_HEROES_DATA.map(h=>[h.id,h.nameZh.split('・')[0]]));
  if(what==='opening'){await Promise.all(Opening.needs().map(Cine.load));window.go=(g,w,h,t)=>Opening.render(g,w,h,t);return {d:Opening.D}}
+ if(what==='silent1'){await Promise.all(Silent.needs().map(Cine.load));window.go=(g,w,h,t)=>Silent.render(g,w,h,t);return {d:Silent.D}}
  if(what==='story'){const F=Cine.openingFilm();await Promise.all(Cine.needs(F).map(Cine.load));window.go=(g,w,h,t)=>Cine.render(g,w,h,F,t);return {d:F.dur+.6,shots:F.shots}}
  const e=+what.slice(2)-1,F={tone:e,shots:[]};let at=0;for(let n=e*5;n<e*5+5;n++)for(const p of ['before','after']){const f=Cine.stageFilm(n,p);for(const s of f.shots){s.at+=at;F.shots.push(s)}at+=f.dur}
  F.shots.push({k:'title',text:'下一集待續',sub:'職業對決',at,d:3});at+=3;await Promise.all(Cine.needs(F).map(Cine.load));window.go=(g,w,h,t)=>Cine.render(g,w,h,F,t);return {d:at,shots:F.shots}}"""
@@ -23,6 +24,7 @@ def part(a):
         ff.stdin.close();assert ff.wait()==0;b.close()
     os.rename(tmp,out);return out
 def music(what,info,path):
+    if what=='silent1':subprocess.run([sys.executable,str(Path(__file__).parent/'silent1_sound.py'),path],check=True);return
     from sound import Mix,bed,bell,hit,boom,whoosh,glass,shimmer,riser,growl,save
     d=info['d'];m=Mix(d)
     if what=='opening':
