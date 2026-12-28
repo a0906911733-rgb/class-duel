@@ -165,7 +165,8 @@ window.BattleShow = (() => {
     const from=face(2),element=previous.enemy.el;
     const to=face(ev.impacts[0]?.i??0);
     fx.charging(from,false);
-    await fx.banner(window.I18n?.t('魔物回合','Enemy Turn')||'魔物回合',true);
+    if(ev.alt)fx.pop(from,ev.intent.name,'b'); // wagers trade single cards, so no full-width banner each time
+    else await fx.banner(window.I18n?.t('魔物回合','Enemy Turn')||'魔物回合',true);
     await fx.monster(moveFor(ev.intent),{from,to,element,onHit:async()=>{
       showMeter(2,ev);
       if(ev.heal>0)fx.heal(from,ev.heal);
@@ -206,7 +207,7 @@ window.BattleShow = (() => {
 
   async function play(prev,next,op,events) {
     if(!prev?.game||prev.phase!=='play'||prev.id!==next?.id||!next.game||
-       !['play','bot','endTurn'].includes(op)||prev.seq===next.seq)return false;
+       !['play','bot','endTurn','wagerOpen'].includes(op)||prev.seq===next.seq)return false;
     if(!fx)return false;
     if(!enabled())return true;
     if(!board?.isConnected)return false;
@@ -239,6 +240,7 @@ window.BattleShow = (() => {
           if(ev.key)await cast(before,ev);
           else if(ev.self!=null){ fx.pop(face(ev.self),T(ev.zh,ev.en),'d'); await hit(ev.self,null,{amount:ev.amount,hp:ev.hp},false,true); }
           else if('tick' in ev){ if(ev.zh)fx.pop(face(2),T(ev.zh,ev.en),'d'); await hit(2,null,{amount:ev.tick,block:ev.block||0,hp:ev.hp,ar:ev.ar}); }
+          else if(ev.round)await fx.banner(T('第 ','Round ')+ev.round+T(' 輪・',' · ')+(ev.lead?T('對手先出','Rival leads'):T('你先出','You lead')),!!ev.lead);
           else if(ev.intent)await monster(before,g,ev);
         }
         if(!events.length&&g.rescued&&!before.rescued)fx.heal(face(1),g.p[1].hp);

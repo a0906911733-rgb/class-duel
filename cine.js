@@ -114,7 +114,7 @@ window.Cine = (() => {
   function halo(c, x, y, r, col, a = 1) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, col.slice(0, 7) + '00'); c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= a; c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); c.restore(); }
 
   // ---- one shot ----
-  const nameOf = (s) => s.name || (typeof s.who === 'number' ? (window.CDScript.titles?.[s.who] || '') + (window.CDScript.names[s.who] ? '・' + window.CDScript.names[s.who] : '') : '');
+  const nameOf = (s) => s.name || (s.card ? '認識一下：' + (window.CDScript.names[s.who] || '') : '') || (typeof s.who === 'number' ? (window.CDScript.titles?.[s.who] || '') + (window.CDScript.names[s.who] ? '・' + window.CDScript.names[s.who] : '') : '');
   function portrait(c, W, who, t, T, o) { if (typeof who === 'number') heroBust(c, W, who, t, { ...o, glow: T.glow }); }
   function shot(c, W, f, s, t, i) {
     const T = TONES[f.tone], d = i % 2 ? 1 : -1, hit = Math.exp(-t * 9) * (s.big ? 34 : 14); c.save(); c.translate(Math.sin(t * 90) * hit, Math.cos(t * 77) * hit);
@@ -122,6 +122,13 @@ window.Cine = (() => {
       backdrop(c, W, t, f.tone, i, false); motes(c, W, t, T.p, T.glow); c.fillStyle = '#05021288'; c.fillRect(0, 0, W, VH);
       const k = out(t / .5); c.fillStyle = T.glow; c.globalAlpha = .9; c.fillRect(W / 2 - W * .4 * k, 800, W * .8 * k, 4); c.fillRect(W / 2 - W * .4 * k, 1120, W * .8 * k, 4); c.globalAlpha = 1;
       c.font = '800 46px ' + SANS; c.textAlign = 'center'; c.fillStyle = T.glow; c.globalAlpha = k; c.fillText(s.sub, W / 2, 770); c.globalAlpha = 1; speech(c, W, s.text, t - .15, { y: 1000, size: Math.min(128, W * .86 / Math.max(5, [...s.text].length)), step: .07, fill: '#fff3cf' });
+    } else if (s.k === 'note') { // plain-words board: what we know, what to find out, what we found
+      backdrop(c, W, t, f.tone, i, true); c.fillStyle = '#050212b8'; c.fillRect(0, 0, W, VH); motes(c, W, t, T.p, T.glow, 24);
+      let y = s.rows.length > 1 ? 600 : 760, n = 0; const x = W * .08, size = Math.min(76, W * .068);
+      for (const [label, text] of s.rows) { const k = t - n * 1.1, a = out(k / .35); if (k > 0) { c.save(); c.globalAlpha *= a; c.font = '800 44px ' + SANS; c.textAlign = 'left'; c.textBaseline = 'middle'; const w = c.measureText(label).width + 48; c.fillStyle = T.glow; c.fillRect(x, y - 38, w * a, 76); c.fillStyle = '#170a22'; c.fillText(label, x + 24, y + 2);
+          c.font = '900 ' + size + 'px ' + FONT; c.fillStyle = '#fff'; const L = wrap(c, text, W * .84); L.forEach((q, j) => c.fillText(q, x, y + 120 + j * size * 1.42)); c.restore(); } c.font = '900 ' + size + 'px ' + FONT; y += 120 + wrap(c, text, W * .84).length * size * 1.42 + 90; n++; }
+      if (s.dots != null) for (let j = 0; j < 5; j++) { const X = W / 2 + (j - 2) * 110, on = j < s.dots, p = on && j === s.dots - 1 ? back((t - 1) / .4) : 1; c.save(); c.translate(X, 1500); c.scale(p, p); if (on) { halo(c, 0, 0, 90, '#ffe9a8cc', .7); c.drawImage(moon(), -38, -38, 76, 76); } else { c.strokeStyle = '#ffffff55'; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 34, 0, 7); c.stroke(); } c.restore(); }
+      if (s.dots != null) { c.font = '700 40px ' + SANS; c.textAlign = 'center'; c.fillStyle = '#ffe9a8'; c.fillText('月亮碎片 ' + s.dots + ' / 5', W / 2, 1600); }
     } else if (s.k === 'mob') {
       const m = mobTile(+s.who.slice(1)); cover(c, soft('m' + s.who, m), 0, 0, W, VH, 1.1); c.fillStyle = T.dark + '88'; c.fillRect(0, 0, W, VH); lines(c, W / 2, 760, W, VH, t, T.glow, 40, .3, .4);
       const z = back(t / .32) * (1 + t * .02), w = Math.min(W * 1.02, 1180), h = w * 1.02; c.save(); c.translate(W / 2 + Math.sin(t * 1.3) * 8, 790); c.rotate(-.035 * d); c.scale(z, z);
@@ -154,7 +161,7 @@ window.Cine = (() => {
       backdrop(c, W, t, f.tone, i, false); halo(c, W / 2, 500, 700, T.glow + '99', .3 + .1 * Math.sin(t * 2)); motes(c, W, t, T.p, T.glow, 60); floor(c, W, f.tone);
     }
     c.restore();
-    if (s.text && s.k !== 'title') { const nar = s.who == null, y = s.who == null && !s.k ? 1180 : 1700, top = speech(c, W, s.text, t - .22, { y, fill: nar ? '#fff0c4' : '#fff' }), nm = nameOf(s); if (nm) slab(c, W, nm, t - .08, top - 62, T.glow); }
+    if (s.text && s.k !== 'title' && s.k !== 'note') { const nar = s.who == null, y = s.who == null && !s.k ? 1180 : 1700, top = speech(c, W, s.text, t - .22, { y, fill: nar ? '#fff0c4' : '#fff' }), nm = nameOf(s); if (nm) slab(c, W, nm, t - .08, top - 62, T.glow); }
   }
   function render(c, w, h, f, time) {
     const W = VH * w / h, k = h / VH; c.save(); c.setTransform(k, 0, 0, k, 0, 0); c.imageSmoothingQuality = 'high';
@@ -172,17 +179,22 @@ window.Cine = (() => {
   function shots(ls, o = {}) {
     const a = []; let at = o.at || 0; const add = (s, d) => { s.at = at; s.d = d; at += d; a.push(s); };
     if (o.title) add({ k: 'title', text: o.title, sub: o.sub }, 1.9);
-    ls.forEach(([who, text, name], i) => {
-      const s = { who, text, name }, prev = ls[i - 1], next = ls[i + 1];
-      if (typeof who === 'string') s.k = 'mob'; else if (who == null && /記憶|播出/.test(text)) { s.k = 'memory'; s.sil = SIL[o.stage]; s.walk = o.stage === 19; } else if (who == null && /看向你。$/.test(text)) s.k = 'you';
-      const other = [prev, next].find((l) => l && l[0] != null && l[0] !== who); // a conversation becomes a two-panel page
-      if (typeof who === 'number' && other && ls.length > 1) { s.k = 'duo'; s.other = other[0]; const ids = [who, other[0]]; s.side = o.pair ? (o.pair.a.includes(who) ? 0 : 1) : ids.indexOf(ls.find((l) => ids.includes(l[0]))[0]); }
-      s.big = i === ls.length - 1 || /！$/.test(text); add(s, Math.max(2.3, textTime(text) + 1.4 + [...text].length * .045));
+    if (o.rows) add({ k: 'note', rows: o.rows }, 1.6 + o.rows.length * 1.1 + o.rows.reduce((n, q) => n + q[1].length, 0) * .09);
+    ls.forEach(([who, text, name, tag], i) => {
+      const s = { who, text, name, card: tag === 'card' }, talk = (l) => l && l[0] != null && l[3] !== 'card', prev = ls[i - 1], next = ls[i + 1];
+      if (typeof who === 'string') s.k = 'mob'; else if (who == null && (tag || /段記憶|播出/.test(text))) { s.k = 'memory'; s.sil = tag || SIL[o.stage]; s.walk = o.stage === 19; } else if (who == null && /看向你。$/.test(text)) s.k = 'you';
+      const other = [prev, next].find((l) => talk(l) && l[0] !== who); // a conversation becomes a two-panel page
+      if (s.card) s.v = 1; else if (typeof who === 'number' && other && ls.length > 1) { s.k = 'duo'; s.other = other[0]; const ids = [who, other[0]]; s.side = o.pair ? (o.pair.a.includes(who) ? 0 : 1) : ids.indexOf(ls.find((l) => talk(l) && ids.includes(l[0]))[0]); }
+      s.big = i === ls.length - 1 || /！$/.test(text); add(s, Math.max(2.8, textTime(text) + 1.5 + [...text].length * .075));
     });
+    if (o.found) add({ k: 'note', rows: [['查到了', o.found]], dots: o.dots }, 3.2 + o.found.length * .09);
     return { shots: a, dur: at };
   }
-  const stageFilm = (n, part) => { const s = window.CDScript.stages[n], ls = s[part === 'after' ? 'a' : 'b'], r = shots(ls, { stage: n, title: part === 'after' ? null : s.t, sub: (Math.floor(n / 5) + 1) + '－' + (n % 5 + 1) }); return { tone: Math.floor(n / 5), ...r }; };
+  const stageFilm = (n, part) => { const D = window.CDScript, s = D.stages[n], end = part === 'after', sub = '第 ' + (Math.floor(n / 5) + 1) + ' 片月亮　' + (n % 5 + 1) + '／5';
+    const rows = [['目前知道', n ? D.stages[n - 1].c : '婚禮那晚，月亮碎了，新郎不見了。'], ['這關要查', s.g]];
+    return { tone: Math.floor(n / 5), ...shots(s[end ? 'a' : 'b'], { stage: n, title: end ? null : s.t, sub, rows: end ? null : rows, found: end ? s.c : null, dots: end ? Math.floor((n + 1) / 5) : null }) }; };
+  const openingFilm = () => ({ tone: 5, ...shots(window.CDScript.opening, { title: '新郎不見了', sub: '先花一分鐘，看懂這個故事' }) });
   const heroFilm = (id, k) => { const l = window.CDScript.heroes[id], r = shots([[id, l[k]]], { title: ['他的說法', '露出破綻', '說出實話'][k], sub: window.CDScript.names[id] }); return { tone: 5, ...r }; };
   const duelFilm = (d) => ({ tone: 5, ...shots(d.l, { pair: d }) });
-  return { VH, TONES, load, img, needs, render, shot, shots, stageFilm, heroFilm, duelFilm, speech, slab, moon, halo, lines, motes, backdrop, cover, heroFull, heroBust, puppet, shape, floor, soft, mobTile, out, back, io, cl, mix, rnd, bake, cv, fullSrc, bustSrc, FONT, SANS };
+  return { VH, TONES, load, img, needs, render, shot, shots, openingFilm, stageFilm, heroFilm, duelFilm, speech, slab, moon, halo, lines, motes, backdrop, cover, heroFull, heroBust, puppet, shape, floor, soft, mobTile, out, back, io, cl, mix, rnd, bake, cv, fullSrc, bustSrc, FONT, SANS };
 })();

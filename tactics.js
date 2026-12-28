@@ -196,6 +196,7 @@ window.Tactics = (() => {
 
   // Decide the curse on this intent once, then keep the shown number equal to what will really land.
   function arm(g, s) {
+    if (g.plan) { refresh(g); return; } // wagers: planRound() already settled each card
     const a = g.next; if (!a) return;
     a.curse = s.curse && g.t % 4 === 2 ? s.curse : 0;
     if (a.curse) a.damage = Math.ceil(a.damage / 2);
@@ -203,7 +204,11 @@ window.Tactics = (() => {
     refresh(g);
   }
   function refresh(g) {
-    const a = g.next, e = g.enemy; if (!a || a.base == null) return;
+    if (!g.plan) return settle(g, g.next);
+    for (const a of g.plan) settle(g, a);
+  }
+  function settle(g, a) {
+    const e = g.enemy; if (!a || a.base == null) return;
     let n = a.base;
     a.moon = n > 0 && moonHas(g, e.el);
     if (a.moon) n = Math.round(n * 1.5);
@@ -293,7 +298,7 @@ window.Tactics = (() => {
   }
   // After the monster acted. Curses enter the draw pile; class resources refill.
   function afterEnemy(g, intent) {
-    if (intent.base > 0) g.enemy.shock = false;
+    if (intent.base > 0) g.enemy.shock = g.plan && g.enemy.shock === true ? 1 : false;
     if (intent.curse) for (const u of g.p) if (u.hp > 0) { for (let i = 0; i < intent.curse; i++) insertAt(u.dk, 'curse'); }
   }
   function startTurn(g, u) {

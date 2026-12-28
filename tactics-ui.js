@@ -19,6 +19,10 @@ window.TacticsUI = (() => {
   }
   function foe(g) {
     const e = g.enemy, c = [];
+    if (g.rv) {
+      const pips = (n, max, s) => '<span class="rvPips">' + Array.from({ length: max }, (_, i) => '<i class="' + (i < n ? 'on ' : '') + s + '"></i>').join('') + '</span>';
+      c.push('<span class="tChip rv" role="img" aria-label="' + L('對手能量 ' + g.rv.en + '，大招 ' + g.rv.charge + '／3', 'Rival energy ' + g.rv.en + ', ultimate ' + g.rv.charge + ' of 3') + '">⚡' + pips(g.rv.en, 3, 'e') + '💥' + pips(g.rv.charge, 3, 'u') + '</span>');
+    }
     if (e.mark) { const p = TX.pairOf(e.mark), n = TX.partner(e.mark); c.push('<span class="tChip mark">' + ico(e.mark) + L('印記，打', ' + ') + ico(n) + '→' + pn(p) + '</span>'); }
     if (e.burn) c.push('<span class="tChip hot">🔥' + L('燃燒 ', 'Burn ') + e.burn + '</span>');
     if (e.shock) c.push('<span class="tChip zap">⚡' + L('感電', 'Shocked') + '</span>');
@@ -60,11 +64,13 @@ window.TacticsUI = (() => {
     const u = g?.p?.[0], m = u && TX.mechView(u), mk = g?.enemy?.mark;
     const pairs = TX.PAIRS.map((p) => '<div class="tHelpPair' + (mk && (p.a === mk || p.b === mk) ? ' live' : '') + '"><b>' + ico(p.a) + nm(p.a) + ' ↔ ' + ico(p.b) + nm(p.b) + '</b><span><strong>' + pn(p) + '</strong>' + (en() ? p.de : p.dz) + '</span></div>').join('');
     const moons = TX.MOON.map((x) => '<span class="tChip">' + x.ico + pn(x) + ' ' + x.els.map(ico).join('') + '</span>').join('');
-    return '<div class="tHelp"><h3>' + L('元素反應', 'Reactions') + '</h3><p>' + L('先用一個屬性打，敵人會留下印記；再用配對的屬性打就觸發。先後順序都可以。', 'Hit with one element to leave a mark, then hit with its partner to react. Either order works.') + '</p>' + pairs +
+    return '<div class="tHelp">' + (g?.rv ? '<h3>' + L('對手怎麼打', 'How rivals play') + '</h3><p>' + L('你們一人一張輪流出。對手每輪也有 3 點能量（⚡），大招（💥）三格滿了才能用。他會看你的生命、護甲、閃避和月相改變打法：你一直疊盾，他就用穿透；你要引爆反應，他會抹掉印記。他看不到你的手牌。', 'You take turns, one card each. Rivals also get 3 Energy (⚡) a round, and need all three 💥 for their ultimate. They react to your health, armor, dodges and the moon: stack shields and they pierce; line up a reaction and they wipe the mark. They cannot see your hand.') + '</p>' : '') + '<h3>' + L('元素反應', 'Reactions') + '</h3><p>' + L('先用一個屬性打，敵人會留下印記；再用配對的屬性打就觸發。先後順序都可以。', 'Hit with one element to leave a mark, then hit with its partner to react. Either order works.') + '</p>' + pairs +
       '<h3>' + L('月相', 'Moon phases') + '</h3><p>' + L('每回合換一次。符合月相的屬性，攻擊傷害 +50%，敵人也一樣。', 'Changes every turn. Matching elements deal +50% damage, and so do enemies.') + '</p><div class="tChips">' + moons + '</div>' +
       (m ? '<h3>' + L('你的職業：', 'Your class: ') + pn(m) + '</h3><p>' + (en() ? m.de : m.dz) + '</p>' : '') +
       '<h3>' + L('升級與覺醒', 'Upgrades') + '</h3><p>' + L('一場戰鬥裡，同一種卡打 3 次變「＋」，打 6 次「覺醒」。常用的卡會累積熟練度：累計 30 次，之後每場開局進度 +1；累計 80 次，開局 +2。', 'In one battle, 3 plays of a card make it ＋ and 6 awaken it. Lifetime plays count too: 30 total gives +1 head start, 80 gives +2.') + '</p>' +
       '<h3>' + L('詛咒與淨化', 'Curses') + '</h3><p>' + L('有些敵人會把詛咒塞進你的牌庫。回合結束還在手上，每張扣 2 生命。花 1 能量可以燒掉，用「月光淨化」會變成 0 費的月光碎片。', 'Some enemies shuffle curses into your deck. Each one in hand costs 2 HP at turn end. Burn it for 1 Energy, or purify it into a free Moon Shard.') + "</p></div>";
   }
-  return { bar, foe, mech, cardParts, sheet, help, ico, nm, L };
+  // One plain line on what the rival is up to, so their play can be read and answered.
+  const think = (g) => (g.wait ? L('擲硬幣中…', 'Tossing the coin...') : g.next?.why ? '「' + g.next.why[en() ? 1 : 0] + '」' : L('「這輪我出完了，換你。」', 'Done this round. Your move.'));
+  return { think, bar, foe, mech, cardParts, sheet, help, ico, nm, L };
 })();

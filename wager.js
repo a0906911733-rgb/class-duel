@@ -24,12 +24,18 @@ window.Wager = (() => {
   const fits = (a, b, g) => a.v / b.v >= (g ? 0.3 : 0.8) && a.v / b.v <= 1.25;
   const hero = () => (S.me.owned.includes(sel) ? sel : S.me.owned[0]);
   const hname = (cl) => window.V3Heroes?.heroDisplayName?.(cl) || Duel.C[cl]?.n;
-  let dlg = null, tab = 'board', opp = null, stake = null, hero0 = null, armed = null, peek = null;
+  let dlg = null, tab = 'board', opp = null, stake = null, hero0 = null, armed = null, peek = null, more = null;
 
   const icon = (id) => '<img class="rIco" src="relic/' + id + '.webp?v=1" alt="" draggable="false">';
   function relicHtml(id, cls = '', extra = '') {
     const r = TX.relicOf(id); if (!r) return '';
     return '<span class="wRelic ' + cls + '" style="--rc:' + RAR[r.r][2] + '"><span class="wIco" aria-hidden="true">' + icon(r.id) + '</span><span class="wTxt"><b>' + nm(r) + '</b><small>' + rar(r) + ' · ' + L('價值 ', 'Value ') + r.v + '</small><em>' + ds(r) + '</em></span>' + extra + '</span>';
+  }
+  // The full story of one relic: what it does, who it suits, what it is worth, where it came from.
+  const lore = (id) => { const q = window.RelicLore?.[id] || []; return { from: q[en() ? 2 : 0] || '', use: q[en() ? 3 : 1] || '' }; };
+  function relicCard(id, tag = '', cls = '') {
+    const r = TX.relicOf(id); if (!r) return ''; const q = lore(id), set = TX.SETS.find((x) => x.of.includes(id));
+    return '<article class="wCard ' + cls + '" style="--rc:' + RAR[r.r][2] + '">' + (tag ? '<i class="wCardTag">' + tag + '</i>' : '') + '<div class="wCardTop">' + icon(id) + '<div><small>' + rar(r) + '</small><b>' + nm(r) + '</b><span class="wWorth">' + L('價值 ', 'Value ') + r.v + '</span></div></div><dl><dt>' + L('效果', 'Effect') + '</dt><dd>' + ds(r) + L('（裝在角色身上，打冒險關卡時生效）', ' (worn by a hero, in adventure stages)') + '</dd><dt>' + L('適合', 'Best for') + '</dt><dd>' + q.use + '</dd><dt>' + L('可換', 'Worth') + '</dt><dd>' + L('分解得 ' + Math.round(r.v / 2) + ' 月痕，或拿去賭價值差不多的遺物', Math.round(r.v / 2) + ' Moon Marks, or a stake for relics of similar value') + '</dd><dt>' + L('來歷', 'Story') + '</dt><dd>' + q.from + '</dd>' + (set ? '<dt>' + L('收藏', 'Set') + '</dt><dd>' + (en() ? set.en : set.zh) + ' ' + set.of.filter((k) => (R().seen || []).includes(k)).length + '/5</dd>' : '') + '</dl></article>';
   }
   const chip = (id) => { const r = TX.relicOf(id); return r ? '<span class="tChip" style="border-color:' + RAR[r.r][2] + '">' + icon(r.id) + ' ' + L('獲得遺物：', 'Relic: ') + nm(r) + ' · ' + ds(r) + '</span>' : ''; };
   // Small reminder in the battle header of what is at stake.
@@ -42,7 +48,7 @@ window.Wager = (() => {
   function boardHtml() {
     const x = R();
     let top = rankHtml(x) + '<p class="wNote dim">' + L('今天 ', 'Today ') + x.plays + '/20 · ' + L('戰績 ', 'Wins ') + x.wins + '/' + x.total + (x.plays < 10 ? L(' · 前 10 場有星石', ' · first 10 pay Starstones') : '') + '</p>' +
-      '<details class="wRules"><summary>' + L('怎麼玩', 'How it works') + '</summary><p class="wNote">' + L('雙方各押一件遺物，贏家兩件都帶走。輸了可以找同一個人復仇，把遺物贏回來。對手由電腦扮演。等級固定 10 級，武器、寵物、遺物和卡牌熟練度都不算，只比策略。段位越高，對手生命越多，押的東西也越好；升上去就不會掉段。', 'Each side stakes one relic; the winner keeps both. Lose, and you can challenge the same rival to win it back. Rivals are played by the computer. Everyone fights at level 10 with no weapons, pets, relics or mastery. Higher ranks bring tougher rivals and better stakes, and a rank is never lost.') + '</p></details>' +
+      '<details class="wRules"><summary>' + L('怎麼玩', 'How it works') + '</summary><p class="wNote">' + L('先擲硬幣決定誰先，然後一人一張輪流出牌，每一輪換人先出。對手會看你的盾、閃避和月相來決定怎麼打，牌局上會顯示他在想什麼；他看不到你的手牌。雙方各押一件遺物，贏家兩件都帶走。輸了可以找同一個人復仇，把遺物贏回來。對手由電腦扮演。等級固定 10 級，武器、寵物、遺物和卡牌熟練度都不算，只比策略。段位越高，對手生命越多，押的東西也越好；升上去就不會掉段。', 'A coin decides who starts, then you play one card each in turn, and the lead swaps every round. Rivals react to your shields, dodges and the moon, and the board shows what they are thinking; they never see your hand. Each side stakes one relic; the winner keeps both. Lose, and you can challenge the same rival to win it back. Rivals are played by the computer. Everyone fights at level 10 with no weapons, pets, relics or mastery. Higher ranks bring tougher rivals and better stakes, and a rank is never lost.') + '</p></details>' +
       (x.gift ? '<p class="wNote warn">' + L('遺物快用完了，今天送你 ' + x.gift + ' 件普通遺物。', 'Running low: ' + x.gift + ' common relics today, on the house.') + '</p>' : '');
     const d = x.daily, tr = TX.relicOf(d.treasure);
     top += '<button type="button" class="wToday" data-wg="tab" data-id="day" style="--rc:' + RAR[tr.r][2] + '">' + icon(tr.id) + '<span><small>' + L('今日寶物', "Today's treasure") + '</small><b>' + nm(tr) + '</b></span><em>' + (d.got ? L('已拿到', 'Yours') : L('贏 ', 'Wins ') + Math.min(3, d.wins) + '/3') + '</em></button>';
@@ -61,6 +67,7 @@ window.Wager = (() => {
     const my = stake && bag.find((i) => i.b.u === stake);
     return '<button type="button" class="wBack" data-wg="back">‹ ' + L('換一個對手', 'Other rivals') + '</button>' +
       '<div class="wScale"><div><small>' + L('你押', 'You stake') + '</small>' + (my ? relicHtml(my.b.id, 'tall') : '<span class="wRelic tall none">—</span>') + '</div><i aria-hidden="true">⚖️</i><div><small>' + who(o.n) + L(' 押', ' stakes') + '</small>' + relicHtml(o.relic, 'tall') + '</div></div>' +
+      '<details class="wMore"><summary>' + L('贏了會拿到什麼？看清楚這件遺物', 'What do I win? See this relic') + '</summary>' + relicCard(o.relic) + '</details>' +
       '<h3>' + L('派誰出戰', 'Your hero') + '</h3><p class="wNote dim">' + L('對手是 ', 'Rival: ') + hname(o.hero) + L('（', ' (') + TacticsUI.ico(h.v3El || h.el) + TacticsUI.nm(h.v3El || h.el) + L('）', ')') + (weak.length ? L('，怕 ', ', weak to ') + weak.map((e) => TacticsUI.ico(e) + TacticsUI.nm(e)).join(L('、', ', ')) : '') + '</p>' +
       '<div class="wHeroes">' + S.me.owned.filter((c) => Duel.C[c]?.v3).map((c) => '<button type="button" class="wHero' + (c === cl ? ' on' : '') + '" data-wg="hero" data-id="' + c + '" aria-pressed="' + (c === cl) + '">' + window.V3Heroes.bustHtml(c, 'wBust') + '<small>' + TacticsUI.ico(Duel.C[c].v3El) + hname(c) + '</small></button>').join('') + '</div>' +
       '<h3>' + L('押哪一件', 'Your stake') + '</h3><p class="wNote dim">' + (o.grudge ? L('復仇局可以押便宜一點的，但只有這一次機會（價值 ', 'Revenge accepts a cheaper stake, but you get one try (value ') : L('價值要在對方的 80%～125% 之間（', 'Value must be 80–125% of theirs (')) + Math.ceil(target.v * (o.grudge ? 0.3 : 0.8)) + '～' + Math.floor(target.v * 1.25) + L('）', ')') + '</p>' +
@@ -72,12 +79,12 @@ window.Wager = (() => {
   function bagHtml() {
     const x = R(), cl = hero0 ?? hero(), eq = x.equip[cl];
     const rows = [...x.bag].sort((a, b) => TX.relicOf(b.id).v - TX.relicOf(a.id).v).map((b) => {
-      const owner = Object.keys(x.equip).find((k) => x.equip[k] === b.u), mine = eq === b.u, r = TX.relicOf(b.id);
-      return '<div class="wRow">' + relicHtml(b.id, '', owner && !mine ? '<u>' + hname(Number(owner)) + '</u>' : '') + '<span class="wActs"><button type="button" class="v3Btn' + (mine ? ' primary' : '') + '" data-wg="equip" data-id="' + (mine ? '' : b.u) + '">' + (mine ? L('卸下', 'Remove') : L('裝備', 'Equip')) + '</button><button type="button" class="v3Btn" data-wg="break" data-id="' + b.u + '"' + (owner ? ' disabled' : '') + '>' + (armed === b.u ? L('確定分解？', 'Confirm?') : L('分解 +', 'Break +') + Math.round(r.v / 2)) + '</button></span></div>';
+      const open = more === b.u; const owner = Object.keys(x.equip).find((k) => x.equip[k] === b.u), mine = eq === b.u, r = TX.relicOf(b.id);
+      return '<div class="wRow">' + (open ? relicCard(b.id) : '') + '<button type="button" class="wInfo" data-wg="more" data-id="' + b.u + '" aria-expanded="' + open + '">' + (open ? L('收起', 'Close') : L('用處與來歷', 'Use & story')) + '</button>' + relicHtml(b.id, '', owner && !mine ? '<u>' + hname(Number(owner)) + '</u>' : '') + '<span class="wActs"><button type="button" class="v3Btn' + (mine ? ' primary' : '') + '" data-wg="equip" data-id="' + (mine ? '' : b.u) + '">' + (mine ? L('卸下', 'Remove') : L('裝備', 'Equip')) + '</button><button type="button" class="v3Btn" data-wg="break" data-id="' + b.u + '"' + (owner ? ' disabled' : '') + '>' + (armed === b.u ? L('確定分解？', 'Confirm?') : L('分解 +', 'Break +') + Math.round(r.v / 2)) + '</button></span></div>';
     }).join('');
     const g = GOALS[x.goals || 0], seen = x.seen || [];
     const book = '<h3>' + L('遺物圖鑑 ', 'Relic book ') + seen.length + '/' + TX.RELICS.length + '</h3>' + TX.SETS.map((q) => { const n = q.of.filter((id) => seen.includes(id)).length, full = n === 5, got = (x.sets || []).includes(q.id); return '<div class="wSet' + (full ? ' full' : '') + '"><div class="wSetTop"><b>' + (en() ? q.en : q.zh) + '</b><span>' + n + '/5</span></div><div class="wBook">' + q.of.map((id) => { const r = TX.relicOf(id), ok = seen.includes(id); return '<button type="button" class="wIco' + (ok ? '' : ' off') + (peek === id ? ' on' : '') + '" data-wg="peek" data-id="' + id + '" style="--rc:' + RAR[r.r][2] + '" aria-label="' + (ok ? nm(r) : L('未發現', 'Unknown')) + '">' + icon(id) + '</button>'; }).join('') + '</div>' +
-      (q.of.includes(peek) ? '<p class="wPeek">' + (seen.includes(peek) ? '<b>' + nm(TX.relicOf(peek)) + '</b> ' + ds(TX.relicOf(peek)) : L('還沒拿過這件。看外形猜猜看是什麼？', 'Not found yet. Can you tell what it is?')) + '</p>' : '') +
+      (q.of.includes(peek) ? '<p class="wPeek">' + (seen.includes(peek) ? relicCard(peek) : L('還沒拿過這件。看外形猜猜看是什麼？', 'Not found yet. Can you tell what it is?')) + '</p>' : '') +
       (full ? '<p class="wCase">' + L('案情：', 'Case note: ') + (en() ? q.ce : q.cz) + '</p>' + (got ? '' : '<button type="button" class="v3Gold" data-wg="claim" data-id="set-' + q.id + '">' + L('集滿獎勵：召喚券 ×1', 'Set reward: Hero Ticket ×1') + '</button>') : '') + '</div>'; }).join('') +
       (g ? '<div class="wGoal"><span>' + L('收集 ' + g[0] + ' 種：召喚券 ×' + g[1], 'Discover ' + g[0] + ': Hero Ticket ×' + g[1]) + '</span><button type="button" class="v3Gold" data-wg="goal"' + (seen.length < g[0] ? ' disabled' : '') + '>' + L('領取', 'Claim') + '</button></div>' : '');
     return book + '<h3>' + L('我的遺物', 'My relics') + '</h3>'+'<p class="wNote">' + L('每位英雄能裝 1 件，只在關卡裡生效。分解後拿不回來。', 'Each hero equips one relic; it works in stages only. Breaking one is permanent.') + '</p>' +
@@ -130,7 +137,7 @@ window.Wager = (() => {
   async function begin(practice) {
     const before = S.room?.id;
     await act('wagerStart', { opp, stake, cl: hero0 ?? hero(), practice });
-    if (S.room && S.room.id !== before) { dlg.close(); const w = S.room.wager, i = window.CinePlayer?.duel(S.room.game.p[0].cl, w.opp.hero); if (i != null) CinePlayer.playDuel(i); } else paint(true);
+    if (S.room && S.room.id !== before) { dlg.close(); const w = S.room.wager, i = window.CinePlayer?.duel(S.room.game.p[0].cl, w.opp.hero); if (i != null) CinePlayer.playDuel(i, toss); else toss(); } else paint(true);
   }
   async function onClick(e) {
     if (e.target === dlg) { dlg.close(); return; }
@@ -145,9 +152,10 @@ window.Wager = (() => {
     else if (a === 'hero') { hero0 = Number(id); paint(true); }
     else if (a === 'stake') { stake = id; paint(true); }
     else if (a === 'practice') begin(true);
-    else if (a === 'resume') { await act('wagerResume'); dlg.close(); }
+    else if (a === 'resume') { await act('wagerResume'); dlg.close(); toss(); }
     else if (a === 'equip') { await act('relicEquip', { cl: hero0 ?? hero(), uid: id }); paint(true); }
     else if (a === 'break') { if (armed !== id) { armed = id; paint(true); } else { armed = null; await act('relicBreak', { uid: id }); paint(true); } }
+    else if (a === 'more') { more = more === id ? null : id; paint(true); }
     else if (a === 'peek') { peek = peek === id ? null : id; paint(true); }
     else if (a === 'claim' || a === 'dbuy') { await act(a === 'claim' ? 'dailyClaim' : 'dailyBuy', a === 'claim' ? { k: id } : { i: Number(id) }); if (S.gotRelic) notify(L('拿到了：', 'Got: ') + nm(TX.relicOf(S.gotRelic))); else if (S.note) notify(S.note); paint(true); }
     else if (a === 'goal') { await act('relicGoal'); if (S.note) notify(S.note); paint(true); }
@@ -165,11 +173,21 @@ window.Wager = (() => {
     dlg.addEventListener('keyup', stop);
   }
 
+  // Coin toss: who lays the first card this duel. The lead then changes hands every round.
+  let tossing = false;
+  async function toss() {
+    const g = S?.room?.game; if (tossing || !g?.rv || g.t > 1 || g.p[0].cards && !g.wait) return; tossing = true; const id = S.room.id, foe = !!g.lead0, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const d = document.createElement('div'); d.className = 'wToss' + (calm ? ' calm' : ''); d.setAttribute('role', 'status');
+    d.innerHTML = '<div class="wCoin ' + (foe ? 'foe' : 'me') + '"><i>' + L('你', 'You') + '</i><i>' + L('敵', 'Foe') + '</i></div><b>' + (foe ? L('對手先出牌', 'Rival plays first') : L('你先出牌', 'You play first')) + '</b><small>' + L('一人一張輪流出。下一輪換另一邊先出。', 'One card each, in turn. The lead swaps every round.') + '</small>';
+    document.body.append(d); window.DuelFXControl?.play?.('energy');
+    let go; const wait = new Promise((r) => { go = r; setTimeout(r, calm ? 1500 : 2500); }); d.addEventListener('click', () => go()); await wait; d.remove(); tossing = false;
+    if (S.room?.id === id && S.room.game.wait) await act('wagerOpen');
+  }
   function endHtml(r) {
     const a = r.reward || {}, k = a.wager, x = S.me.relics;
     const title = k === 'win' ? L('你贏了！', 'You win!') : k === 'draw' ? L('平手', 'Draw') : r.game.reason === '主動認輸' ? L('你投降了', 'You surrendered') : L('你輸了', 'You lose');
     const body = a.practice ? '<p>' + L('這是練習局，沒有輸贏遺物。', 'Practice only: no relics changed hands.') + '</p>'
-      : k === 'win' ? '<p>' + L('兩件遺物都是你的了。', 'Both relics are yours.') + '</p><div class="wEnd win">' + relicHtml(a.theirs) + relicHtml(a.mine) + '</div>'
+      : k === 'win' ? '<p>' + L('兩件遺物都是你的了。', 'Both relics are yours.') + '</p>' + relicCard(a.theirs, a.isNew ? L('新遺物！你贏到的', 'New! You won') : L('你贏到的', 'You won'), 'won') + '<p class="wTally">' + L('你押 ' + TX.relicOf(a.mine).v + '，贏回 ' + TX.relicOf(a.theirs).v + ' 價值。押的「' + nm(TX.relicOf(a.mine)) + '」也還給你了。', 'You staked ' + TX.relicOf(a.mine).v + ' and won ' + TX.relicOf(a.theirs).v + ' in value. Your ' + nm(TX.relicOf(a.mine)) + ' is back too.') + '</p>'
       : k === 'draw' ? '<p>' + L('20 回合沒分出勝負，各自拿回遺物。', 'No winner in 20 turns. Both keep their relics.') + '</p>'
       : '<p>' + L('押上的遺物被帶走了，拿到 ' + a.marks + ' 月痕（共 ' + x.marks + '）。', 'Your stake is gone. +' + a.marks + ' Moon Marks (' + x.marks + ' total).') + '</p><div class="wEnd lose">' + relicHtml(a.mine) + '</div>';
     return '<div class="cover"><div class="pane center end questEnd"><div class="eyebrow">' + L('月光賭桌 · ' + r.game.t + ' 輪', 'Moonlit Table · Turn ' + r.game.t) + '</div><h1>' + title + '</h1><div class="winner">' + (k === 'win' ? pic(r.game.p[0].cl) : monsterPic(r.stageData)) + '</div>' + body +
@@ -179,5 +197,5 @@ window.Wager = (() => {
       '<button type="button" class="' + (k === 'lose' && !a.practice ? '' : 'gold') + '" data-wg-end="table">' + L('再賭一場', 'Next wager') + '</button><div class="two">' + btn('log', L('戰報', 'Log')) + btn('leave', L('回主畫面', 'Home')) + '</div></div></div>';
   }
   document.addEventListener('click', async (e) => { const b = e.target.closest?.('[data-wg-end]'); if (b) { const foe = b.dataset.wgEnd === 'revenge' ? R().board.find((o) => o.grudge)?.id : null; await act('leave'); open(foe); } });
-  return { open, endHtml, vsLabel, chip, icon, ready, rankInfo, who };
+  return { open, toss, relicCard, endHtml, vsLabel, chip, icon, ready, rankInfo, who };
 })();

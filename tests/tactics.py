@@ -10,8 +10,8 @@ JS='''async()=>{
  const me=()=>LocalEngine.v3Store().me;me().starter=me().guidedOnboardingV1Done=true;me().owned=[...V3_ACTIVE_HEROES];
  const step=async R=>{const g=R.room.game,u=g.p[0];const i=u.h.findIndex((k,j)=>j!==u.frozen&&Duel.cardCost(Duel.K[k])<=u.energy);
   if(i>=0)return D({op:'play',index:i});
-  const v=[],shown=g.next.damage,foe=structuredClone(g.enemy);R=await D({op:'endTurn'},v);const a=v.find(x=>x.intent);
-  if(a){const h=a.impacts[0];if(!h.dodge&&u.pet!==6){out.intents++;const got=(h.amount||0)+(h.block||0),full=h.hp>0?shown+(a.intent.pack||0):null;
+  const v=[],shown=g.next.damage,foe=structuredClone(g.enemy);R=await D({op:'endTurn'},v);const a=g.rv&&!g.next.card?null:v.find(x=>x.intent); // wagers: once the rival is done, the next card belongs to a new round
+  if(a){const h=a.impacts[0];if(h&&!h.dodge&&u.pet!==6){out.intents++;const got=(h.amount||0)+(h.block||0),full=h.hp>0?shown+(a.intent.pack||0):null;
    if(full!=null&&got!==full)throw Error('intent '+full+' landed '+got+' stage '+R.room.quest)}}
   return R};
  for(let q=0;q<25;q++)for(let r=0;r<6;r++){me().stamina={cur:60,max:60,updatedAt:Date.now()};let R=await D({op:'start',mode:'quest',quest:q,cl:me().owned[(q*7+r*11)%50]}),n=0;

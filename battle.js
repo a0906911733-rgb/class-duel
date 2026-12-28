@@ -143,10 +143,12 @@ window.BattleUI=(()=>{
  }
  const allyWord=to=>to==='隊友'||to==='Ally';
  function intent(e,a,to){
+   if(a.done)return `<div class="tell calm"><span class="tellMain">💤 ${L('對手這輪出完了','对手这轮出完了','Rival is done this round','相手は終了','상대 종료')}</span></div>`;
    const paused=!!e.skip,n=(a.damage||0)+(a.pack||0),harmless=!n;
    const extras=[];
    if(a.shield&&!harmless)extras.push(`🛡 +${a.shield}`);
    if(a.heal&&!harmless)extras.push(`💚 +${a.heal}`);
+   if(a.pierce)extras.push(L('穿透護甲','穿透护甲','Pierces armor','防御貫通','방어 관통'));
    if(a.curse)extras.push(`🌘 ${L('詛咒 ×','诅咒 ×','Curse ×','呪い ×','저주 ×')}${a.curse}`);
    if(a.moon)extras.push(L('月相 +50%','月相 +50%','Moon +50%','月相 +50%','달 +50%'));
    if(a.debuff==='poison')extras.push(`☠ ${L('中毒','中毒','Poison','毒','독')}`);
@@ -168,6 +170,7 @@ window.BattleUI=(()=>{
    }else{
      mainText=`⚔ ${L('下回合：造成 <b>'+n+'</b> 傷害','下回合：造成 <b>'+n+'</b> 伤害','Next turn: Deals <b>'+n+'</b> DMG','次ターン：<b>'+n+'</b> ダメージ','다음 턴: <b>'+n+'</b> 피해')}${tgt}`;
    }
+   if(a.card)mainText=mainText.replace('下回合：不會攻擊','下一張：不攻擊').replace(/下回合：(大招)?造成/,'下一張：$1').replace('下回合','下一張').replace('Next turn','Next card');
    const extraText=extras.length?` · ${extras.join(' · ')}`:'';
    return `<div class="tell ${paused||harmless?'quiet':a.big?'warn':''}" role="status" aria-label="${t('魔物意圖','Enemy Intent')}">
     <span class="tellMain">${mainText}${extraText}</span></div>`

@@ -49,9 +49,9 @@ window.Tour = (() => {
       ['#wagerDlg [data-hold]', '正式下注', 'Staking for real', '真的要賭，就按住這顆 1 秒。按一下不會算，不怕手滑。', 'To wager for real, hold this for one second. A stray tap does nothing.'],
       ['#wagerDlg [data-wg="practice"]', '先練一場', 'Practice first', '點「練習」。', 'Tap Practice.', { tap: 1 }],
       ['.journey .tacBar', '月相和屬性', 'Moon and elements', '上排是月相：符合的屬性傷害 +50%，每回合會換。下排是配對：先打一個屬性，再打它的搭檔，就會引爆反應。', 'Top row: the moon. Matching elements hit 50% harder, and it changes every turn. Bottom row: pairs. Hit with one, then its partner, to set off a reaction.', { battle: 1 }],
-      ['.journey .tell', '偷看對手', 'Read the rival', '這裡寫著他下一步要幹嘛。看到要痛的，就先舉盾。', 'This shows their next move. If it looks painful, raise a shield first.', { battle: 1 }],
+      ['.journey .tell', '偷看對手', 'Read the rival', '這裡寫著他下一張要出什麼，下面還有他在想什麼。他會看你的盾和閃避改打法，所以別每次都用同一招。', 'This shows their next card, and below it what they are thinking. They adapt to your shields and dodges, so mix it up.', { battle: 1 }],
       ['.journey .mullBtn', '手氣不好？', 'Bad hand?', '開局可以免費重抽一次。', 'You may redraw once for free at the start.', { battle: 1 }],
-      ['.journey .hand', '換你了', 'Your turn', '看能量出牌，出完按「結束回合」。這場隨便打，輸贏都沒關係。想先走就按右上角撤退。', 'Spend your Energy on cards, then End Turn. Nothing is at stake here. Want out? Use retreat at the top right.', { battle: 1 }],
+      ['.journey .hand', '換你了', 'Your turn', '你出一張，他就出一張。不想出了按「結束回合」，他會把剩下的出完。這場輸贏都沒關係，想走就按右上角撤退。', 'You play one, they play one. End Turn when done and they finish theirs. Nothing is at stake; retreat is at the top right.', { battle: 1 }],
     ] },
     { id: 'relics', ico: '💍', zh: '遺物', en: 'Relics', steps: [
       ['#v3Home .hmWager, #v3Home .hmTable', '看看戰利品', 'Your spoils', '再點一次賭桌。', 'Tap the table again.', { tap: 1 }],

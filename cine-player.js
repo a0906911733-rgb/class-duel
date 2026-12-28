@@ -38,19 +38,12 @@ window.CinePlayer = (() => {
     const w = document.createElement('canvas'); w.width = 54; w.height = 96; const wc = w.getContext('2d'); for (const s of film.shots) Cine.render(wc, 54, 96, film, s.at + .5); // warm the caches so the first cut does not stutter
     const still = cfg().reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const tick = (now) => { if (over) return; const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; time += dt; slow = slow * .9 + dt * .1; if (slow > .042 && q > .45 && at >= 0) { q *= .78; quality = q; slow = 0; size(); } // slow phone: fewer pixels, same motion
-      let i = 0; while (i < film.shots.length - 1 && time >= film.shots[i + 1].at) i++; if (i !== at) { at = i; const s = film.shots[i]; live.textContent = (s.name || (typeof s.who === 'number' ? S.titles[s.who] : '') || '') + ' ' + (s.text || ''); cue(s); }
+      let i = 0; while (i < film.shots.length - 1 && time >= film.shots[i + 1].at) i++; if (i !== at) { at = i; const s = film.shots[i]; live.textContent = s.rows ? s.rows.map((r) => r.join('：')).join(' ') : (s.name || (typeof s.who === 'number' ? S.titles[s.who] : '') || '') + ' ' + (s.text || ''); cue(s); }
       const s = film.shots[at]; dots.forEach((b, j) => { b.style.transform = 'scaleX(' + (j < at ? 1 : j > at ? 0 : Math.min(1, (time - s.at) / s.d)) + ')'; });
       Cine.render(c, cv.width, cv.height, film, still ? s.at + s.d - .01 : time); if (time > film.dur + .5) return end(); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
   }
-  function opening(done) {
-    if (el) return done?.(); const quiet = volume() === 0;
-    const d = el = shell('<video playsinline preload="auto" src="film/opening.mp4?v=1"></video><button type="button" class="cineSound" hidden>🔊 ' + L('點一下開聲音', 'Tap for sound') + '</button>'), v = d.querySelector('video'), b = d.querySelector('.cineSound'); let over = false;
-    const end = () => { if (over) return; over = true; v.pause(); close(d); done?.(); }; v.volume = Math.max(0, Math.min(1, volume())); v.muted = quiet;
-    v.addEventListener('ended', end); v.addEventListener('error', end); d.addEventListener('cancel', (e) => { e.preventDefault(); end(); });
-    d.addEventListener('click', (e) => { e.stopPropagation(); if (e.target.closest('.cineSkip')) return end(); if (v.paused) v.play().catch(() => {}); else if (v.muted && !quiet) { v.muted = false; v.currentTime = 0; } b.hidden = true; });
-    v.play().catch(() => { v.muted = true; b.hidden = quiet; v.play().catch(() => {}); });
-  }
+  const opening = (done) => play(Cine.openingFilm(), done);
 
   // ---- table rivals ----
   function duel(a, b) {
@@ -71,7 +64,9 @@ window.CinePlayer = (() => {
     const j = window.ClassDuelV3?.me?.()?.journey || window.S?.me?.journey || { open: 0, score: {} }, area = (n) => (window.I18n ? I18n.areaName(n, Duel.stages[n * 5].area) : Duel.stages[n * 5].area);
     if (!lib) { lib = document.createElement('dialog'); lib.id = 'cineLib'; lib.className = 'v3Dlg'; lib.addEventListener('click', (e) => { if (e.target === lib || e.target.closest('[data-x]')) lib.close(); }); document.body.append(lib); }
     lib.innerHTML = '<div class="v3Panel v3Wide"><div class="v3PanelHead"><h2>' + L('劇情影片', 'Story films') + '</h2><button type="button" class="v3Close" data-x aria-label="' + L('關閉', 'Close') + '">✕</button></div><div class="v3PanelBody">' +
-      '<button type="button" class="cineBig" data-film="opening"><b>' + L('開場預告', 'Trailer') + '</b><small>▶ ' + L('新郎不見了', 'The groom is gone') + '</small></button>' +
+      '<button type="button" class="cineBig" data-film="opening"><b>' + L('先看這個：一分鐘看懂故事', 'Start here: the story in a minute') + '</b><small>▶ ' + L('新郎不見了', 'The groom is gone') + '</small></button>' +
+      '<details class="caseBox"' + (j.score[0] ? ' open' : '') + '><summary>' + L('案情筆記：目前查到什麼', 'Case notes so far') + '</summary><p>' + L('要找的人：新郎裴立熙。婚禮那晚四點，月亮碎了，他也不見了。', 'Missing: the groom, Pei Lixi. At four that night the moon broke and he vanished.') + '</p><ol>' + S.stages.map((s, i) => (j.score[i] ? '<li>' + s.c + '</li>' : '')).join('') + '</ol></details>' +
+      '<details class="caseBox"><summary>' + L('人物表：誰是誰', 'Who is who') + '</summary>' + S.cast.map((g) => '<h4>' + g[0] + '</h4>' + (g[1] ? '<p>' + g[1] + '</p>' : '') + '<div class="caseCast">' + g[2].map(([id, who]) => '<div><img src="bust-' + id + '.webp" alt="" loading="lazy"><b>' + (S.names[id] || '裂隙行者') + '</b><small>' + who + '</small></div>').join('') + '</div>').join('') + '</details>' +
       [0, 1, 2, 3, 4].map((n) => '<h3>' + L('第 ' + (n + 1) + ' 集　', 'Episode ' + (n + 1) + ' · ') + area(n) + '</h3><div class="cineRows">' + [0, 1, 2, 3, 4].map((k) => { const i = n * 5 + k, open = i <= j.open, won = !!j.score[i]; return '<div class="cineRow' + (open ? '' : ' off') + '"><span><small>' + (n + 1) + '-' + (k + 1) + '</small><b>' + (open ? S.stages[i].t : '？？？') + '</b></span><button type="button" data-film="s' + i + '-before"' + (open ? '' : ' disabled') + '>' + L('開打前', 'Before') + '</button><button type="button" data-film="s' + i + '-after"' + (won ? '' : ' disabled') + '>' + L('打贏後', 'After') + '</button></div>'; }).join('') + '</div>').join('') +
       '<h3>' + L('賭桌恩怨', 'Table feuds') + '</h3><div class="cineRows">' + S.duels.map((d, i) => { const ok = seen('duel' + i), nm = (l) => l.map((x) => S.names[x] || S.titles[x]).join(L('、', ', ')); return '<div class="cineRow' + (ok ? '' : ' off') + '"><span><b>' + (ok ? nm(d.a) + L(' 對 ', ' vs ') + nm(d.b) : L('在賭桌遇到仇人就會解鎖', 'Meet a rival at the table')) + '</b></span>' + (ok ? '<button type="button" data-film="d' + i + '">▶</button>' : '') + '</div>'; }).join('') + '</div></div></div>';
     if (!lib.open) lib.showModal();

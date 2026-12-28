@@ -220,7 +220,7 @@ function questBoard(r){
  <div class="moonField">
  <section class="enemy pane ${e.phase2?'rage':''}" id="f2">
  <div class="frame">${monsterPic(s)}</div>
- <div class="enemyInfo">${!over?BattleUI.intent(e,a,to):''}<small>${sArea(s)} · ${e.phase2?T('第二階段','Phase 2'):s.wager?cName(s.hero):s.boss?T('首領','Boss'):T('魔物','Monster')} ${status}</small><h2>${badge(e.el)} ${sName(s)}</h2>
+ <div class="enemyInfo">${!over?BattleUI.intent(e,a,to):''}${g.rv&&!over?`<p class="rvThink" aria-live="polite">💭 ${TacticsUI.think(g)}</p>`:''}<small${g.rv?' hidden':''}>${sArea(s)} · ${e.phase2?T('第二階段','Phase 2'):s.wager?cName(s.hero):s.boss?T('首領','Boss'):T('魔物','Monster')} ${status}</small><h2>${badge(e.el)} ${sName(s)}</h2>
  ${miniBar(e)}${over?'':TacticsUI.foe(g)}
  </div></section>
  ${e.parts&&!over?`<div class="two split">${e.parts.map((v,k)=>btn('part:'+k,`${T('分身 ','Split ')}${k+1} · ${v} HP <progress value="${v}" max="${Math.ceil(e.max/4)}"></progress>`,part===k?'active':'',v?'':'disabled')).join('')}</div>`:''}

@@ -1,10 +1,11 @@
-"""Films the opening trailer or an episode: film.py opening|ep1..ep5 OUT.mp4 [W H]"""
+"""Films the opening trailer or an episode: film.py opening|story|ep1..ep5 OUT.mp4 [W H]"""
 import sys,base64,subprocess,json,os;from pathlib import Path;from urllib.parse import urlparse;from concurrent.futures import ProcessPoolExecutor
 from playwright.sync_api import sync_playwright
 sys.path.insert(0,str(Path(__file__).parent));root=Path(__file__).resolve().parents[2];FPS=30
 PAGE='<meta charset=utf8><body>'+''.join(f'<script src=/{f}></script>' for f in('v3-heroes-data.js','story-script.js','cine.js','tools/film/opening.js'))
 SETUP="""async(what)=>{CDScript.titles=Object.fromEntries(V3_HEROES_DATA.map(h=>[h.id,h.nameZh.split('・')[0]]));
  if(what==='opening'){await Promise.all(Opening.needs().map(Cine.load));window.go=(g,w,h,t)=>Opening.render(g,w,h,t);return {d:Opening.D}}
+ if(what==='story'){const F=Cine.openingFilm();await Promise.all(Cine.needs(F).map(Cine.load));window.go=(g,w,h,t)=>Cine.render(g,w,h,F,t);return {d:F.dur+.6,shots:F.shots}}
  const e=+what.slice(2)-1,F={tone:e,shots:[]};let at=0;for(let n=e*5;n<e*5+5;n++)for(const p of ['before','after']){const f=Cine.stageFilm(n,p);for(const s of f.shots){s.at+=at;F.shots.push(s)}at+=f.dur}
  F.shots.push({k:'title',text:'下一集待續',sub:'職業對決',at,d:3});at+=3;await Promise.all(Cine.needs(F).map(Cine.load));window.go=(g,w,h,t)=>Cine.render(g,w,h,F,t);return {d:at,shots:F.shots}}"""
 def page(pw):

@@ -397,10 +397,11 @@ window.LocalEngine = (() => {
   // ---------- WAGER DUEL (賭注對決, single-player edition) ----------
   const WG = { LV: 10, DAILY: 20, STREAK: 5,
     // Table ranks: points to enter, rival HP bonus, one-time reward. Points never fall below a rank already reached.
-    RANKS: [{ at: 0, hp: 0 }, { at: 60, hp: 0.03, stars: 30, relic: 0 }, { at: 160, hp: 0.06, stars: 40, relic: 1 }, { at: 300, hp: 0.09, stars: 50, relic: 1 }, { at: 480, hp: 0.12, stars: 60, relic: 2 }, { at: 700, hp: 0.15, stars: 100, relic: 3 }],
+    RANKS: [{ at: 0, hp: 0 }, { at: 60, hp: 0.02, stars: 30, relic: 0 }, { at: 160, hp: 0.04, stars: 40, relic: 1 }, { at: 300, hp: 0.06, stars: 50, relic: 1 }, { at: 480, hp: 0.08, stars: 60, relic: 2 }, { at: 700, hp: 0.1, stars: 100, relic: 3 }],
     GOALS: [[5, 1], [10, 1], [15, 2], [20, 3], [30, 3], [40, 5]], // relics discovered -> hero tickets
-    TURNS: 20, CONSOLE: 10,
-    HP: { priest: -6, warrior: -5, spellblade: -5, assassin: -2, summoner: 6, gunslinger: 3, mage: 4, knight: 7 }, // measured with auto-play
+    TURNS: 20, CONSOLE: 10, LEAD: 1,
+    POWER: [.8, .8, .82, .82, .83, .83], SLIP: [.2, .15, .1, .06, .03, 0], // rival damage scale and misjudgement per rank
+    HP: { priest: -10, warrior: 1, spellblade: -2, assassin: -2, summoner: -9, gunslinger: -1, mage: 2, knight: 11, archer: 5, berserker: 0 }, // measured with auto-play
     PRICE: [20, 60, 180, 540], BAG: 80,
     NAMES: ['夜行貓', '豆花加糖', '失眠的燈塔', '三點半的月', '紙箱騎士', '慢半拍', '不吃香菜', '雨天曬被子', '路過的阿北', '鹽酥雞之神', '忘記存檔', '備用鑰匙'],
     NAMES_EN: ['Nightcat', 'Extra Sugar', 'Sleepless Lamp', 'Half Past Moon', 'Box Knight', 'Half a Beat', 'No Cilantro', 'Rainy Laundry', 'Passing Uncle', 'Fried Chicken God', 'Forgot to Save', 'Spare Key'] };
@@ -466,6 +467,85 @@ window.LocalEngine = (() => {
     return x;
   }
   const oppName = (o) => (window.I18n?.isEn?.() ? WG.NAMES_EN : WG.NAMES)[o.n];
+  // ---- wager rounds: both sides lay down one card at a time, and the lead changes hands every round ----
+  const REST = () => ({ name: '', damage: 0, base: 0, big: false, aoe: false, target: 0, pack: 0, shield: 0, heal: 0, debuff: '', curse: 0, done: true });
+  const leads = (g) => (g.lead0 + g.t - 1) % 2; // 0 you, 1 rival
+  // The rival plans like a player: 3 Energy a round, a small set of cards, and a look ahead over every order of play.
+  // It only uses what is on the table (your HP, armor, buffs, deck list), never the cards in your hand.
+  const RIVAL = {
+    strike: { c: 1, d: 5, zh: '', en: '' }, heavy: { c: 2, d: 10, zh: '', en: '' }, pierce: { c: 2, d: 8, pierce: true, zh: '破甲・', en: 'Piercing ' },
+    ult: { c: 3, d: 18, big: true, zh: '', en: '' }, guard: { c: 1, ar: 5, zh: '架起護盾', en: 'Raise Guard' }, hex: { c: 1, d: 3, hex: true, zh: '暗算・', en: 'Sly ' },
+    curse: { c: 1, curse: 1, zh: '月蝕詛咒', en: 'Eclipse Curse' }, wipe: { c: 1, ar: 2, wipe: true, zh: '抹去印記', en: 'Wipe the Mark' }
+  };
+  const STYLE = { warrior: [1.1, .9, 1], berserker: [1.25, .7, .8], knight: [.95, 1.3, .9], priest: [.95, 1.2, 1.1], mage: [1.1, .9, 1.1], archer: [1.15, .85, 1], assassin: [1.1, .8, 1.3], gunslinger: [1.15, .85, 1], spellblade: [1.1, 1, 1], summoner: [1, 1, 1.25] };
+  const WHY = {
+    kill: ['這一下就能收掉你', 'This one finishes you'], pierce: ['你的盾很厚，直接打穿', 'Thick armor. Going straight through'], bait: ['先用小招騙掉你的閃避', 'A light hit to bait your dodge'],
+    ult: ['你現在擋不住，放大招', 'You cannot block this now'], moon: ['月相站在我這邊，全力進攻', 'The moon is mine. All in'], fear: ['你下一波會很痛，先擋', 'Your next wave will hurt. Guarding'], low: ['血量危險，先保命', 'Low on health. Playing safe'],
+    wipe: ['不讓你觸發元素反應', 'No reaction for you'], hex: ['先削弱你，再慢慢打', 'Wear you down first'], curse: ['塞一張詛咒給你', 'A curse for your deck'], poke: ['你沒有防備，繼續壓', 'You are open. Keep pushing'], save: ['大招先留著，等機會', 'Saving the big one']
+  };
+  function rivalHit(g, s, k, st) { // what this card would really deal right now
+    let n = Math.round((RIVAL[k].d || 0) * s.power); if (!n) return 0;
+    if (TX.moonHas(g, g.enemy.el)) n = Math.round(n * 1.5);
+    n = Math.max(0, n - st.wk); if (st.shock) n = Math.round(n / 2);
+    return n;
+  }
+  function think(g, s) {
+    const e = g.enemy, u = g.p[0], r = g.rv, k0 = TX.classOf(s.hero), [wa, wd, wt] = STYLE[k0] || [1, 1, 1];
+    const deck = [...u.h, ...u.dk, ...u.ds], pair = e.mark && TX.partner(e.mark), canReact = pair && deck.some((k) => K[k]?.d && TX.cardEl(u.cl, k) === pair);
+    const heroMoon = TX.moonHas(g, C[u.cl].v3El || C[u.cl].el) ? 1.4 : 1, view = TX.mechView(u);
+    const threat = ((u.energy ?? 0) * 3 + 6) * heroMoon + (u.bo || 0) + (view?.ready ? 7 : 0) + (canReact ? 4 : 0);
+    const nextMoon = TX.moonAt(g, 1).els.includes(TX.norm(e.el)), inPile = deck.filter((k) => k === 'curse').length;
+    const holdUlt = 9 + (nextMoon ? 7 : 0);
+    let best = { v: -1e9, seq: [] }, second = best;
+    const walk = (st, seq, v) => {
+      const end = v + st.en * .2 + (r.charge >= 3 && !seq.includes('ult') ? holdUlt : 0);
+      if (seq.length && end > best.v) { if (best.seq[0] !== seq[0]) second = best; best = { v: end, seq }; } else if (seq.length && end > second.v && seq[0] !== best.seq[0]) second = { v: end, seq };
+      if (seq.length >= 3 || st.hp <= 0) return;
+      for (const k in RIVAL) {
+        const q = RIVAL[k]; if (q.c > st.en) continue;
+        if (k === 'ult' && r.charge < 3 || k === 'curse' && (!s.curse || inPile > 1 || seq.includes(k) || g.t - r.cursed < 3) || k === 'wipe' && (!st.mark) || (k === 'hex' || k === 'guard') && seq.filter((x) => x === k).length > (k === 'guard' ? 1 : 0)) continue;
+        const n = { ...st, en: st.en - q.c }; let w = 0;
+        if (q.d) {
+          const hit = rivalHit(g, s, k, st);
+          if (st.dodge) n.dodge--; else {
+            const blk = q.pierce ? 0 : Math.min(st.ar, hit), hurt = Math.min(st.hp, hit - blk); n.ar -= blk; n.hp -= hurt;
+            w += (hurt + blk * .45) * wa; if (n.hp <= 0) w += 200;
+            if (q.hex) w += (s.debuff === 'poison' ? (u.ps ? .5 : 3.5) : (u.wk ? .3 : 2.2)) * wt;
+          }
+          n.wk = 0; n.shock = st.shock === true ? 1 : 0;
+        }
+        if (q.ar) { const need = Math.max(0, threat - st.eAr), gain = Math.min(q.ar, 10 - st.eAr); n.eAr += gain; w += (Math.min(gain, need) * (e.hp <= threat * 1.3 ? 1.6 : .85) + (gain > need ? .1 : 0)) * wd; }
+        if (q.wipe) { n.mark = null; w += (canReact ? 4 : .2) * wt; }
+        if (q.curse) w += 4.2 * wt;
+        walk(n, [...seq, k], v + w * (1 - seq.length * .03));
+      }
+    };
+    walk({ en: r.en, hp: u.hp, ar: u.ar, dodge: (u.dg || 0) + (u.evades || 0), wk: e.wk || 0, shock: e.shock, eAr: e.ar, mark: e.mark }, [], 0);
+    let pick = best; if (second.seq.length && best.v < 150 && Math.random() < s.slip) pick = second; // lower tables misjudge now and then
+    return pick.seq[0] || null;
+  }
+  function planRound(g, s) {
+    const r = g.rv || (g.rv = { charge: 0, cursed: -9 }); r.en = 3; r.charge = Math.min(3, r.charge + 1);
+    nextCard(g, s);
+  }
+  function nextCard(g, s) { // decided only after seeing what you just did
+    const k = g.rv.en > 0 && g.enemy.hp > 0 && g.p[0].hp > 0 ? think(g, s) : null, u = g.p[0], e = g.enemy;
+    if (!k) { g.plan = []; g.next = REST(); return; }
+    const q = RIVAL[k], en = window.I18n?.isEn?.(), base = Math.round((q.d || 0) * s.power), rage = base && g.t >= 12 ? g.t - 11 : 0;
+    const a = { ...REST(), done: false, card: k, cost: q.c, damage: base + rage, base: base + rage, big: !!q.big, shield: q.ar || 0, pierce: !!q.pierce, wipe: !!q.wipe, curse: q.curse || 0, debuff: q.hex ? s.debuff : '',
+      name: (en ? q.en : q.zh) + (q.d ? s.moves[k === 'ult' ? 2 : k === 'heavy' || k === 'pierce' ? 1 : 0] : '') };
+    g.plan = [a]; g.next = a; TX.refresh(g);
+    const dodge = u.dg > 0 || u.evades > 0, kills = !dodge && a.damage - (a.pierce ? 0 : u.ar) >= u.hp;
+    a.why = WHY[kills ? 'kill' : k === 'ult' ? 'ult' : k === 'pierce' ? 'pierce' : dodge && q.d ? 'bait' : k === 'guard' ? (e.hp < e.max * .3 ? 'low' : 'fear') : k === 'wipe' ? 'wipe' : k === 'curse' ? 'curse' : k === 'hex' ? 'hex' : a.moon ? 'moon' : g.rv.charge >= 3 ? 'save' : 'poke'];
+  }
+  function rivalPlays(g, s, visuals) {
+    if (!g.plan?.length || g.enemy.hp <= 0 || g.p[0].hp <= 0) return;
+    const a = g.next; g.rv.en -= a.cost; if (a.big) g.rv.charge = 0; if (a.curse) g.rv.cursed = g.t; if (a.wipe) g.enemy.mark = null;
+    enemyAct(g, s, visuals); nextCard(g, s);
+  }
+  // The rival won the toss: their first card waits until the coin has been shown.
+  function openWager(g, s, visuals) { if (!g.wait) return; g.wait = false; rivalPlays(g, s, visuals); }
+
   function startWager(o, cl, stake, practice) {
     const h = C[o.hero], sk = h.v3?.skills, en = window.I18n?.isEn?.(), nm = (k) => (sk ? (en ? sk[k].nameEn : sk[k].nameZh) : h.n);
     const mineRelic = stake && rel().bag.find((r) => r.u === stake)?.id;
@@ -473,14 +553,16 @@ window.LocalEngine = (() => {
     const s = {
       wager: true, index: -1, ch: 3, k: 0, boss: false, lv: WG.LV, hero: o.hero, el: h.v3El || h.el, name: oppName(o),
       hp: Math.round((72 + h.h * 1.5) * (1 + WG.RANKS[rankOf(rel().pts)].hp)), partyHp: 0, attack: 9, partyBig: 0, moves: [nm('normal'), nm('active'), nm('ultimate'), 18],
-      debuff: /poison|drain|leech/.test(act2) ? 'poison' : 'weak', curse: ['dark', 'void'].includes(TX.norm(h.v3El || h.el)) ? 1 : 0, tip: '', title: '', area: '月光賭桌'
+      debuff: /poison|drain|leech/.test(act2) ? 'poison' : 'weak', curse: ['dark', 'void'].includes(TX.norm(h.v3El || h.el)) ? 1 : 0, power: WG.POWER[rankOf(rel().pts)], slip: WG.SLIP[rankOf(rel().pts)], tip: '', title: '', area: '月光賭桌'
     };
     const u = makeQuestUnit(cl, WG.LV);
     u.max = u.hp = Math.round(24 + u.max * 0.45) + (WG.HP[TX.classOf(cl)] || 0); // squeeze HP gaps between heroes: this mode is about play, not roster
     const enemy = { el: s.el, max: s.hp, hp: s.hp, ar: 3, dg: 0, ps: 0, wk: 0, skip: 0, phase2: false, parts: null, egg: null, turns: 0 };
     const g = { quest: true, t: 1, cur: 0, online: false, ai: false, rescued: false, guard: -1, log: [[1, s.name + ' · ' + h.n + ' vs ' + C[cl].n]],
-      p: [u], enemy, next: planEnemyIntent(s, enemy, 1, [u]), won: false, reason: '', last: null, remaining: 20000, seq: 0, events: [] };
-    TX.initGame(g, s, store.me);
+      p: [u], enemy, next: null, plan: [], lead0: rnd(2), won: false, reason: '', last: null, remaining: 20000, seq: 0, events: [] };
+    TX.initGame(g, s, store.me); planRound(g, s); g.wait = g.lead0 === 1;
+    // Going first means acting blind, so whoever leads round one starts with a little armor.
+    enemy.ar = g.wait ? WG.LEAD : 0; if (!g.wait) u.ar = Math.min(u.limit, u.ar + WG.LEAD);
     room = { id: 'w' + Date.now().toString(36), mode: 'quest', quest: -1, stageData: s, wager: { opp: o, stake: stake || null, mine: mineRelic || null, practice: !!practice },
       phase: 'play', round: 1, seq: 1, mine: 0, game: g, reward: null, adDoubled: false, adRevived: false, adRedrawn: true };
   }
@@ -717,7 +799,13 @@ window.LocalEngine = (() => {
     if (e.hp < beforePoison) visuals?.push({ tick: beforePoison - e.hp, hp: e.hp });
     if (e.hp <= 0) return;
 
-    const hpBeforeAction = e.hp;
+    if (g.plan) { while (g.plan.length && g.p[0].hp > 0) rivalPlays(g, s, visuals); if (g.p[0].hp <= 0) return; }
+    else enemyAct(g, s, visuals);
+    nextRound(g, s, visuals);
+  }
+
+  function enemyAct(g, s, visuals) {
+    const e = g.enemy, hpBeforeAction = e.hp;
     const impacts = [];
     // Execute exact shown intent (shield, heal, attack, debuff)
     const intent = g.next;
@@ -735,7 +823,7 @@ window.LocalEngine = (() => {
       if (u.evades > 0) { u.evades--; if (isP0) playerBlocked += totalRaw; continue; }
       let dmg = intent.aoe ? Math.round(totalRaw * 0.7) : totalRaw;
       if (u.pet === 6) dmg = Math.max(0, dmg - (u.b === 2 ? 2 : 1));
-      const blocked = Math.min(u.ar, dmg);
+      const blocked = intent.pierce ? 0 : Math.min(u.ar, dmg);
       u.ar -= blocked;
       const hurt = Math.max(0, dmg - blocked);
       u.hp = Math.max(0, u.hp - hurt); if (hurt > 0) u.struck = true; TX.survive(u);
@@ -769,8 +857,12 @@ window.LocalEngine = (() => {
       g.log.length = Math.min(24, g.log.length);
     }
 
-    visuals?.push({ intent, impacts, heal: e.hp - hpBeforeAction, hp: e.hp, ar: e.ar });
-    // Next round setup
+    visuals?.push({ intent, impacts, heal: e.hp - hpBeforeAction, hp: e.hp, ar: e.ar, alt: !!g.plan });
+  }
+
+  // Next round setup
+  function nextRound(g, s, visuals) {
+    const e = g.enemy;
     g.t++;
     for (let uIdx = 0; uIdx < g.p.length; uIdx++) {
       const u = g.p[uIdx];
@@ -805,6 +897,13 @@ window.LocalEngine = (() => {
           u.web = bestIdx;
         }
       }
+    }
+    if (g.plan) {
+      planRound(g, s);
+      if (g.t > WG.TURNS || g.p[0].hp <= 0 || e.hp <= 0) return;
+      visuals?.push({ round: g.t, lead: leads(g) });
+      if (leads(g)) rivalPlays(g, s, visuals);
+      return;
     }
     g.next = planEnemyIntent(s, e, g.t, g.p);
     TX.arm(g, s);
@@ -1022,7 +1121,7 @@ window.LocalEngine = (() => {
   // Wager duels are saved after every action, so closing the page never costs a relic.
   async function dispatch(body, visuals) {
     const out = await dispatchCore(body, visuals);
-    if (room?.wager && ['play', 'endTurn', 'mulligan'].includes(body.op) && room.phase === 'play') { rel().pending = structuredClone(room); persist(); }
+    if (room?.wager && ['play', 'endTurn', 'mulligan', 'wagerOpen'].includes(body.op) && room.phase === 'play') { rel().pending = structuredClone(room); persist(); }
     return out;
   }
   const say = (zh, en) => window.I18n?.t(zh, en) || zh;
@@ -1184,7 +1283,9 @@ window.LocalEngine = (() => {
             if ((p0.energy ?? 3) < cost) {
               return { error: window.I18n?.t('能量不足，請點「結束回合」', 'Not enough Energy — tap End Turn') || 'Not enough Energy' };
             }
-            applyQuestCard(g, s, 0, idx, !!body.ally, Number(body.part) || 0, visuals);
+            openWager(g, s, visuals);
+            if (p0.hp > 0) applyQuestCard(g, s, 0, idx, !!body.ally, Number(body.part) || 0, visuals);
+            rivalPlays(g, s, visuals); // wagers: one card each, in turn
           }
         }
         // Immediate victory if enemy dies mid-turn
@@ -1361,6 +1462,7 @@ window.LocalEngine = (() => {
           return snapshot();
         }
       }
+      openWager(g, s, visuals);
       runEnemyTurn(g, s, visuals);
       if (g.enemy.hp <= 0) finishQuest(true, '討伐成功');
       else if (g.p.every((u) => u.hp <= 0)) finishQuest(false, '全隊倒下');
@@ -1370,6 +1472,11 @@ window.LocalEngine = (() => {
       return snapshot();
     }
 
+    if (op === 'wagerOpen') {
+      const g = room?.game; if (!room?.wager || room.phase !== 'play' || !g.wait) return snapshot();
+      openWager(g, stageOf(room), visuals); g.seq++; room.seq++;
+      return snapshot();
+    }
     if (op === 'wagerBoard') { ensureBoard(); persist(); return snapshot(); }
     if (op === 'wagerStart') {
       const x = ensureBoard(), o = x.board.find((v) => v.id === body.opp), cl = Number(body.cl);
@@ -1390,7 +1497,10 @@ window.LocalEngine = (() => {
     }
     if (op === 'wagerResume') {
       const x = rel();
-      if (x.pending) room = structuredClone(x.pending);
+      if (x.pending) {
+        room = structuredClone(x.pending);
+        const g = room.game; if (!g.rv) { const q = rankOf(x.pts); Object.assign(stageOf(room), { power: WG.POWER[q], slip: WG.SLIP[q] }); g.lead0 = 0; planRound(g, stageOf(room)); } // a duel saved under the old rules
+      }
       return snapshot();
     }
     if (op === 'relicEquip') {
