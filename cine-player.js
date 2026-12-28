@@ -25,7 +25,8 @@ window.CinePlayer = (() => {
   function hush() { mood = ''; fade(.12); }
 
   function cue(s) {
-    const soft = s.mood === 'funny' || s.mood === 'sad' || s.mood === 'wonder'; // no horror stings over a joke or a goodbye if (s.k === 'title') { hit('boom', soft ? .3 : .6); if (!soft) hit('bell', .5); } else if (s.k === 'note') hit('boom', .3); else if (s.k === 'mob') { hit('growl', .55); } else if (s.k === 'memory') hit('shimmer', 1); else if (s.k === 'you') hit('sting', 1); else if (s.big && !soft) hit('sting', .55); else if (s.big && s.mood === 'wonder') hit('shimmer', .5); else hit('whoosh', .2); }
+    const soft = s.mood === 'funny' || s.mood === 'sad' || s.mood === 'wonder'; // no horror stings over a joke or a goodbye
+    if (s.k === 'title') { hit('boom', soft ? .3 : .6); if (!soft) hit('bell', .5); } else if (s.k === 'note') hit('boom', .3); else if (s.k === 'mob') { hit('growl', .55); } else if (s.k === 'memory') hit('shimmer', 1); else if (s.k === 'you') hit('sting', 1); else if (s.big && !soft) hit('sting', .55); else if (s.big && s.mood === 'wonder') hit('shimmer', .5); else hit('whoosh', .2); }
 
   let el = null, raf = 0, quality = 1;
   function shell(html) {
