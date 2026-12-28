@@ -13,9 +13,19 @@ window.CinePlayer = (() => {
   const volume = () => { const c = cfg(); return c.muted ? 0 : (c.master ?? 80) / 100; };
   function wake() { try { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); gain = ac.createGain(); gain.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); gain.gain.value = volume(); } catch { ac = null; } }
   async function hit(name, v = 1) { const b = await sound(name); if (!b || !ac || ac.state !== 'running' || !el) return; const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = b; g.gain.value = v * (cfg().ui ?? 70) / 100; n.connect(g); g.connect(gain); n.start(); }
-  async function music() { const me = el, b = await sound('suspense'); if (!b || !ac || el !== me || !me) return; const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = b; n.loop = true; n.loopStart = .5; n.loopEnd = 32.5; g.gain.value = 0; g.gain.linearRampToValueAtTime((cfg().bgm ?? 60) / 100 * .8, ac.currentTime + .6); n.connect(g); g.connect(gain); n.start(); loop = { n, g }; }
-  function hush() { if (!loop) return; const { n, g } = loop; loop = null; try { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, .12); n.stop(ac.currentTime + .7); } catch { /* already stopped */ } }
-  function cue(s) { if (s.k === 'title') { hit('boom', .6); hit('bell', .5); } else if (s.k === 'note') hit('boom', .3); else if (s.k === 'mob') { hit('growl', .55); } else if (s.k === 'memory') hit('shimmer', 1); else if (s.k === 'you') hit('sting', 1); else if (s.big) hit('sting', .55); else hit('whoosh', .2); }
+  // One loop per mood, each stored with two spare seconds so it can repeat without a gap.
+  const LEN = { suspense: 32, funny: 30.72, scary: 36, sad: 28.8, tense: 27.82608, wonder: 33.6 }, LOUD = { suspense: .95, funny: 1.15, scary: 1.05, sad: .75, tense: .88, wonder: 1 };
+  let mood = '';
+  async function music(want) {
+    if (!want || want === mood) return; mood = want; const me = el, b = await sound(want); if (!b || !ac || el !== me || !me || mood !== want) return;
+    fade(.35); const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = b; n.loop = true; n.loopStart = .5; n.loopEnd = .5 + LEN[want]; g.gain.value = 0; g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime((cfg().bgm ?? 60) / 100 * .8 * LOUD[want], ac.currentTime + .7);
+    n.connect(g); g.connect(gain); n.start(); loop = { n, g };
+  }
+  function fade(t) { if (!loop) return; const { n, g } = loop; loop = null; try { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, t); n.stop(ac.currentTime + t * 5); } catch { /* already stopped */ } }
+  function hush() { mood = ''; fade(.12); }
+
+  function cue(s) {
+    const soft = s.mood === 'funny' || s.mood === 'sad' || s.mood === 'wonder'; // no horror stings over a joke or a goodbye if (s.k === 'title') { hit('boom', soft ? .3 : .6); if (!soft) hit('bell', .5); } else if (s.k === 'note') hit('boom', .3); else if (s.k === 'mob') { hit('growl', .55); } else if (s.k === 'memory') hit('shimmer', 1); else if (s.k === 'you') hit('sting', 1); else if (s.big && !soft) hit('sting', .55); else if (s.big && s.mood === 'wonder') hit('shimmer', .5); else hit('whoosh', .2); }
 
   let el = null, raf = 0, quality = 1;
   function shell(html) {
@@ -33,12 +43,12 @@ window.CinePlayer = (() => {
     d.addEventListener('cancel', (e) => { e.preventDefault(); end(); });
     d.addEventListener('click', (e) => { e.stopPropagation(); wake(); if (e.target.closest('.cineSkip')) end(); else next(); });
     d.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('.cineSkip')) { e.preventDefault(); next(); } });
-    size(); addEventListener('resize', size); music();
+    size(); addEventListener('resize', size); music(film.shots[0]?.mood || 'suspense');
     await Promise.race([Promise.all(Cine.needs(film).map(Cine.load)), new Promise((r) => setTimeout(r, 6000))]); if (over) return;
     const w = document.createElement('canvas'); w.width = 54; w.height = 96; const wc = w.getContext('2d'); for (const s of film.shots) Cine.render(wc, 54, 96, film, s.at + .5); // warm the caches so the first cut does not stutter
     const still = cfg().reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const tick = (now) => { if (over) return; const dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now; time += dt; slow = slow * .9 + dt * .1; if (slow > .042 && q > .45 && at >= 0) { q *= .78; quality = q; slow = 0; size(); } // slow phone: fewer pixels, same motion
-      let i = 0; while (i < film.shots.length - 1 && time >= film.shots[i + 1].at) i++; if (i !== at) { at = i; const s = film.shots[i]; live.textContent = s.rows ? s.rows.map((r) => r.join('：')).join(' ') : (s.name || (typeof s.who === 'number' ? S.titles[s.who] : '') || '') + ' ' + (s.text || ''); cue(s); }
+      let i = 0; while (i < film.shots.length - 1 && time >= film.shots[i + 1].at) i++; if (i !== at) { at = i; const s = film.shots[i]; live.textContent = s.rows ? s.rows.map((r) => r.join('：')).join(' ') : (s.name || (typeof s.who === 'number' ? S.titles[s.who] : '') || '') + ' ' + (s.text || ''); cue(s); music(s.mood); }
       const s = film.shots[at]; dots.forEach((b, j) => { b.style.transform = 'scaleX(' + (j < at ? 1 : j > at ? 0 : Math.min(1, (time - s.at) / s.d)) + ')'; });
       Cine.render(c, cv.width, cv.height, film, still ? s.at + s.d - .01 : time); if (time > film.dur + .5) return end(); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);

@@ -37,22 +37,28 @@ def music(what,info,path):
         for k,(q,n) in enumerate(((39.2,69),(39.45,72),(39.7,71),(40.2,64),(40.8,69),(41.05,72),(41.3,76),(41.55,75))):m.add(note(mid(n),.5,'pluck'),q,.42,(-.3,.3)[k%2],.3) # the band stops for the delivery man
         m.add(boom(3.4),42.5,1.25,0,.4);m.add(bell(174,4.4),42.5,.8,0,.6);m.add(glass(),42.5,.3);bed(m,42.5,46.3,.9)
     else:
-        from sound import suspense,sting,SR
-        import numpy as np
-        y=suspense();N=len(m.b);bg=np.tile(y,(N//len(y)+1,1))[:N];q=np.arange(N)/SR;bg*=(np.minimum(1,q/1.5)*np.clip((d-q)/2.5,0,1))[:,None];m.b+=bg*.95
+        from sound import sting,SR
+        from moods import score
+        cues=[]
+        for s in info['shots']:
+            k=s.get('mood') or 'suspense'
+            if not cues or cues[-1][1]!=k:cues.append((s['at'],k))
+        score(m,cues,d)
         for i,s in enumerate(info['shots']):
-            a=s['at'];k=s.get('k')
-            if k=='title':m.add(boom(3),a+.1,.6,0,.5);m.add(bell(146.8,5),a+.1,.45,0,.8)
+            a=s['at'];k=s.get('k');soft=s.get('mood') in('funny','sad','wonder')
+            if k=='title':m.add(boom(3),a+.1,.25 if soft else .6,0,.5);m.add(bell(146.8,5),a+.1,0 if soft else .45,0,.8)
             elif k=='note':m.add(boom(2),a+.05,.28,0,.5)
             elif k=='mob':m.add(growl(1.1),a+.1,.5,0,.6);m.add(hit(46,.9,.1),a+.06,.5,0,.4)
             elif k=='memory':m.add(shimmer(),a,.7,0,.9);m.add(boom(3),a,.45,0,.6)
             elif k=='you':m.add(sting()[:,0],a+.4,1.1,0,.5)
-            elif s.get('big'):m.add(sting()[:,0],a+.1,.5,0,.4)
+            elif s.get('big') and not soft:m.add(sting()[:,0],a+.1,.5,0,.4)
             else:m.add(whoosh(),max(0,a-.08),.16,0,.4)
     save(m.out(d),path)
 if __name__=='__main__':
     what,out=sys.argv[1:3];W,H=(int(x) for x in sys.argv[3:5]) if len(sys.argv)>4 else (1080,1920)
     with sync_playwright() as pw:b,p=page(pw);info=p.evaluate(SETUP,what);b.close()
+    if len(sys.argv)>5: # film.py ep1 OUT.mp4 W H OLD.mp4 -> new sound on old pictures
+        music(what,info,f'/tmp/{what}.m4a');subprocess.run(['ffmpeg','-y','-v','error','-i',sys.argv[5],'-i',f'/tmp/{what}.m4a','-map','0:v','-map','1:a','-c','copy','-movflags','+faststart',out],check=True);print(out,info['d'],'sound only');sys.exit()
     n=round(info['d']*FPS);mid=n//2;parts=[(what,f'/tmp/{what}_{i}.mp4',W,H,a,b) for i,(a,b) in enumerate(((0,mid),(mid,n)))]
     with ProcessPoolExecutor(2) as ex:fs=list(ex.map(part,parts))
     open(f'/tmp/{what}.txt','w').write(''.join(f"file '{f}'\n" for f in fs));music(what,info,f'/tmp/{what}.m4a')

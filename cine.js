@@ -190,11 +190,18 @@ window.Cine = (() => {
     if (o.found) add({ k: 'note', rows: [['查到了', o.found]], dots: o.dots }, 3.2 + o.found.length * .09);
     return { shots: a, dur: at };
   }
-  const stageFilm = (n, part) => { const D = window.CDScript, s = D.stages[n], end = part === 'after', sub = '第 ' + (Math.floor(n / 5) + 1) + ' 片月亮　' + (n % 5 + 1) + '／5';
+  // Music follows the scene. Two letters per stage: before / after the fight.
+  const MOOD = { F: 'funny', S: 'suspense', C: 'scary', D: 'sad', T: 'tense', W: 'wonder' };
+  const SCORE = 'FW SC FF FS FW  SW CD FF CW TD  FS TD FS SD TC  SS FD WD CT FD  FS TC FS CD TC'.split(/\s+/);
+  const HERO_SCORE = { 93: 'CDD', 13: 'WSC', 97: 'WSD', 95: 'SCC', 66: 'SCD', 96: 'SDD', 55: 'TDD', 24: 'WSD', 87: 'WDD', 1: 'FSD', 69: 'WCD', 98: 'WCC', 35: 'SCC', 88: 'SCC' };
+  const score = (f, code) => { f.shots.forEach((s) => { s.mood = MOOD[code]; }); return f; };
+  const stageFilm = (n, part) => score(stageShots(n, part), SCORE[n][part === 'after' ? 1 : 0]);
+  const stageShots = (n, part) => { const D = window.CDScript, s = D.stages[n], end = part === 'after', sub = '第 ' + (Math.floor(n / 5) + 1) + ' 片月亮　' + (n % 5 + 1) + '／5';
     const rows = [['目前知道', n ? D.stages[n - 1].c : '婚禮那晚，月亮碎了，新郎不見了。'], ['這關要查', s.g]];
     return { tone: Math.floor(n / 5), ...shots(s[end ? 'a' : 'b'], { stage: n, title: end ? null : s.t, sub, rows: end ? null : rows, found: end ? s.c : null, dots: end ? Math.floor((n + 1) / 5) : null }) }; };
-  const openingFilm = () => ({ tone: 5, ...shots(window.CDScript.opening, { title: '新郎不見了', sub: '先花一分鐘，看懂這個故事' }) });
-  const heroFilm = (id, k) => { const l = window.CDScript.heroes[id], r = shots([[id, l[k]]], { title: ['他的說法', '露出破綻', '說出實話'][k], sub: window.CDScript.names[id] }); return { tone: 5, ...r }; };
-  const duelFilm = (d) => ({ tone: 5, ...shots(d.l, { pair: d }) });
+  const openingFilm = () => { const f = { tone: 5, ...shots(window.CDScript.opening, { title: '新郎不見了', sub: '先花一分鐘，看懂這個故事' }) }; // calm wedding, then the moon breaks, then the delivery man turns up
+    f.shots.forEach((s, i) => { s.mood = i < 6 ? 'wonder' : i < 10 ? 'scary' : i < 12 ? 'funny' : 'tense'; }); return f; };
+  const heroFilm = (id, k) => { const l = window.CDScript.heroes[id], r = shots([[id, l[k]]], { title: ['他的說法', '露出破綻', '說出實話'][k], sub: window.CDScript.names[id] }); return score({ tone: 5, ...r }, (HERO_SCORE[id] || 'FSD')[k]); };
+  const duelFilm = (d) => score({ tone: 5, ...shots(d.l, { pair: d }) }, 'T');
   return { VH, TONES, load, img, needs, render, shot, shots, openingFilm, stageFilm, heroFilm, duelFilm, speech, slab, moon, halo, lines, motes, backdrop, cover, heroFull, heroBust, puppet, shape, floor, soft, mobTile, out, back, io, cl, mix, rnd, bake, cv, fullSrc, bustSrc, FONT, SANS };
 })();
