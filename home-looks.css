@@ -444,6 +444,3 @@ html[data-home=h] #v3Home:has(.hmTable) .dkMate.m0 b{left:calc(16.1% + 6px)}html
 .wToss.calm *{animation-duration:.01s!important;animation-delay:0s!important}
 .rvPips{display:inline-flex;gap:2px;margin:0 5px 0 2px;vertical-align:middle}.rvPips i{width:9px;height:9px;border-radius:50%;border:1px solid #ffffff66}.rvPips i.on.e{background:#ffd44d}.rvPips i.on.u{background:#ff5b7a;box-shadow:0 0 6px #ff5b7a}
 .rvThink{margin:2px 0;font-size:15px;line-height:1.4;font-weight:700;color:#ffe9b8;text-align:left}.tell.calm{opacity:.8}
-
-/* hero's own line on tap */
-#v3Home .v3Stage .v3Quote{top:auto;bottom:27%;font-style:normal;align-self:end;white-space:normal;width:max-content;max-width:min(300px,78%);font-size:16px;line-height:1.55;font-weight:700;text-align:center;text-wrap:balance;z-index:6}#v3Home .v3Quote.show{animation-duration:4.5s}

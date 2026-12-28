@@ -70,13 +70,6 @@
     if (FULL.has(id)) return '<img class="v3HeroImg" src="bust-' + id + '.webp" alt="' + esc(heroName(id)) + '" draggable="false" decoding="async">';
     return '<div class="v3HeroFallback">' + pic(id, me().load?.[id]?.skin || 0) + '</div>';
   }
-  const QUOTES = {
-    'zh-Hant': ['月光會指引你！', '看我的厲害！', '為了重鑄聖月！', '準備好了嗎？', '一起出發吧！'],
-    'zh-Hans': ['月光会指引你！', '看我的厉害！', '为了重铸圣月！', '准备好了吗？', '一起出发吧！'],
-    en: ['The moonlight guides me!', 'Witness my power!', 'For the Pale Moon!', 'Are you ready?', 'Let us set out!'],
-    ja: ['月光が導いてくれる！', '私の力を見よ！', '聖月を取り戻すために！', '準備はいいかい？', '一緒に出発しよう！'],
-    ko: ['달빛이 인도할 거야!', '내 힘을 보아라!', '성월을 되찾기 위해!', '준비됐어?', '함께 떠나자!']
-  };
   function dockBtn(act, icon, key, dot, extra) {
     return '<button type="button" class="v3DockBtn" data-v3h="' + act + '" aria-label="' + esc(t(key)) + '"><span class="v3Ico" aria-hidden="true">' + icon + '</span><span class="v3Lbl">' + esc(t(key)) + '</span>' + (dot ? '<i class="v3Dot"></i>' : '') + (extra || '') + '</button>';
   }
@@ -194,7 +187,6 @@
         '<div class="v3Aura" aria-hidden="true"></div><div class="hmCircle" aria-hidden="true"><i></i><i></i></div><b class="hmBigName" aria-hidden="true">' + esc(heroName(id)) + '</b>' + decoHtml(id, m, h, hasArt, stIdx, stageName) +
         '<div class="v3Hero' + (eqSkin ? ' hasSkin' : '') + '" data-v3h="taphero" role="img" aria-label="' + esc(heroName(id)) + '"><span class="v3Float"><span class="v3Breath"' + heroSkinStyle + '>' + artHtml(id) + '<i class="v3Shim" aria-hidden="true"></i></span></span><span class="v3Shadow" aria-hidden="true"></span></div>' +
         '<div class="v3Sparks" aria-hidden="true">' + Array.from({ length: 8 }, (_, i) => '<i style="--i:' + i + '"></i>').join('') + '</div>' +
-        '<div class="v3Quote" role="status" aria-live="polite"></div>' +
         '<div class="v3HeroTag"><small>' + esc((!isEn() && window.CDScript?.names?.[id] ? window.CDScript.names[id] + ' · ' : '') + heroTag(id)) + (m.owned?.includes(id) ? ' · ' + t('lv') + ' ' + heroLv(id) : '') + '</small><b>' + esc(heroName(id)) + '</b></div>' +
         heroX + tableHtml +
         '<div class="v3StageCta"><span class="hmStage"><small>' + esc(isEn() ? 'Next stage' : '下一關') + '</small><b>' + stageStr + ' ' + esc(stageName) + '</b><i class="hmBar"><i style="width:' + Math.round((m.journey?.open || 0) / 25 * 100) + '%"></i></i></span>' +
@@ -528,14 +520,9 @@
   }
 
   function toast(msg) { try { notify(msg); } catch (_) {} }
-  const shownHero = () => Number(root.querySelector('[data-hero-id]')?.dataset.heroId ?? root.dataset?.heroId ?? document.querySelector('#v3Home')?.dataset.heroId);
   function tapHero() {
     const el = root.querySelector('.v3Hero'); if (!el) return;
-    // Each hero says a line of their own, as text only: the phone's reading voice made everyone sound the same.
-    const own = /^zh/.test(I.lang) && window.CDScript?.heroes?.[shownHero()]?.[0], pool = QUOTES[I.lang] || QUOTES.en;
-    const line = own || pool[Math.floor(Math.random() * pool.length)];
     el.classList.remove('acting'); void el.offsetWidth; el.classList.add('acting');
-    const q = root.querySelector('.v3Quote'); if (q) { q.textContent = '「' + line + '」'; q.classList.remove('show'); void q.offsetWidth; q.classList.add('show'); }
     const sp = root.querySelector('.v3Sparks'); if (sp) { sp.classList.remove('burst'); void sp.offsetWidth; sp.classList.add('burst'); }
     setTimeout(() => el.classList.remove('acting'), 900);
   }
