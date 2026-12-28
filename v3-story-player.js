@@ -212,16 +212,27 @@
     });
   }
 
-  async function launchLinkedBattle(chapter) {
+  function startQuest(stageId, heroId, tutorial = false) {
+    const start = () => act('start', { mode: 'quest', quest: stageId, cl: heroId });
+    if (!window.StoryPlayer) return start();
+    StoryPlayer.before(stageId, start);
+    const label = document.querySelector('#episode .storyTop span');
+    if (tutorial && label) label.prepend('2/7 · ');
+  }
+
+  function canLaunch(chapter) {
+    return chapter.stageId <= (Number(getMe()?.journey?.open) || 0);
+  }
+
+  function launchLinkedBattle(chapter) {
     closePlayer();
     const m = getMe();
     const heroId = window.V3Home?.mainHero?.() ?? (m?.owned?.[0] ?? 0);
-    const openStage = Number(m?.journey?.open) || 0;
     if (typeof act === 'function') {
-      if (chapter.stageId <= openStage) {
-        await act('start', { mode: 'quest', quest: chapter.stageId, cl: heroId });
+      if (canLaunch(chapter)) {
+        startQuest(chapter.stageId, heroId);
       } else {
-        await act('start', { mode: 'bot', cl: heroId, fair: false, rank: false });
+        handle('stages');
       }
     }
   }
@@ -252,7 +263,7 @@
           '<h3>' + esc(nm) + '</h3>' +
           '<p class="v3Quote">' + esc(quote) + '</p>' +
           '<div class="v3BtnCol">' +
-            '<button type="button" class="v3Gold" data-v3iact="tut">⚔️ ' + esc(t('storyStartTutBattle')) + '</button>' +
+            '<button type="button" class="v3Gold" data-v3iact="tut">1/7 · ' + esc(t('storyStartTutBattle')) + '</button>' +
             '<button type="button" class="v3Btn" data-v3iact="summon">✨ ' + esc(t('storyGoFirstSummon')) + '</button>' +
             '<button type="button" class="v3Btn" data-v3iact="home">🏠 ' + esc(t('storyGoHome')) + '</button>' +
           '</div>' +
@@ -274,7 +285,7 @@
     });
     dlg.querySelector('[data-v3iact="tut"]')?.addEventListener('click', async () => {
       finish();
-      if (typeof act === 'function') await act('start', { mode: 'quest', quest: 0, cl: starterId });
+      if (typeof act === 'function') startQuest(0, starterId, true);
     });
   }
 
@@ -326,7 +337,7 @@
         '<div class="v3StoryEndCard" data-v3send hidden>' +
           '<h3 data-v3sendtitle>' + esc(loc(ch.title)) + '</h3>' +
           '<div class="v3StoryEndBtns">' +
-            '<button type="button" class="v3Gold" data-v3sbattle>⚔️ ' + esc(t('storyLaunchBattle')) + '</button>' +
+            '<button type="button" class="v3Gold" data-v3sbattle>⚔️ ' + esc(t(canLaunch(ch) ? 'storyLaunchBattle' : 'storyOpenMap')) + '</button>' +
             '<button type="button" class="v3Btn" data-v3sreplay>↻ ' + esc(t('storyReplay')) + '</button>' +
             '<button type="button" class="v3Btn" data-v3sclose>' + esc(t('close')) + '</button>' +
           '</div>' +
@@ -506,7 +517,7 @@
       pauseBtn.textContent = state.paused ? ('▶ ' + t('storyPlay')) : ('⏸ ' + t('storyPause'));
       subTogBtn.textContent = state.subtitlesOn ? t('storySubOn') : t('storySubOff');
       ov.querySelector('[data-v3sskip]').textContent = t('storySkip') + ' ⏭';
-      ov.querySelector('[data-v3sbattle]').textContent = '⚔️ ' + t('storyLaunchBattle');
+      ov.querySelector('[data-v3sbattle]').textContent = '⚔️ ' + t(canLaunch(ch) ? 'storyLaunchBattle' : 'storyOpenMap');
       ov.querySelector('[data-v3sreplay]').textContent = '↻ ' + t('storyReplay');
       ov.querySelector('[data-v3sclose]').textContent = t('close');
       applyShotText(Math.max(0, state.curShotIdx));
@@ -607,8 +618,7 @@
         '</div>' +
         '<div class="v3StoryRowBtns">' +
           '<button type="button" class="v3Gold v3MiniBtn" data-v3swatch="' + ch.id + '">▶ ' + esc(isWatched ? t('storyReplay') : t('storyWatch')) + '</button>' +
-          '<button type="button" class="v3MiniBtn" data-v3sbatt="' + ch.id + '">⚔️ ' + esc(t('storyLaunchBattle')) + '</button>' +
-          '' +
+          '<button type="button" class="v3MiniBtn" data-v3sbatt="' + ch.id + '">⚔️ ' + esc(t(canLaunch(ch) ? 'storyLaunchBattle' : 'storyOpenMap')) + '</button>' +
         '</div>' +
       '</div>';
     }).join('');

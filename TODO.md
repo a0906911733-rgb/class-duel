@@ -51,3 +51,8 @@ Codex 和 Claude 共用。做完一步就打勾，並在底下寫一行：做了
 
 ## 角色重畫（Claude）
 - [x] 使用者重畫的 35 位角色全部換上（`full-N.webp`、`bust-N.webp`、`hd/bust-N.webp`），置中數值在 `v3-art-center.js`。
+
+## 第一章與首戰（Codex）
+- [x] 1-1 至 1-5 中英戰前、戰後對話串聯救人、失憶與凍原追查（story.js）。保留五枚月核，動畫回顧中的其他劇本標為平行故事。
+- [x] 教學由同行英雄接入戰前劇情，未解鎖的動畫關聯戰鬥改開地圖（v3-story-player.js、v3-i18n.js）。調整單人對戰與首關提示（adventure.js、cd-layout.css、moonlight.css、index.html）。
+- 測試方式為 python3 tests/guide.py results/guide（先建立 results 目錄，可用 CHROMIUM 指定瀏覽器），確認三種視窗、教學出牌與獎勵。舊存檔已讀內容可從關卡回顧重看。

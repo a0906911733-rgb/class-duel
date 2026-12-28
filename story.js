@@ -6,70 +6,65 @@ window.DuelStories = {
     title:{zh:'靜林中的低鳴',en:'A Hum in the Silent Wood'},
     setting:{zh:'第一章 · 苔光林地',en:'Chapter I · Mossy Glade'},
     before:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'第一枚月核墜入苔光林地。自那夜起，林中再沒有風。',en:'The first Mooncore fell into the Mossy Glade. Since that night, no wind has moved the forest.'}},
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'苔蘑菇群在霧裡低鳴，重複著同一段旋律。',en:'The moss mushrooms hum beneath the fog, repeating a single melody.'}},
-      {who:{zh:'宮廷魔法師',en:'Court Mage'},side:'left',face:'mage',text:{zh:'這是王室封印的禱詞……野生的魔物，不該知道它。',en:'That is the royal sealing chant… No wild creature should know it.'}}
+      {"who": {"zh": "旁白", "en": "Narrator"}, "text": {"zh": "第十三聲鐘響，月亮碎了。世人忘了十秒，你卻連自己的名字都想不起來。", "en": "At the thirteenth toll, the moon broke. Everyone lost ten seconds. You lost even your name."}},
+      {"who": {"zh": "女孩", "en": "Girl"}, "text": {"zh": "救命！我把項鍊丟了，牠們還在追我！", "en": "Help! I threw away my necklace, but they’re still coming!"}},
+      {"who": {"zh": "旁白", "en": "Narrator"}, "text": {"zh": "你胸口的碎片亮起。苔蘑菇越過項鍊，朝你撲來。女孩就在你身後。", "en": "A shard glows in your chest. The mushrooms rush past the necklace at you. The girl is right behind you."}},
+      {"who": {"zh": "你", "en": "You"}, "text": {"zh": "往鐘樓跑！我和同行的英雄攔住牠們。", "en": "Run to the bell tower! My ally and I will hold them off."}}
     ],
     after:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'最後一朵蘑菇倒下，低鳴仍在孢子裡迴盪。',en:'The last mushroom falls, yet the hum lingers in the drifting spores.'}},
-      {who:{zh:'下班騎士',en:'Off-duty Knight'},side:'left',face:'knight',text:{zh:'旋律朝北方延伸，像在替什麼東西指路。',en:'The melody drifts north, as if guiding something onward.'}},
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'遠處，一座被藤蔓纏住的鐘樓，靜得反常。',en:'In the distance, a bell tower strangled by vines stands strangely still.'}}
+      {"who": {"zh": "旁白", "en": "Narrator"}, "text": {"zh": "低鳴散了。女孩撿回項鍊，指向鐘樓。藤蔓正從窗縫裡往外鑽。", "en": "The hum fades. The girl retrieves her necklace and points at vines spilling from the tower windows."}},
+      {"who": {"zh": "女孩", "en": "Girl"}, "text": {"zh": "爸爸還在裡面！他說鐘要是再響，就把這顆星石扔進湖裡。", "en": "Dad’s still inside! He said if the bell rang again, I should throw this Starstone into the lake."}}
     ]
   },
   1:{
     title:{zh:'停擺的鐘',en:'The Stopped Bell'},art:'bell',
     setting:{zh:'第一章 · 苔光林地',en:'Chapter I · Mossy Glade'},
     before:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'傾頹的鐘樓被藤蔓纏得密不透風。',en:'The ruined bell tower is bound tight in vines.'}},
-      {who:{zh:'藤蔓精',en:'Vine Spirit'},side:'right',face:'vine',text:{zh:'別碰它。它停在月亮墜落的那一秒。',en:'Do not touch it. It stopped at the very second the moon fell.'}},
-      {who:{zh:'宮廷魔法師',en:'Court Mage'},side:'left',face:'mage',text:{zh:'全城都忘了那十秒。這口鐘，卻記得。',en:'The whole city forgot those ten seconds. This bell remembers.'}}
+      {"who": {"zh": "旁白", "en": "Narrator"}, "text": {"zh": "藤蔓纏緊守鐘人的手腕，逼他敲響了停擺的鐘。", "en": "Vines coil around the bell keeper’s wrists, forcing him to ring the silent bell."}},
+      {"who": {"zh": "你", "en": "You"}, "text": {"zh": "抓住欄杆！我來斬斷藤蔓。", "en": "Hold on to the rail! I’ll cut you loose."}}
     ],
     after:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'藤蔓鬆開，鐘壁內側刻著一行細字：「光，自下方而來。」',en:'The vines loosen. Inside the bell, thin letters read: "The light came from below."'}},
-      {who:{zh:'藤蔓精',en:'Vine Spirit'},side:'right',face:'vine',text:{zh:'我纏住它，是怕有人再聽見它響。',en:'I bound it so no one would ever hear it ring again.'}},
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'湖底深處，有一點金光正在閃爍。',en:'Deep on the lakebed, a fleck of gold is flickering.'}}
+      {"who": {"zh": "守鐘人", "en": "Bell Keeper"}, "text": {"zh": "那晚第十三聲一響，湖底就亮了。快，把星石丟下去！", "en": "The lake lit up at the thirteenth toll that night. Quick, throw the stone in!"}},
+      {"who": {"zh": "旁白", "en": "Narrator"}, "text": {"zh": "星石落水，鐘聲戛然而止。湖面浮出一道人影，胸口的光和你一模一樣。", "en": "The stone hits the water. The bell falls silent. A figure appears on the lake, its chest glowing just like yours."}}
     ]
   },
   2:{
     title:{zh:'湖底的倒影',en:'Reflection on the Lakebed'},art:'lake',
     setting:{zh:'第一章 · 苔光林地',en:'Chapter I · Mossy Glade'},
     before:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'湖心深處，一枚星石碎片靜靜躺在淤泥裡。',en:'Far out in the lake, a Starstone shard lies still in the silt.'}},
-      {who:{zh:'小史萊姆',en:'Little Slime'},side:'right',face:'little',text:{zh:'別看水面。裡面有人在看我們。',en:'Do not look at the water. Someone inside is watching us.'}},
-      {who:{zh:'宮廷魔法師',en:'Court Mage'},side:'left',face:'mage',text:{zh:'碎片映出的，不是湖底。',en:'What the shard reflects is not the lakebed.'}}
+      {"who": {"zh": "女孩", "en": "Girl"}, "text": {"zh": "那是你嗎？可你明明站在我旁邊呀。", "en": "Is that you? But you’re standing right here."}},
+      {"who": {"zh": "旁白", "en": "Narrator"}, "text": {"zh": "史萊姆群正吞沒發光的星石。再不趕走牠們，你唯一的記憶線索就要消失了。", "en": "Slimes close over the glowing stone. Drive them back before your only clue to the past disappears."}}
     ],
     after:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'碎片翻轉，映出一座高塔——以及塔頂一個戴著王冠的剪影。',en:'The shard turns, revealing a tall spire—and atop it, a silhouette wearing a crown.'}},
-      {who:{zh:'下班騎士',en:'Off-duty Knight'},side:'left',face:'knight',text:{zh:'那道光，是從王城尖塔射上去的。',en:'That beam was fired upward from the royal spire.'}},
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'王冠的主人，至今仍坐在王座上。',en:'The crown’s owner still sits upon the throne.'}}
+      {"who": {"zh": "旁白", "en": "Narrator"}, "text": {"zh": "水面映出王城尖塔。你把一枚軍徽塞進守鐘人手裡，身後站著戴王冠的人。", "en": "The water shows the royal spire. You press a crest into the keeper’s palm. A crowned figure stands behind you."}},
+      {"who": {"zh": "守鐘人", "en": "Bell Keeper"}, "text": {"zh": "我不記得見過你……可這枚軍徽一直在我口袋裡。上頭刻著遠征隊的路標。", "en": "I don’t remember you… but that crest is in my pocket. It bears the expedition’s trail mark."}}
     ]
   },
   3:{
     title:{zh:'樹皮上的倒數',en:'A Countdown in the Bark'},art:'hollow',
     setting:{zh:'第一章 · 苔光林地',en:'Chapter I · Mossy Glade'},
     before:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'古樹的樹皮上，爪痕一道道向下排列。',en:'Claw marks run down the bark of an ancient tree, line after line.'}},
-      {who:{zh:'樹皮熊',en:'Bark Bear'},side:'right',face:'bear',text:{zh:'這些不是警告外人的記號。',en:'These are not warnings to outsiders.'}},
-      {who:{zh:'樹皮熊',en:'Bark Bear'},side:'right',face:'bear',text:{zh:'是上一支遠征隊，刻下的倒數。',en:'They are a countdown, carved by the last expedition.'}}
+      {"who": {"zh": "旁白", "en": "Narrator"}, "text": {"zh": "循著路標，你在古樹下找到一名受傷的斥候。樹皮熊正朝他胸前的星石揮爪。", "en": "The marks lead to a wounded scout beneath an ancient tree. A Bark Bear swipes at the stone on his chest."}},
+      {"who": {"zh": "你", "en": "You"}, "text": {"zh": "趴下！把星石滑給我，我引開牠。", "en": "Get down! Slide me the stone. I’ll draw it away."}}
     ],
     after:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'倒數停在「一」。旁邊的名字，全被劃掉了。',en:'The count stops at one. Every name beside it has been crossed out.'}},
-      {who:{zh:'宮廷魔法師',en:'Court Mage'},side:'left',face:'mage',text:{zh:'他們也來收集碎片……也都以為自己在拯救世界。',en:'They came to gather the shards too… and they too believed they were saving the world.'}},
-      {who:{zh:'樹皮熊',en:'Bark Bear'},side:'right',face:'bear',text:{zh:'最後一筆，沒有刻完。',en:'The final stroke was never finished.'}}
+      {"who": {"zh": "斥候", "en": "Scout"}, "text": {"zh": "王宮要我們帶回第一枚月核。可每靠近一步，林子裡的魔物就更瘋狂。", "en": "The palace sent us for the first Mooncore. With every step closer, the beasts grew wilder."}},
+      {"who": {"zh": "旁白", "en": "Narrator"}, "text": {"zh": "樹皮上的倒數只剩「一」。林地深處傳來一聲低鳴，身後的村子也跟著震動。", "en": "The countdown carved in the bark ends at one. A hum rises deep in the woods. The village shakes."}}
     ]
   },
   4:{
     title:{zh:'第一枚月核',en:'The First Mooncore'},art:'king',
     setting:{zh:'第一章 · 首領',en:'Chapter I · Boss'},
     before:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'林地盡頭，森林史萊姆王盤踞在第一枚月核之上。',en:'At the forest’s end, the Forest Slime King coils atop the first Mooncore.'}},
-      {who:{zh:'森林史萊姆王',en:'Forest Slime King'},side:'right',face:'slime',text:{zh:'回去……不要把它帶回王座。',en:'Turn back… Do not carry it back to the throne.'}},
-      {who:{zh:'宮廷魔法師',en:'Court Mage'},side:'left',face:'mage',text:{zh:'牠不是在守護碎片。牠在阻止我們帶走它。',en:'It is not guarding the shard. It is stopping us from taking it.'}}
+      {"who": {"zh": "旁白", "en": "Narrator"}, "text": {"zh": "史萊姆王壓住月核。你胸口的碎片跟著搏動，每一下都震裂村裡的石牆。", "en": "The Slime King pins down the core. Your shard pulses in time with it. Each beat cracks the village walls."}},
+      {"who": {"zh": "史萊姆王", "en": "Slime King"}, "text": {"zh": "別再靠近……上一次，你答應過我。", "en": "Stay back… You promised me last time."}},
+      {"who": {"zh": "你", "en": "You"}, "text": {"zh": "我不記得了。但牆快倒了！讓我隔開兩塊碎片，先讓共鳴停下來。", "en": "I don’t remember. But the walls are giving way! Let me separate the shards and stop the resonance."}}
     ],
     after:[
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'月核表面浮出一串煉金序號——來自王城尖塔的工坊。',en:'An alchemical serial surfaces on the Mooncore—from the workshops of the royal spire.'}},
-      {who:{zh:'森林史萊姆王',en:'Forest Slime King'},side:'right',face:'slime',text:{zh:'別……交回王座……',en:'Do not… return it to the throne…'}},
-      {who:{zh:'旁白',en:'Narrator'},text:{zh:'碎片漸漸冷卻。北方的凍原上，第二枚月核正在等待。',en:'The shard grows cold. On the northern tundra, the second Mooncore waits.'}}
+      {"who": {"zh": "旁白", "en": "Narrator"}, "text": {"zh": "你用披風裹住月核，震動停了。布下透出王室工坊的序號，和軍徽背面的數字相同。", "en": "You wrap the core in your cloak. The shaking stops. A royal serial number shines through, matching the crest."}},
+      {"who": {"zh": "史萊姆王", "en": "Slime King"}, "text": {"zh": "別交回王座……去北方凍原。問問你的遠征隊，誰下令回收月核。", "en": "Don’t give it to the throne… Go north to the ice fields. Ask your expedition who ordered the recovery."}},
+      {who:{zh:'陌生的聲音',en:'Unknown voice'},text:{zh:'碎片裡傳來一聲耳語。「你答應過我……不要讓他們把月亮拼回去。」',en:'A whisper rises from the shard. “You promised me… Don’t let them put the moon back together.”'}},
+      {"who": {"zh": "你", "en": "You"}, "text": {"zh": "我的遠征隊？……先去凍原找人。在查清那十秒發生了什麼之前，我不會把月核交給任何人。", "en": "My expedition? I’ll find them in the north. Until I know what happened in those ten seconds, the core stays with me."}}
     ]
   },
   9:{

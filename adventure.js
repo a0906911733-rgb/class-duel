@@ -214,7 +214,7 @@ function questBoard(r){
  if(over){ battleAuto=false; stopAuto(); } else if(battleAuto && active && !battlePaused){ scheduleAutoPlay(); }
  const canMull=!over&&g.t===1&&g.mull&&!p.attacks&&!Object.keys(p.plays||{}).length;
  const canRedraw=!over&&!r.wager&&!canMull&&active&&!r.adRedrawn&&window.PlatformSDK?.canShowRewarded();
- return `<main class="journey ${ally?'withAlly':'solo'}">
+ return `<main class="journey ${r.quest===0&&!s.wager?'cd-first ':''}${ally?'withAlly':'solo'}">
  <div class="fightTop"><b class="stageTurn">${numStage(s)} · ${T('第 '+g.t+' 輪','Turn '+g.t)}${s.ch&&g.t>=12?T(' 暴走',' ENRAGE'):''}</b><div class="ctrlGroup">${over?'':btn('battleSpeed',battleSpeed+'x','plain ctrlBtn'+(battleSpeed===2?' active':''))+(()=>{const aOk=!window.ClassDuelV3||window.ClassDuelV3.isAutoUnlocked();return btn('battleAuto',aOk?T('自動','Auto'):icon('lock',18),'plain ctrlBtn'+(battleAuto&&aOk?' active':'')+(aOk?'':' locked'),aOk?'':'data-why="'+T('通關第 1 章解鎖','Unlocks after Chapter 1')+'" aria-label="'+T('自動戰鬥（未解鎖）','Auto-Battle (Locked)')+'"')})()+btn('battlePause','Ⅱ','plain ctrlBtn','aria-label="'+T('暫停','Pause')+'"')+btn('giveup',icon('flag',18),'plain ctrlBtn retreatBtn','aria-label="'+T('撤退','Retreat')+'" title="'+T('撤退','Retreat')+'"')}</div></div>
  ${over?'':TacticsUI.bar(g)}
  <div class="moonField">
