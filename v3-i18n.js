@@ -362,7 +362,7 @@
     try { localStorage.setItem('class_duel_lang', JSON.stringify(next)); } catch (_) {}
   }
   function setLang(next) {
-    if (!IDS.includes(next)) return;
+    if (!IDS.includes(next) || next === lang && document.documentElement.dataset.v3lang === next) return;
     lang = next;
     persist(next);
     try { window.I18n?.setLang?.(next); } catch (_) {}

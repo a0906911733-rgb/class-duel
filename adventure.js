@@ -225,7 +225,7 @@ function questBoard(r){
  </div></section>
  ${e.parts&&!over?`<div class="two split">${e.parts.map((v,k)=>btn('part:'+k,`${T('分身 ','Split ')}${k+1} · ${v} HP <progress value="${v}" max="${Math.ceil(e.max/4)}"></progress>`,part===k?'active':'',v?'':'disabled')).join('')}</div>`:''}
  <section class="team">${g.p.map((x,j)=>`<div class="unit ${x.hp?'':'fallen'} ${j===g.cur?'acting':''}" id="f${j}">
- <div class="frame heroTallFrame">${window.V3Heroes?window.V3Heroes.portraitHtml(x.cl,'combatHeroImg'):pic(x.cl,x.skin)}</div><div class="unitText"><small>${j===i?T('你','You'):g.ai?T('同伴','Ally'):T('朋友','Co-op')} · Lv.${x.lv} ${badge(C[x.cl].el)} ${x.spent?'':Duel.strong(C[x.cl].el,e.el)?T('剋','+1'):''}</small>
+ <div class="frame heroTallFrame">${window.V3Heroes?(h=>g.p.length>1?h:h.replace(/src="full-(\d+)\.webp([^"]*)"/,'src="hd/bust-$1.webp" data-full="full-$1.webp"'))(window.V3Heroes.portraitHtml(x.cl,'combatHeroImg')):pic(x.cl,x.skin)}</div><div class="unitText"><small>${j===i?T('你','You'):g.ai?T('同伴','Ally'):T('朋友','Co-op')} · Lv.${x.lv} ${badge(C[x.cl].el)} ${x.spent?'':Duel.strong(C[x.cl].el,e.el)?T('剋','+1'):''}</small>
  <h3>${cName(x.cl)} ${x.hp?'':T('倒地','KO')}</h3>${miniBar(x)}${over?'':TacticsUI.mech(x)}</div>
  <div class="status">${BattleUI.bonus(x.bo)}${[x.limit!==10?T('護甲上限 ','Max ARM ')+x.limit:'',x.wk?T('攻 −','ATK -')+x.wk:'',x.dg||x.evades?T('閃避 ×','Dodge ×')+((x.dg||0)+(x.evades||0)):'',x.ps?T('中毒 ','Poison ')+x.ps:'',x.pet>=0?pName(x.pet)+' Lv.'+x.petLv+(x.same?T(' ✧共鳴',' ✧Sync'):''):'',x.b>=0?(window.I18n?I18n.bondName(x.b,Duel.bonds[x.b][2]):Duel.bonds[x.b][2]):'',g.guard===j?T('嘲諷','Taunt'):''].filter(Boolean).join(' · ')}</div></div>`).join('')}</section>
  </div>

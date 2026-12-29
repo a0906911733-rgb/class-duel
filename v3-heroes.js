@@ -545,13 +545,18 @@
   const uiState = { ownedOnly: false, rarity: 'ALL', classKey: 'ALL', element: 'ALL', rosterPage: 0, codexPage: 0, codexTab: 'heroes' };
   const PAGE_SIZE = 20;
 
-  function showModal(title, html, onBind) {
+  // key: redrawing the same screen (an upgrade, another skill) keeps the scroll position and the portrait.
+  function showModal(title, html, onBind, key) {
     const dlg = document.getElementById('modal');
     if (!dlg) return;
+    const same = key && dlg.open && dlg.dataset.view === key, top = same ? dlg.querySelector('.v3PanelBody')?.scrollTop || 0 : 0, port = same ? dlg.querySelector('.v3DetailPort') : null;
     dlg.innerHTML = '<div class="v3Panel v3Wide" tabindex="-1" autofocus><div class="v3PanelHead"><h2>' + title + '</h2><button type="button" class="v3Close" data-v3x="1" aria-label="' + esc(t('close')) + '">✕</button></div><div class="v3PanelBody">' + html + '</div></div>';
+    dlg.dataset.view = key || '';
+    if (port) dlg.querySelector('.v3DetailPort')?.replaceWith(port);
     if (!dlg.open) dlg.showModal();
     dlg.querySelector('[data-v3x]')?.addEventListener('click', () => dlg.close());
     if (onBind) onBind(dlg);
+    if (same) dlg.querySelector('.v3PanelBody').scrollTop = top;
   }
 
 
@@ -807,7 +812,7 @@
         openHeroDetail(h.id, true);
         if (k === 'star' && res.ok) showStarUp(h.id, gain);
       }));
-    });
+    }, 'hero' + h.id);
   }
 
   // What one more star changes in a real fight, read from the same numbers the battle uses.

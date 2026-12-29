@@ -224,7 +224,7 @@
     persist(); apply();
   });
   document.addEventListener('click', (e) => {
-    const el = e.target.closest?.('[data-v3close],[data-v3tab],[data-v3toggle],[data-v3choice],[data-v3mute],[data-v3lang],[data-v3test],[data-v3act],[data-v3back],[data-v3copy],[data-v3download],[data-v3import]');
+    const el = e.target.closest?.('[data-v3close],[data-v3tab],[data-v3toggle],[data-v3choice],[data-v3mute],button[data-v3lang],[data-v3test],[data-v3act],[data-v3back],[data-v3copy],[data-v3download],[data-v3import]');
     if (!el) return;
     const ds = el.dataset;
     if ('v3close' in ds) { dlg?.close(); return; }

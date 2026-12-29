@@ -474,7 +474,10 @@
 
     const dlg = document.getElementById('modal');
     if (!dlg) return;
+    const top = dlg.open && dlg.dataset.view === 'weapons' ? dlg.querySelector('.v3PanelBody')?.scrollTop || 0 : 0;
     dlg.innerHTML = '<div class="v3Panel v3Wide" tabindex="-1" autofocus><div class="v3PanelHead"><h2>🗡️ ' + esc(t('weapons')) + ' (' + (m.v3Weapons?.length || 0) + ')</h2><button type="button" class="v3Close" data-v3x="1" aria-label="' + esc(t('close')) + '">✕</button></div><div class="v3PanelBody">' + html + '</div></div>';
+    dlg.dataset.view = 'weapons';
+    if (top) dlg.querySelector('.v3PanelBody').scrollTop = top;
     if (!dlg.open) dlg.showModal();
     dlg.querySelector('[data-v3x]')?.addEventListener('click', () => dlg.close());
     dlg.querySelector('[data-v3wh]')?.addEventListener('change', (e) => { ui.heroId = Number(e.target.value); openWeaponsModal(ui.heroId); });
@@ -482,7 +485,7 @@
     dlg.querySelector('[data-v3wcodex]')?.addEventListener('click', () => window.V3Heroes?.openCodexModal('weapons'));
     dlg.querySelector('[data-v3wf="rarity"]')?.addEventListener('change', (e) => { ui.rarity = e.target.value; openWeaponsModal(ui.heroId); });
     dlg.querySelector('[data-v3wf="wType"]')?.addEventListener('change', (e) => { ui.wType = e.target.value; openWeaponsModal(ui.heroId); });
-    dlg.querySelectorAll('[data-v3w]').forEach((b) => b.addEventListener('click', () => { ui.selectedUid = b.dataset.v3w; openWeaponsModal(ui.heroId); }));
+    dlg.querySelectorAll('[data-v3w]').forEach((b) => b.addEventListener('click', () => { ui.selectedUid = b.dataset.v3w; dlg.dataset.view = ''; /* the details are at the top */ openWeaponsModal(ui.heroId); }));
     dlg.querySelectorAll('[data-v3wa]').forEach((b) => b.addEventListener('click', async () => {
       const a = b.dataset.v3wa;
       if (a === 'equip') await equipWeapon(ui.heroId, ui.selectedUid);
@@ -526,6 +529,7 @@
 
     const dlg = document.getElementById('modal');
     if (!dlg) return;
+    dlg.dataset.view = '';
     dlg.innerHTML = '<div class="v3Panel v3Wide" tabindex="-1" autofocus><div class="v3PanelHead"><h2>📚 ' + esc(t('codexTitle')) + '</h2><button type="button" class="v3Close" data-v3x="1">✕</button></div><div class="v3PanelBody">' +
       tabsHtml + '<div class="v3FilterBar"><select class="v3Sel" data-v3wcf="rarity">' + rOpts + '</select><select class="v3Sel" data-v3wcf="wType">' + tOpts + '</select></div>' +
       '<div class="v3CardGrid">' + grid + '</div>' + pager + '</div></div>';

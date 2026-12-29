@@ -130,7 +130,7 @@
     if (homeLook === 'f') x = '<div class="dkP p1"></div><div class="dkP p2">' + im('hd/bust-' + id + '.webp') + '</div><div class="dkP p3">' + im(skill(0)) + '</div><div class="dkP p4">' + im(skill(2)) + '</div>';
     if (homeLook === 'h') {
       const side = [...new Set([...(m.v3Team || []), ...(m.owned || [])].map(Number))].filter((i) => i !== id && FULL.has(i)).slice(0, 2);
-      x = [0, 1].map((k) => side[k] === undefined ? '<button type="button" data-v3h="team" class="dkMate m' + k + ' none" aria-label="' + esc(t('team')) + '"><b>＋</b></button>' : '<button type="button" data-v3shard="' + side[k] + '" class="dkMate m' + k + '">' + im('full-' + side[k] + '.webp') + '<b>' + esc(heroName(side[k])) + '</b></button>').join('') + '<button type="button" class="dkTap" data-v3h="taphero" tabindex="-1" aria-hidden="true"></button>';
+      x = [0, 1].map((k) => side[k] === undefined ? '<button type="button" data-v3h="team" class="dkMate m' + k + ' none" aria-label="' + esc(t('team')) + '"><b>＋</b></button>' : '<button type="button" data-v3shard="' + side[k] + '" class="dkMate m' + k + '">' + im('full-' + side[k] + '.webp') + '<b>' + esc(heroName(side[k])) + '</b></button>').join('');
     }
     if (homeLook === 'i') {
       const ch = Math.floor(stIdx / 5), at = stIdx % 5, P = [[78, 88], [40, 72], [70, 54], [34, 38], [66, 20]];
@@ -185,7 +185,7 @@
       '<section class="v3Stage" aria-label="' + esc(t('mainHero')) + '">' +
         '<aside class="moonLinks">' + shortcuts + '</aside>' +
         '<div class="v3Aura" aria-hidden="true"></div><div class="hmCircle" aria-hidden="true"><i></i><i></i></div><b class="hmBigName" aria-hidden="true">' + esc(heroName(id)) + '</b>' + decoHtml(id, m, h, hasArt, stIdx, stageName) +
-        '<div class="v3Hero' + (eqSkin ? ' hasSkin' : '') + '" data-v3h="taphero" role="img" aria-label="' + esc(heroName(id)) + '"><span class="v3Float"><span class="v3Breath"' + heroSkinStyle + '>' + artHtml(id) + '<i class="v3Shim" aria-hidden="true"></i></span></span><span class="v3Shadow" aria-hidden="true"></span></div>' +
+        '<div class="v3Hero' + (eqSkin ? ' hasSkin' : '') + '" role="img" aria-label="' + esc(heroName(id)) + '"><span class="v3Float"><span class="v3Breath"' + heroSkinStyle + '>' + artHtml(id) + '<i class="v3Shim" aria-hidden="true"></i></span></span><span class="v3Shadow" aria-hidden="true"></span></div>' +
         '<div class="v3Sparks" aria-hidden="true">' + Array.from({ length: 8 }, (_, i) => '<i style="--i:' + i + '"></i>').join('') + '</div>' +
         '<div class="v3HeroTag"><small>' + esc((!isEn() && window.CDScript?.names?.[id] ? window.CDScript.names[id] + ' · ' : '') + heroTag(id)) + (m.owned?.includes(id) ? ' · ' + t('lv') + ' ' + heroLv(id) : '') + '</small><b>' + esc(heroName(id)) + '</b></div>' +
         heroX + tableHtml +
@@ -520,13 +520,6 @@
   }
 
   function toast(msg) { try { notify(msg); } catch (_) {} }
-  function tapHero() {
-    const el = root.querySelector('.v3Hero'); if (!el) return;
-    el.classList.remove('acting'); void el.offsetWidth; el.classList.add('acting');
-    const sp = root.querySelector('.v3Sparks'); if (sp) { sp.classList.remove('burst'); void sp.offsetWidth; sp.classList.add('burst'); }
-    setTimeout(() => el.classList.remove('acting'), 900);
-  }
-
   document.addEventListener('click', async (e) => {
     const x = e.target.closest?.('[data-v3hclose],[data-v3locked],[data-v3h],[data-v3ach],[data-v3mail],[data-v3checkin],[data-v3event],[data-v3shard],[data-v3legacy],[data-v3team],[data-v3teamsave],[data-v3codex],[data-v3arena],[data-v3rename]');
     if (!x) return;
@@ -582,7 +575,6 @@
       case 'shop': homeDlg?.close(); if (window.V3Shop) window.V3Shop.open(); else shopPanel(); break;
       case 'codex': homeDlg?.close(); if (window.V3Heroes) window.V3Heroes.openCodexModal('heroes'); else codexPanel(); break;
       case 'fullart': homeDlg?.close(); window.HeroShowcase?.open(mainHero()); break;
-      case 'taphero': tapHero(); break;
       case 'profile': profilePanel(); break;
     }
   });
