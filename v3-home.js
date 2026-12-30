@@ -585,3 +585,18 @@
   mount = function () { _origMount(); try { if (typeof S !== 'undefined' && S && S.me && !S.room) window.V3StoryPlayer?.checkFirstTimeOpening?.(); } catch (_) {} };
   setTimeout(() => { try { if (typeof S !== 'undefined' && S) render(); } catch (_) {} }, 0);
 })();
+
+// Test gift for the owner: open the test site with ?gift=moon5000 and this save gets 5,000 Starstones, once. Remove before launch.
+(function () {
+  if (new URLSearchParams(location.search).get('gift') !== 'moon5000') return;
+  const go = async (tries) => {
+    const V = window.ClassDuelV3;
+    if (!V?.me?.() || typeof S === 'undefined' || !S?.me) { if (tries) setTimeout(() => go(tries - 1), 300); return; }
+    let given = false;
+    await V.mutate((m) => { if (m.testGift5000) return; m.testGift5000 = Date.now(); m.stars = (Number(m.stars) || 0) + 5000; given = true; });
+    const en = !!window.I18n?.isEn?.();
+    const say = () => { if (document.getElementById('opening')) return setTimeout(say, 400); window.V3Home?.toast?.(given ? (en ? '+5,000 Starstones' : '收到 5,000 星石！') : (en ? 'Already received' : '這份禮物已經領過了')); };
+    say();
+  };
+  go(40);
+})();
