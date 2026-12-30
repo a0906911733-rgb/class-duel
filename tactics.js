@@ -102,7 +102,7 @@ window.Tactics = (() => {
   }
 
   // ---- stage tuning. The fights were balanced for plain cards, so monsters scale with the new tools. ----
-  const TUNE = [[1.25, 1], [1, 1], [1, 1], [1, 1], [1, 1]];
+  const TUNE = [[1.25, 1], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1]];
   for (const s of Duel.stages) {
     const [h, a] = s.index < 2 ? [1.1, 1] : TUNE[s.ch];
     s.hp = Math.round(s.hp * h); s.partyHp = Math.round(s.partyHp * h);

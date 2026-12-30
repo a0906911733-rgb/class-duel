@@ -181,6 +181,8 @@ window.LocalEngine = (() => {
     // Class Duel V3: backward-compatible v2 -> v3 migration (keeps me.version = 2 for legacy readers)
     if (window.ClassDuelV3?.migrateSaveV3) { try { loaded = window.ClassDuelV3.migrateSaveV3(loaded) || loaded; } catch (e) { console.warn('V3 migration skipped', e); } }
     for (const k of ['stars', 'coins']) loaded.me[k] = Math.max(0, Math.floor(Number(loaded.me[k])) || 0);
+    // New chapters open for saves that had already finished the last one.
+    { const j = loaded.me.journey; while (j && j.open < Duel.LAST && j.score?.[j.open]) j.open++; }
     // The page was closed in the middle of a stage: give the stamina back.
     if (loaded.me.openRun > 0) {
       const st = loaded.me.stamina;
@@ -343,7 +345,7 @@ window.LocalEngine = (() => {
     };
   }
 
-  // ---------- QUEST ENGINE (25-stage adventure) ----------
+  // ---------- QUEST ENGINE (adventure stages) ----------
   const stageOf = (r) => r.stageData || stages[r.quest];
   function makeQuestUnit(cl, fairLv = 0) {
     const c = C[cl];
@@ -389,12 +391,12 @@ window.LocalEngine = (() => {
     const pack = (s.index === 9 && e.phase2) ? Math.round(2 * f) : 0;
     const shield = s.wager ? (t % 4 === 3 ? 6 : 0) : Math.round(f * ((s.index === 7 && t % 3 === 0) ? 3
       : (s.index === 11 || s.index === 14) ? (units.length > 1 && s.index === 14 ? 3 : 1)
-      : (s.index === 23 && t % 2 === 0) ? 3 : 0));
+      : (s.index === 23 && t % 2 === 0 || s.index === 26 && t % 2 === 0) ? 3 : (s.index === 28 && t % 3 === 0) ? 2 : 0));
     const heal = (s.index === 2 && (t === 3 || t === 6)) ? 2
       : (s.index === 18 && t % 3 === 0) ? Math.round(4 * f) : 0;
     const debuff = s.wager ? (t % 4 === 1 && t > 1 ? s.debuff : '') : (s.index === 15 && t % 2 === 0) ? 'poison'
-      : ((s.index === 12 || s.index === 16) && t % 3 === 0) ? 'weak'
-      : ((s.index === 1 && t % 2 === 0) || s.index === 6) ? 'drain' : '';
+      : ((s.index === 12 || s.index === 16 || s.index === 28) && t % 3 === 0) ? 'weak'
+      : ((s.index === 1 && t % 2 === 0) || s.index === 6 || s.index === 27) ? 'drain' : '';
     const moveName = isBig || heavy ? s.moves[2] : (t % 2 === 0 ? s.moves[1] : s.moves[0]);
     return { name: moveName, damage: Math.max(0, dmg), big: isBig || heavy, aoe: isBig && units.length > 1, target, pack, shield, heal, debuff };
   }
@@ -406,7 +408,7 @@ window.LocalEngine = (() => {
     const maxHp = units.length > 1 ? s.partyHp : s.hp;
     const enemy = {
       el: s.el, max: maxHp, hp: maxHp,
-      ar: questIdx === 3 ? 4 : questIdx === 21 ? 5 : 0,
+      ar: questIdx === 3 ? 4 : questIdx === 21 ? 5 : questIdx === 26 ? 8 : 0,
       dg: (questIdx === 5 || questIdx === 17) ? 1 : 0,
       ps: 0, wk: 0, skip: 0, phase2: false, parts: null, egg: null, turns: 0
     };
@@ -848,7 +850,7 @@ window.LocalEngine = (() => {
         e.parts = [half, half];
         e.hp = half * 2;
       }
-      if (s.index === 24) e.el = '暗';
+      if (s.index === 24 || s.index === 29) e.el = '暗';
     }
 
     // UI only. The final snapshot alone loses earlier companion plays.
@@ -916,6 +918,8 @@ window.LocalEngine = (() => {
       if (hurt > 0 && ((s.index === 1 && g.t % 2 === 0) || s.index === 6)) {
         e.hp = Math.min(e.max, e.hp + 1);
       }
+      if (hurt > 0 && s.index === 27) e.hp = Math.min(e.max, e.hp + 3);
+      if (s.index === 28 && g.t % 3 === 0) u.wk += 2;
       if (s.index === 12 && g.t % 3 === 0) u.wk += 2;
       if (s.index === 15 && g.t % 2 === 0) u.ps = Math.max(u.ps, 2);
       if (s.index === 16 && g.t % 3 === 0) u.wk += 2;
@@ -973,8 +977,8 @@ window.LocalEngine = (() => {
         u.turnSetups = { buff: false, shield: false, debuff: false };
         u.attacksThisTurn = 0;
         // Freeze / Web gimmicks
-        if (s.index === 9 && g.t % 3 === 0 && u.h.length > 1) u.frozen = Math.floor(Math.random() * u.h.length);
-        if (s.index === 19 && g.t % 2 === 1 && u.h.length > 0) {
+        if ((s.index === 9 || s.index === 25 || s.index === 29 && e.phase2) && g.t % 3 === 0 && u.h.length > 1) u.frozen = Math.floor(Math.random() * u.h.length);
+        if ((s.index === 19 || s.index === 29) && g.t % 2 === 1 && u.h.length > 0) {
           let bestIdx = 0, bestD = -1;
           u.h.forEach((k, idx) => { if ((K[k]?.d || 0) > bestD) { bestD = K[k].d; bestIdx = idx; } });
           u.web = bestIdx;
@@ -1035,7 +1039,7 @@ window.LocalEngine = (() => {
         reward.score = sc;
         const firstClear = !store.me.journey.score[s.index];
         store.me.journey.score[s.index] = Math.max(store.me.journey.score[s.index] || 0, sc);
-        store.me.journey.open = Math.min(24, Math.max(store.me.journey.open, s.index + 1));
+        store.me.journey.open = Math.min(Duel.LAST, Math.max(store.me.journey.open, s.index + 1));
         if (firstClear) {
           earnedStars += StarGain.stageFirst;
           if (s.boss) {

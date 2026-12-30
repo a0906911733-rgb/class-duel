@@ -37,7 +37,7 @@ with sync_playwright() as pw:
  e("StoryPlayer.replay(4,'memory')")
  assert not p.locator('#episode').count()
  # Isolated display fixtures only. Never persist quest progress.
- e('S.me.journey={...S.me.journey,open:24,score:Array(25).fill(3)};journal(4)')
+ e('S.me.journey={...S.me.journey,open:29,score:Array(30).fill(3)};journal(4)')
  shot('notes')
  tap('[data-do="memory:24"]')
  shot('memory')
@@ -55,7 +55,7 @@ with sync_playwright() as pw:
  for lang in ['zh-Hant','en']:
   e('V3I18n.setLang("'+lang+'")')
   print(lang,e("""()=>{let count=0;
-   for(let i=0;i<25;i++) for(let part of i%5===4?['before','after','memory']:['before','after']){
+   for(let i=0;i<30;i++) for(let part of i%5===4?['before','after','memory']:['before','after']){
     StoryPlayer.replay(i,part);
     const dlg=document.querySelector('#episode');
     for(const line of DuelStories[i][part]){
@@ -75,10 +75,10 @@ with sync_playwright() as pw:
  }return 'boss cues OK'}"""))
  # Chinese films must carry every word of the script, in order.
  e('V3I18n.setLang("zh-Hant")')
- print(e("""()=>{let n=0;for(let i=0;i<25;i++)for(const part of i%5===4?['before','after','memory']:['before','after']){
+ print(e("""()=>{let n=0;for(let i=0;i<30;i++)for(const part of i%5===4?['before','after','memory']:['before','after']){
    const f=Cine.mainFilm(i,part),got=f.shots.filter(s=>s.k!=='title'&&s.k!=='note').map(s=>s.text).join('');
    if(got!==DuelStories[i][part].map(l=>l.text.zh).join(''))throw Error('film '+i+part);
    if(f.shots.some(s=>s.text&&s.text.length>48))throw Error('long '+i+part+f.shots.map(s=>s.text));n++}
-   if(DuelStories.length)0;for(let i=0;i<25;i++)if(!DuelStories[i].hook.zh||!DuelStories[i].hook.en)throw Error('hook '+i);return n+' films match'}"""))
+   if(DuelStories.length)0;for(let i=0;i<30;i++)if(!DuelStories[i].hook.zh||!DuelStories[i].hook.en)throw Error('hook '+i);return n+' films match'}"""))
  assert not errors,errors
  print('PASS')

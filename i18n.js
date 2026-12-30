@@ -108,15 +108,16 @@ window.I18n = (() => {
     '龍焰': 'Dragonfire', '龍爪': 'Dragon Claw', '熔岩鎧': 'Magma Mail'
   };
 
-  const AREAS = ['Mossy Glade', 'Tundra Trail', 'Ash Mines', 'Silk Cavern', 'Dragon Peak'];
-  const CHAPTER_TITLES = ['Glade Lightbringer', 'Frost Vanguard', 'Forge Starborn', 'Silkbreaker', 'Moonlight Guardian'];
+  const AREAS = ['Mossy Glade', 'Tundra Trail', 'Ash Mines', 'Silk Cavern', 'Dragon Peak', 'Silent Capital'];
+  const CHAPTER_TITLES = ['Glade Lightbringer', 'Frost Vanguard', 'Forge Starborn', 'Silkbreaker', 'Moonlight Guardian', 'The One Who Listens'];
 
   const STAGES = [
     'Moss Shroom', 'Vine Sprite', 'Mini Slimes', 'Bark Bear', 'Forest Slime King',
     'Snow Fox', 'Ice Bat', 'Tundra Bear', 'Frost Wolf Pack', 'Frost Wolf King',
     'Fire Rat', 'Lava Worm', 'Mine Goblin', 'Blast Golem', 'Lava Golem',
     'Venom Bat', 'Cave Spider', 'Shadow Spider', 'Cocoon Husk', 'Venom Queen',
-    'Fire Drake', 'Dragon Guard', 'Magma Hawk', 'Wyrm Sentinel', 'Crimson Dragon'
+    'Fire Drake', 'Dragon Guard', 'Magma Hawk', 'Wyrm Sentinel', 'Crimson Dragon',
+    'Echo Thief', 'Placeholder Dolls', 'Rented Shade', 'Vault Eater', 'Faceless King'
   ];
 
   const STAGE_TIPS = [
@@ -144,7 +145,12 @@ window.I18n = (() => {
     'Starts with 5 Armor',
     '+4 Dive DMG every 3 turns',
     '+3 Armor every 2 turns',
-    'Shifts Fire→Dark in Phase 2. Despair Flame lowers max Armor by 1/turn'
+    'Shifts Fire→Dark in Phase 2. Despair Flame lowers max Armor by 1/turn',
+    'Confuses 1 card every 3 turns; it cannot be played that turn',
+    'Starts with 8 Armor and adds more every 2 turns',
+    'Steals 3 HP every turn',
+    'Every 3 turns gains Armor and weakens you by 2',
+    'Lowers your top attack by 2 on odd turns. Turns Dark below 50% HP and confuses 1 card every 3 turns'
   ];
 
   const MOVES = {
@@ -152,7 +158,7 @@ window.I18n = (() => {
     '雪爪': 'Snow Claw', '狼群撲擊': 'Pack Pounce', '冰牙撕咬': 'Frost Fang',
     '石拳': 'Stone Fist', '灼熱重錘': 'Searing Hammer', '火山爆發': 'Eruption',
     '毒牙': 'Venom Fang', '蛛絲絞殺': 'Silk Strangle', '劇毒風暴': 'Venom Storm',
-    '龍爪': 'Dragon Claw', '絕望之焰': 'Despair Flame', '烈焰吐息': 'Flame Breath'
+    '龍爪': 'Dragon Claw', '絕望之焰': 'Despair Flame', '烈焰吐息': 'Flame Breath', '學舌': 'Mimicry', '假聲連擊': 'False Voices', '第十三聲鐘': 'Thirteenth Toll'
   };
 
   const PETS = [

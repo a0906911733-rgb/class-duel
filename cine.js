@@ -9,10 +9,16 @@ window.Cine = (() => {
     { bg: 'moon-court.webp', dark: '#210803', mid: '#8a3208', glow: '#ffb35c', p: 'ember' },
     { bg: 'arena.webp', dark: '#12052a', mid: '#5a1f96', glow: '#d79bff', p: 'dust' },
     { bg: 'moon-court.webp', dark: '#260308', mid: '#981c1c', glow: '#ff8a5c', p: 'ember' },
-    { bg: 'eclipse.webp', dark: '#0b0620', mid: '#3a2270', glow: '#ffdc94', p: 'dust' }
+    { bg: 'eclipse.webp', dark: '#0b0620', mid: '#3a2270', glow: '#ffdc94', p: 'dust' },
+    // chapter 6, one place per stage: [picture, x, y, w, h] in fractions
+    { bg: 'arena.webp', cut: [.3, 0, .42, 1], dark: '#0a0524', mid: '#43209a', glow: '#d9b0ff', p: 'ember' },
+    { bg: 'moon-court.webp', cut: [0, 0, .42, 1], dark: '#04122a', mid: '#1d5a94', glow: '#a9e2ff', p: 'dust' },
+    { bg: 'eclipse.webp', cut: [.05, .5, .9, .26], dark: '#02191c', mid: '#0f6a6a', glow: '#8dfff0', p: 'snow' },
+    { bg: 'regions.webp', cut: [.5, 0, .5, .5], dark: '#1c1002', mid: '#7a5208', glow: '#ffd877', p: 'ember' },
+    { bg: 'moon-court.webp', cut: [.29, 0, .42, 1], dark: '#14030f', mid: '#6d1438', glow: '#ffc27a', p: 'dust' }
   ];
   // chapters 2 to 5 have their own painted scenery, four pictures in one sheet
-  const scenery = (tone, T) => { const n = tone - 1, s = n >= 0 && n < 4 && img('regions.webp'); if (!s) return null; return bake('region' + n, () => { const w = s.width / 2, h = s.height / 2, c = cv(w, h); c.getContext('2d').drawImage(s, n % 2 * w, (n >> 1) * h, w, h, 0, 0, w, h); return c; }); };
+  const scenery = (tone, T) => { if (T.cut) { const i = img(T.bg), [x, y, w, h] = T.cut; return i && bake('region' + tone + 'c', () => { const c = cv(i.width * w | 0, i.height * h | 0); c.getContext('2d').drawImage(i, i.width * x, i.height * y, i.width * w, i.height * h, 0, 0, c.width, c.height); return c; }); } const n = tone - 1, s = n >= 0 && n < 4 && img('regions.webp'); if (!s) return null; return bake('region' + n, () => { const w = s.width / 2, h = s.height / 2, c = cv(w, h); c.getContext('2d').drawImage(s, n % 2 * w, (n >> 1) * h, w, h, 0, 0, w, h); return c; }); };
   const imgs = new Map(), baked = new Map();
   const load = (src) => { if (!imgs.has(src)) imgs.set(src, new Promise((ok) => { const i = new Image(); i.onload = () => { i.ok = true; ok(i); }; i.onerror = () => ok(i); i.src = src; imgs.set('=' + src, i); })); return imgs.get(src); };
   const img = (src) => { const i = imgs.get('=' + src); return i?.ok ? i : null; };
@@ -26,6 +32,7 @@ window.Cine = (() => {
   // monster portraits live in two sheets
   function mobTile(s) {
     return bake('mob' + s, () => {
+      if (s > 24) { const sh = img('mobs6.webp'); if (!sh) return null; const w = sh.width / 5, c = cv(w, sh.height); c.getContext('2d').drawImage(sh, (s - 25) * w, 0, w, sh.height, 0, 0, w, sh.height); return c; }
       const boss = s in BOSS, sh = img(boss ? 'wild.webp' : 'mobs.webp'); if (!sh) return null;
       const n = s - Math.floor(s / 5), cw = sh.width / 5, ch = sh.height / (boss ? 3 : 4), x = boss ? BOSS[s] : n % 5, y = boss ? 2 : Math.floor(n / 5), m = 6;
       const c = cv(cw - m * 2 | 0, ch - m * 2 | 0); c.getContext('2d').drawImage(sh, x * cw + m, y * ch + m, cw - m * 2, ch - m * 2, 0, 0, c.width, c.height); return c;
@@ -33,7 +40,7 @@ window.Cine = (() => {
   }
   function needs(f) {
     const a = new Set([TONES[f.tone].bg, 'eclipse.webp']); if (f.main) { if (f.tone > 0 && f.tone < 5) a.add('regions.webp'); if (f.shots.some((s) => s.sil === 'traveler')) a.add('traveler.webp'); }
-    for (const s of f.shots) for (const w of [s.who, s.other, s.sil]) if (typeof w === 'number') { a.add(bustSrc(w)); a.add(fullSrc(w)); } else if (typeof w === 'string') a.add(+w.slice(1) in BOSS ? 'wild.webp' : 'mobs.webp');
+    for (const s of f.shots) for (const w of [s.who, s.other, s.sil]) if (typeof w === 'number') { a.add(bustSrc(w)); a.add(fullSrc(w)); } else if (typeof w === 'string') a.add(+w.slice(1) > 24 ? 'mobs6.webp' : +w.slice(1) in BOSS ? 'wild.webp' : 'mobs.webp');
     return [...a];
   }
   // colour-filled, blurred copy of a cut-out: glow behind a hero, or a black silhouette
@@ -201,12 +208,12 @@ window.Cine = (() => {
   const score = (f, code) => { f.shots.forEach((s) => { s.mood = MOOD[code]; }); return f; };
   // ---- main story: the five Mooncores (story.js). Long lines are cut into sentences, quotes stay whole.
   const cut = (s) => { const a = []; let l = '', q = 0; for (const ch of s) { l += ch; if (ch === '「') q++; if (ch === '」') q--; if (!q && (/[。！？…]/.test(ch) || (ch === '」' && /[。！？]」$/.test(l)))) { a.push(l); l = ''; } } if (l) a.push(l); return a.reduce((o, x) => { if (o.length && (o.at(-1) + x).length <= 24) o[o.length - 1] += x; else o.push(x); return o; }, []); };
-  const NUM = ['一', '二', '三', '四', '五'];
+  const NUM = ['一', '二', '三', '四', '五', '六'];
   function mainFilm(n, part) {
     const D = window.DuelStories[n], ls = [], ch = Math.floor(n / 5), boss = n % 5 === 4, end = part === 'after', mem = part === 'memory';
-    for (const l of D[part]) { const who = l.who.zh, nar = who === '旁白'; for (const x of cut(l.text.zh)) ls.push(mem ? [null, x, who === '你' ? '你' : null, 'traveler'] : [/王$|巨像|女王|古龍/.test(who) ? 'm' + n : null, x, nar ? null : who]); }
+    for (const l of D[part]) { const who = l.who.zh, nar = who === '旁白'; for (const x of cut(l.text.zh)) ls.push(l.pic && !mem ? [l.pic === 'm' ? 'm' + n : l.pic, x, nar ? null : who] : mem ? [null, x, who === '你' ? '你' : null, 'traveler'] : [/王$|巨像|女王|古龍/.test(who) ? 'm' + n : null, x, nar ? null : who]); }
     if (part === 'before') { const i = ls.findLastIndex((l) => !l[2]); if (i >= 0) ls[i][0] = 'm' + n; } // the last thing told before a fight is who you are fighting
-    const f = { tone: mem ? 5 : ch, main: '月之記憶', ...shots(ls, { title: end ? null : mem ? '月之記憶' : D.title.zh, sub: mem ? D.warning.zh : '第' + NUM[ch] + '章　' + (n % 5 + 1) + '／5', rows: part === 'before' ? [['這關要查', D.hook.zh]] : null, found: end && boss ? D.found.zh : null, dots: end && boss ? ch + 1 : null }) };
+    const f = { tone: mem ? 5 : ch === 5 ? 6 + n % 5 : ch, main: '月之記憶', ...shots(ls, { title: end ? null : mem ? '月之記憶' : D.title.zh, sub: mem ? D.warning.zh : '第' + NUM[ch] + '章　' + (n % 5 + 1) + '／5', rows: part === 'before' ? [['這關要查', D.hook.zh]] : null, found: end && boss ? D.found.zh : null, dots: end && boss && ch < 5 ? ch + 1 : null }) };
     return score(f, mem ? 'D' : end ? (boss ? 'W' : 'S') : boss ? 'C' : n % 2 ? 'T' : 'S');
   }
   const mainOpening = (en) => { const f = { tone: 5, main: en ? 'MOON MEMORY' : '月之記憶', ...shots(window.MoonOpening.map(([z, e, who, tag]) => [who || null, en ? e : z, null, tag]), { title: en ? 'The Lost Ten Seconds' : '消失的十秒', sub: en ? 'MOONLIGHT' : '月光英雄錄' }) }; f.shots.forEach((s, i) => { s.mood = i < 2 ? 'wonder' : i < 6 ? 'suspense' : 'scary'; }); return f; };

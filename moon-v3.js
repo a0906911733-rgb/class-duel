@@ -112,7 +112,7 @@ const _selection=selection;
 selection=function(second=false){
  let html=_selection(second);
  if(!second && S?.me){
-   const stIdx=Math.min(24,S.me.journey?.open||0);
+   const stIdx=Math.min(Duel.LAST,S.me.journey?.open||0);
    const c=costOf(stIdx);
    html=html.replace(new RegExp('(<button data-do="continueAdv"[\\s\\S]*?)(<\\/button>)'),'$1<em class="stCost ctaCost'+(c===0?' free':'')+'">'+costLabel(c)+'</em>$2');
    if(S.me.owned.includes(sel) && !(sel>=10&&sel<15)){
@@ -449,7 +449,7 @@ handle=async function(a,n){
    adventureAction('chapter',0); schedule(); return;
  }
  if((a==='again'||a==='next') && S?.room?.mode==='quest'){
-   const qid=a==='next'?Math.min(24,S.room.quest+1):S.room.quest;
+   const qid=a==='next'?Math.min(Duel.LAST,S.room.quest+1):S.room.quest;
    if(stLocal().cur<costOf(qid)){ refillModal(qid); return; }
  }
  if(a==='replayTutorial'){

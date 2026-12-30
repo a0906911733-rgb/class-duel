@@ -82,7 +82,7 @@ window.CinePlayer = (() => {
     lib.innerHTML = '<div class="v3Panel v3Wide"><div class="v3PanelHead"><h2>' + L('劇情影片', 'Story films') + '</h2><button type="button" class="v3Close" data-x aria-label="' + L('關閉', 'Close') + '">✕</button></div><div class="v3PanelBody">' +
       '<button type="button" class="cineBig" data-film="opening"><b>' + L('先看這個：故事的開頭', 'Start here: how it began') + '</b><small>▶ ' + L('消失的十秒', 'The Lost Ten Seconds') + '</small></button>' +
       '<button type="button" class="v3Gold cineNotes" data-notes>☾ ' + L('調查筆記 · 月之記憶', 'Journal · Moon Memories') + '</button>' +
-      [0, 1, 2, 3, 4].map((n) => '<h3>' + L('第 ' + (n + 1) + ' 章　', 'Chapter ' + (n + 1) + ' · ') + area(n) + '</h3><div class="cineRows">' + [0, 1, 2, 3, 4].map((k) => { const i = n * 5 + k, open = i <= j.open, won = !!j.score[i]; return row('m', i, open ? DuelStoryText.loc(DuelStories[i].title) : '？？？', open, won); }).join('') + '</div>').join('') +
+      [0, 1, 2, 3, 4, 5].map((n) => '<h3>' + L('第 ' + (n + 1) + ' 章　', 'Chapter ' + (n + 1) + ' · ') + area(n) + '</h3><div class="cineRows">' + [0, 1, 2, 3, 4].map((k) => { const i = n * 5 + k, open = i <= j.open, won = !!j.score[i]; return row('m', i, open ? DuelStoryText.loc(DuelStories[i].title) : '？？？', open, won); }).join('') + '</div>').join('') +
       '<details class="caseBox"><summary>' + L('支線：第十三桌', 'Side story: Table Thirteen') + '</summary>' + (j.score[4] ?
         '<p>' + L('月亮碎掉的前一晚，王城有一場婚宴。新郎不見了。第十三桌的客人，每個都有祕密。', 'The night before the moon broke there was a wedding. The groom vanished, and every guest at table thirteen has a secret.') + '</p><div class="cineRows"><div class="cineRow"><span><b>' + L('一分鐘看懂', 'In a minute') + '</b></span><button type="button" data-film="side">▶</button></div>' +
         S.stages.map((s, i) => { const open = i <= j.open, won = !!j.score[i]; return row('s', i, open ? s.t : '？？？', open, won); }).join('') + '</div>' +
@@ -97,4 +97,12 @@ window.CinePlayer = (() => {
     if (k === 'opening') opening(); else if (k === 'side') play(Cine.openingFilm()); else if (m[1] === 'm') StoryPlayer.replay(+m[2], m[3]); else if (m[1] === 'h') play(Cine.heroFilm(+m[2], +m[3])); else if (m[1] === 's') play(Cine.stageFilm(+m[2], m[3])); else play(Cine.duelFilm(S.duels[+m[2]]));
   });
   return { play, opening, duel, playDuel, heroHtml, library, isOpen: () => !!el };
+})();
+// Preview link for the owner: ?film=6 plays every film of that chapter in order. Remove before launch (see TODO.md).
+(() => {
+  const ch = Number(new URLSearchParams(location.search).get('film')); if (!(ch >= 1 && ch <= 6)) return;
+  const t = setInterval(() => {
+    if (document.querySelector('#opening') || !window.DuelStories?.[ch * 5 - 1]) return; clearInterval(t);
+    for (let n = ch * 5 - 5; n < ch * 5; n++) for (const k of n % 5 === 4 ? ['before', 'after', 'memory'] : ['before', 'after']) CinePlayer.play(Cine.mainFilm(n, k));
+  }, 400);
 })();

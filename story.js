@@ -136,3 +136,57 @@ window.DuelStoryText = {
   ['找齊五枚月核，找回那十秒。','Find five Mooncores. Take back those ten seconds.']
  ];
 })();
+
+// Chapter 6: the witnesses reach the capital. Voice cloning, queue touts, rented memories and a failed bank, told as a mystery.
+(()=>{
+ const who={n:['旁白','Narrator'],y:['你','You'],g:['女孩','Girl'],v:['老兵','Veteran'],c:['職員','Clerk'],k:['無面之王','Faceless King']};
+ const P=(zh,en)=>({zh,en}),L=(a)=>a.map(([w,zh,en,pic])=>({who:P(...who[w]),text:P(zh,en),...(pic?{pic}:{})})); // pic: 'm' shows this stage's enemy, 'traveler' shows you
+ const setting=P('第六章 · 無聲王城','VI · Silent Capital');
+ const eps=[
+  {t:['你打來的求救','A Call for Help from You'],h:['那通求救，真的是你打的嗎？','Was that call really from you?'],
+   b:[['n','進城前一晚，五個同伴的傳聲貝同時響了。打來的人，都是你。','The night before you enter the city, five friends’ calling shells ring at once. Every call is from you.'],
+      ['n','「我被抓了！快把月核送到東門，別告訴別人！」連喘氣都像你。可是你就坐在營火旁，一句話也沒說。','“They caught me! Bring the cores to the east gate. Tell no one!” Even the breathing is yours. But you are sitting by the fire, silent.','traveler'],
+      ['y','別聽聲音，對暗號！兩短一長，它吹不出來。','Forget the voice. Ask for our signal! Two short, one long. It can’t whistle that.'],
+      ['n','黑影收起你的聲音，朝營火撲了過來。','The shadow swallows your voice and lunges at the fire.']],
+   a:[['n','竊影散開，掉出一只錄音貝。裡面存了三百多人的聲音，每個都標著價錢。','The thief scatters and drops a recording shell. It holds over three hundred voices, each with a price.'],
+      ['n','最舊的那一段，標籤寫著「國王」。','The oldest one is labelled “The King.”']]},
+  {t:['排了三年的隊','Three Years in Line'],h:['排在最前面的人是誰？','Who is first in line?'],
+   b:[['n','王城只開一道門，沒有號碼牌不能進。廣場上排了上千人，最前面那幾個，三年沒動過。','One gate is open, and no one enters without a number. A thousand people wait. The first few have not moved in three years.'],
+      ['g','我想進去找媽媽。可是有人在賣號碼牌，一張要爸爸一整年的工錢。','I want to find my mom. But they’re selling the numbers. One costs a whole year of Dad’s pay.'],
+      ['n','你掀開第一個人的斗篷。裡面是空的。整排都是占位子的人偶。','You lift the first cloak. It is empty. The whole front row is dolls, holding places.','m']],
+   a:[['n','人偶倒下，隊伍終於往前走了。號碼牌背面印著賣家的名字：王宮事務所。','The dolls fall and the line moves at last. The seller’s name is printed on the back of each number: the Palace Office.'],
+      ['n','原來是王宮自己不想讓人進城。你推開大門，街上一個人都沒有。','The palace itself wanted no one inside. You push the gate open. The streets are empty.']]},
+  {t:['每晚都在的妹妹','The Sister Who Always Answers'],h:['妹妹為什麼答不出來？','Why can’t his sister answer?'],
+   b:[['n','整條街只有一間店亮著燈。招牌寫著：「想念的人，每晚陪你說話。月租九枚月幣。」','One shop is lit on the whole street. “Talk every night with the one you miss. Nine moon coins a month.”'],
+      ['n','老兵停在鏡子前。他過世的妹妹在鏡子裡笑著，喊了他一聲哥哥。','The veteran stops at a mirror. Inside it his late sister smiles and calls him brother.','m'],
+      ['v','我付得起。讓我再跟她說一句話就好。','I can pay. Just let me talk to her once more.'],
+      ['y','那你問她，你們小時候養的狗叫什麼名字？','Then ask her. What was your dog called when you were kids?'],
+      ['n','她一直笑，沒有回答。鏡子裡伸出一隻手，抓住了老兵。','She keeps smiling and says nothing. A hand reaches out of the mirror and grabs him.']],
+   a:[['n','鏡子碎了。月租收的不只是錢。每聊一晚，就會拿走一段真正的回憶。','The mirror breaks. The rent was never only money. Every night of talk took away one real memory.'],
+      ['v','小白。那隻狗叫小白。我差一點，連這個都給出去了。','Snowy. The dog was called Snowy. I almost gave that away too.'],
+      ['n','帳單最下面有一行小字：回憶代管，月光銀行。','Small print at the foot of the bill: memories held by Moonlight Bank.']]},
+  {t:['歸零的存摺','The Empty Passbook'],h:['大家的回憶存到哪去了？','Where did all the memories go?'],
+   b:[['n','月光銀行說，把回憶存進來，一年後加倍還你。今天早上，它倒了。','Moonlight Bank promised to double any memory in a year. This morning it closed for good.'],
+      ['n','門口擠滿了人。有人想不起自己家在哪。金庫裡，一個小職員被反鎖著，拼命拍門。','A crowd fills the steps. Some cannot remember where they live. A young clerk is locked in the vault, pounding on the door.'],
+      ['y','先救人！帳等一下再算。','Get them out first! The books can wait.'],
+      ['n','守金庫的石衛醒了。它肚子裡裝的，全是別人的一輩子。','The vault keeper wakes. Its belly is full of other people’s lives.']],
+   a:[['n','石衛倒下，回憶像雪一樣飄回街上。有人哭了，他想起家裡還有人在等他吃飯。','The keeper falls and memories drift over the street like snow. A man weeps. He remembers someone is keeping dinner warm for him.'],
+      ['c','我偷偷留了最後一頁帳！所有回憶都匯進同一個戶頭。','I kept the last page! Every memory went into one account.'],
+      ['n','戶名寫著「國王」。地址不在王座，在塔底。','The name on it is “The King.” The address is not the throne. It is beneath the tower.']]},
+  {t:['沒有臉的國王','The King Without a Face'],h:['王冠底下到底是誰？','Who is under the crown?'],
+   b:[['n','王座上的人穿著盔甲，戴著王冠，一動也不動。','A figure sits on the throne in armor and crown, perfectly still.','m'],
+      ['k','把月核還給我。你每一次，都還了。','Return the cores to me. You always have.'],
+      ['n','這聲音和錄音貝裡的「國王」一模一樣，連停頓的地方都一樣。','It is the King from the recording shell. Even the pauses are the same.'],
+      ['n','你走上前，掀開面甲。裡面沒有人，只有一把絲線。','You step up and lift the visor. No one is inside. Only threads.']],
+   a:[['n','盔甲散了一地。真正的國王早就不在了。這三年下命令的，只是一段學他說話的聲音。','The armor falls apart. The real king is long gone. For three years, the orders came from a voice that had learned to sound like him.'],
+      ['n','絲線往下，一路伸進塔底。黑暗裡，有東西正在練習說話。','The threads run down beneath the tower. In the dark, something is practicing how to talk.'],
+      ['n','它練習的那兩個字，是你的名字。','The word it is practicing is your name.'],
+      ['n','第十三聲鐘又響了。塔底的門打開，走出一個和你一模一樣的人。','The thirteenth bell tolls again. The door below opens, and out steps someone exactly like you.','traveler']]}
+ ];
+ eps.forEach((e,i)=>{DuelStories[25+i]={title:P(...e.t),setting,before:L(e.b),after:L(e.a),hook:P(...e.h)}});
+ const boss=DuelStories[29];
+ boss.found=P('國王早就不在了。下命令的，是一段學他說話的聲音。','The king is long gone. A voice that learned to sound like him gave the orders.');
+ boss.warning=P('他上一次眨眼，是什麼時候？','When did he last blink?');
+ boss.memory=[{who:P('月之記憶','Moon Memory'),text:P('月亮碎掉的那一晚，真正的國王推開塔底的門。「別怕。我只是想再聽她說一次話。」','The night the moon broke, the real king opened the door beneath the tower. “Don’t be afraid. I only want to hear her speak once more.”')},
+  {who:P('你','You'),text:P('所以沒有人想毀掉月亮。是有人捨不得放手。','So no one meant to destroy the moon. Someone could not let go.')}];
+})();

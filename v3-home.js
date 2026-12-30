@@ -144,7 +144,7 @@
   function homeHtml() {
     const m = me(), b = badges(), st = stamina(), id = mainHero();
     const free = !m.starter;
-    const stIdx = Math.min(24, m.journey?.open || 0);
+    const stIdx = Math.min(Duel.LAST, m.journey?.open || 0);
     const name = m.player?.name || t('playerDefault');
     const eqAvaSvg = m.shop?.equippedAvatar && window.V3Shop ? window.V3Shop.getAvatarSvg(m.shop.equippedAvatar) : null;
     const eqBg = m.shop?.equippedBackground && window.V3Shop ? window.V3Shop.getBgStyle(m.shop.equippedBackground) : null;
@@ -189,10 +189,10 @@
         '<div class="v3Sparks" aria-hidden="true">' + Array.from({ length: 8 }, (_, i) => '<i style="--i:' + i + '"></i>').join('') + '</div>' +
         '<div class="v3HeroTag"><small>' + esc((!isEn() && window.CDScript?.names?.[id] ? window.CDScript.names[id] + ' · ' : '') + heroTag(id)) + (m.owned?.includes(id) ? ' · ' + t('lv') + ' ' + heroLv(id) : '') + '</small><b>' + esc(heroName(id)) + '</b></div>' +
         heroX + tableHtml +
-        '<div class="v3StageCta"><span class="hmStage"><small>' + esc(isEn() ? 'Next stage' : '下一關') + '</small><b>' + stageStr + ' ' + esc(stageName) + '</b><i class="hmBar"><i style="width:' + Math.round((m.journey?.open || 0) / 25 * 100) + '%"></i></i></span>' +
+        '<div class="v3StageCta"><span class="hmStage"><small>' + esc(isEn() ? 'Next stage' : '下一關') + '</small><b>' + stageStr + ' ' + esc(stageName) + '</b><i class="hmBar"><i style="width:' + Math.round((m.journey?.open || 0) / Duel.stages.length * 100) + '%"></i></i></span>' +
           (free
             ? '<button type="button" class="v3Cta gold v3BattleBig" data-do="first">✦ ' + esc(t('freeFirst')) + '</button>'
-            : table && (m.journey?.open || 0) < 25 && !x?.pending ? '<button type="button" class="v3Cta gold v3BattleBig continueAdv hmNext" data-do="continueAdv"><span class="hmNextT"><small>' + esc(window.DuelStoryText?.loc(window.DuelStories?.[stIdx]?.hook) || (isEn() ? 'Continue the story' : '繼續調查')) + '</small><b>' + stageStr + ' ' + esc(stageName) + '</b></span></button>'
+            : table && !m.journey?.score?.[Duel.LAST] && !x?.pending ? '<button type="button" class="v3Cta gold v3BattleBig continueAdv hmNext" data-do="continueAdv"><span class="hmNextT"><small>' + esc(window.DuelStoryText?.loc(window.DuelStories?.[stIdx]?.hook) || (isEn() ? 'Continue the story' : '繼續調查')) + '</small><b>' + stageStr + ' ' + esc(stageName) + '</b></span></button>'
             : table ? '<button type="button" class="v3Cta gold v3BattleBig hmWager" data-v3h="wager">✦ ' + (x?.pending ? (isEn() ? 'Resume Duel' : '繼續對決') : (isEn() ? 'Relic Duel' : '遺物對決')) + ' <span class="v3CtaStam">⚖ ' + Math.max(0, 20 - (x?.plays || 0)) + '/20</span></button>'
             : '<button type="button" class="v3Cta gold v3BattleBig continueAdv" data-do="continueAdv">✦ ' + esc(battleLbl) + ' <span class="hmNb">· ' + stageStr + '</span> <span class="v3CtaStam">🌙 ' + st.cur + '/' + st.max + '</span></button>') +
         '</div>' +
@@ -485,7 +485,7 @@
     if (!V3.isModeUnlocked('boss')) { lockedModePanel('🐲 ' + t('worldBoss'), 'boss'); return; }
     panel(() => {
       const m = me(), open = m.journey?.open || 0;
-      const rows = [4, 9, 14, 19, 24].map((idx, ch) => {
+      const rows = [4, 9, 14, 19, 24, 29].map((idx, ch) => {
         const s = Duel.stages[idx], unlocked = idx <= open, cleared = !!m.journey?.score?.[idx];
         return '<div class="v3Item ' + (cleared ? 'claimed' : '') + '"><div class="v3ItemMain"><b>' + t('chapterN', { n: ch + 1 }) + ' · ' + esc(window.I18n ? I18n.stageName(idx, s.name) : s.name) + '</b><small>Lv.' + s.lv + (cleared ? ' · ' + t('cleared') : '') + '</small></div>' + (unlocked ? '<button type="button" class="v3Gold" data-v3legacy="mission:' + idx + '">⚔️ ' + t('worldBoss') + '</button>' : '<span class="v3Tag dim">🔒 ' + t('bossLocked') + '</span>') + '</div>';
       }).join('');
@@ -502,7 +502,7 @@
     if (window.V3StoryPlayer) { window.V3StoryPlayer.openArchive(); return; }
     panel(() => {
       const m = me();
-      const rows = [0, 1, 2, 3, 4].map((ch) => {
+      const rows = [0, 1, 2, 3, 4, 5].map((ch) => {
         const id = ch * 5;
         const canStart = !!window.StoryPlayer?.has?.(id, 'before');
         const won = !!m.journey?.score?.[ch * 5 + 4];

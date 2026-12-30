@@ -14,7 +14,7 @@ JS='''async()=>{
   if(a){const h=a.impacts[0];if(h&&!h.dodge&&u.pet!==6){out.intents++;const got=(h.amount||0)+(h.block||0),full=h.hp>0?shown+(a.intent.pack||0):null;
    if(full!=null&&got!==full)throw Error('intent '+full+' landed '+got+' stage '+R.room.quest)}}
   return R};
- for(let q=0;q<25;q++)for(let r=0;r<6;r++){me().stamina={cur:60,max:60,updatedAt:Date.now()};let R=await D({op:'start',mode:'quest',quest:q,cl:me().owned[(q*7+r*11)%50]}),n=0;
+ for(let q=0;q<30;q++)for(let r=0;r<6;r++){me().stamina={cur:60,max:60,updatedAt:Date.now()};let R=await D({op:'start',mode:'quest',quest:q,cl:me().owned[(q*7+r*11)%50]}),n=0;
   while(R.room.phase==='play'&&n++<400)R=await step(R);if(R.room.phase!=='over')throw Error('stuck '+q);out.reacts+=R.room.game.reactions||0;await D({op:'leave'})}
  for(let r=0;r<60;r++){await D({op:'wagerBoard'});const x=me().relics;x.plays=0;x.losses=0;x.pending=null;x.equip={};
   x.bag=['ring','badge','mask','crown'].map((id,i)=>({u:'t'+i,id}));x.board=[];x.taken=r%4;await D({op:'wagerBoard'});

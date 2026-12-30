@@ -168,7 +168,7 @@
     importApply: ['套用匯入', '应用导入', 'Apply Import', '読み込みを適用', '가져오기 적용'],
     importOk: ['存檔已匯入，即將重新載入', '存档已导入，即将重新加载', 'Save imported — reloading', '読み込み完了。再読み込みします', '가져오기 완료 — 다시 불러옵니다'],
     importBad: ['存檔格式不正確', '存档格式不正确', 'Invalid save file', 'セーブ形式が正しくありません', '저장 파일 형식이 잘못되었습니다'],
-    saveInfo: ['英雄 {h} 位 · 星石 {s} · 通關 {c}/25 · 存檔版本 v{v}', '英雄 {h} 位 · 星石 {s} · 通关 {c}/25 · 存档版本 v{v}', '{h} heroes · {s} Starstones · {c}/25 stages · save v{v}', 'キャラ{h}体 · 星石{s} · {c}/25クリア · セーブv{v}', '영웅 {h}명 · 성석 {s} · {c}/25 클리어 · 저장 v{v}'],
+    saveInfo: ['英雄 {h} 位 · 星石 {s} · 通關 {c}/30 · 存檔版本 v{v}', '英雄 {h} 位 · 星石 {s} · 通关 {c}/30 · 存档版本 v{v}', '{h} heroes · {s} Starstones · {c}/30 stages · save v{v}', 'キャラ{h}体 · 星石{s} · {c}/30クリア · セーブv{v}', '영웅 {h}명 · 성석 {s} · {c}/30 클리어 · 저장 v{v}'],
     account: ['帳號管理', '账号管理', 'Account', 'アカウント', '계정'],
     accountBody: ['目前為本機訪客存檔，不需註冊帳號。進度保存在此裝置（或平台雲端存檔）。', '目前为本地访客存档，无需注册账号。进度保存在此设备（或平台云存档）。', 'You are playing as a local guest — no account needed. Progress is stored on this device (or the platform cloud save).', 'ローカルゲストとしてプレイ中です。進行状況はこの端末（またはプラットフォームのクラウド）に保存されます。', '로컬 게스트로 플레이 중입니다. 진행 상황은 이 기기(또는 플랫폼 클라우드)에 저장됩니다.'],
     privacy: ['隱私權政策', '隐私政策', 'Privacy Policy', 'プライバシーポリシー', '개인정보 처리방침'],

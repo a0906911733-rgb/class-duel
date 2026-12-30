@@ -64,12 +64,13 @@ const stg=r=>r.stageData||Duel.stages[r.quest];
 const sName=s=>s.wager?s.name:window.I18n?I18n.stageName(s.index,s.name):s.name;
 const sArea=s=>s.wager?T('遺物對決','Relic Duel'):s.weekly?T('每週首領','Weekly Boss'):window.I18n?I18n.areaName(s.ch,s.area):s.area;
 const sTip=s=>window.I18n?I18n.stageTip(s.index,s.tip):s.tip;
-const CHAPTER_ECHO_EN=['The hum fades from the glade. Beneath the first Mooncore lies a royal serial—and a whisper: "Do not return this to the throne."','The ice gives up a frozen banner: "By order of the throne: recover." The last expedition never came home.','A scorched ledger surfaces in the forge: "Summoning Roll · Third." Which attempt are we?','Ten lost seconds rise from the broken web: a crowned figure atop the spire, and a light rising from below.','The dragon’s last whisper: "You are not the first to carry the shards back." The five Mooncores point south, to the royal spire.'];
+const CHAPTER_ECHO_EN=['The hum fades from the glade. Beneath the first Mooncore lies a royal serial—and a whisper: "Do not return this to the throne."','The ice gives up a frozen banner: "By order of the throne: recover." The last expedition never came home.','A scorched ledger surfaces in the forge: "Summoning Roll · Third." Which attempt are we?','Ten lost seconds rise from the broken web: a crowned figure atop the spire, and a light rising from below.','The dragon’s last whisper: "You are not the first to carry the shards back." The five Mooncores point south, to the royal spire.','Only an empty suit of armor sits on the throne. For three years the orders came from a voice that had learned to sound like the king. Its threads run down beneath the tower.'];
 const storyLoc=v=>window.DuelStoryText?DuelStoryText.loc(v):v;
 const pName=i=>window.I18n?I18n.petName(i,pets[i][0]):pets[i][0];
 
 function monsterPic(s){
  if(s.wager)return `<div class="art monster rivalArt">${window.V3Heroes.bustHtml(s.hero,'rivalImg')}</div>`;
+ if(s.ch===5)return `<div class="art monster six" style="--k:${s.k*25}%"></div>`; // chapter 6 has its own sheet
  if(s.boss)return pic(Duel.monsters[s.ch]);
  const k=4*s.ch+s.k;
  return `<div class="art monster" style="--px:${k%5*25}%;--py:${Math.floor(k/5)*100/3}%"></div>`
@@ -80,10 +81,10 @@ function mapBook(ch=Math.floor(S.me.journey.open/5)){
  const a=S.me.journey,s=Duel.stages[ch*5+4],c=C[sel];
  dialog(T('月輝大陸','Moonlit Realm'),`<div class="mapHero" style="--a:${Duel.colors[Duel.wheel.indexOf(s.el)]}">
  <div><small>${T('第 '+(ch+1)+' 章','Ch. '+(ch+1))} · Lv.${Duel.stages[ch*5].lv}–${Duel.stages[ch*5+4].lv}</small><h2>${sArea(s)}</h2>
- <b>${badge(s.el)} ${T('弱點','Weak')} ${badge(Duel.weak(s.el))}${ch===4?' → '+badge('光'):''}</b>
- <small>${cName(sel)} Lv.${lvl(sel)} · ${edgeHint(c.el,s.el)}</small>${lvWarn(sel,Duel.stages[Math.min(24,S.me.journey.open||0)].ch===s.ch?Duel.stages[Math.min(24,S.me.journey.open||0)]:s)}</div>
+ <b>${badge(s.el)} ${T('弱點','Weak')} ${badge(Duel.weak(s.el))}${ch>=4?' → '+badge('光'):''}</b>
+ <small>${cName(sel)} Lv.${lvl(sel)} · ${edgeHint(c.el,s.el)}</small>${lvWarn(sel,Duel.stages[Math.min(Duel.LAST,S.me.journey.open||0)].ch===s.ch?Duel.stages[Math.min(Duel.LAST,S.me.journey.open||0)]:s)}</div>
  <div class="atlas">${monsterPic(s)}</div></div>
- <nav class="chapter">${Duel.chapters.map((_,i)=>btn('chapter:'+i,T('第'+'一二三四五'[i]+'章','Ch.'+(i+1)),ch===i?'active':'')).join('')}</nav>
+ <nav class="chapter">${Duel.chapters.map((_,i)=>btn('chapter:'+i,T('第'+'一二三四五六'[i]+'章','Ch.'+(i+1)),ch===i?'active':'')).join('')}</nav>
  <div class="trail">${Duel.stages.slice(ch*5,ch*5+5).map(t=>{
  const id=t.index,locked=id>a.open;
  return btn('mission:'+id,`<div class="portrait">${monsterPic(t)}</div><span><small>${numStage(t)} ${t.boss?T('首領 ','Boss '):''}Lv.${t.lv}</small><b>${sName(t)}</b></span>${stars(a.score[id])}${window.Stamina?Stamina.nodeBadge(id):''}${icon(locked?'lock':'arrow',17)}`,'pathNode '+(id===a.open?'current':'')+(t.boss?' boss':''),locked?`disabled data-why="${T('通過前一關後解鎖','Clear previous stage to unlock')}"`:'')
@@ -95,11 +96,11 @@ function mapBook(ch=Math.floor(S.me.journey.open/5)){
 
 function chapterShelf(){
  const cleared=Duel.stages.filter(s=>S.me.journey.score[s.index]).length;
- return btn('journal',icon('book',19)+T(' 調查筆記',' Investigation journal')+' · '+cleared+' / 25','wide')
+ return btn('journal',icon('book',19)+T(' 調查筆記',' Investigation journal')+' · '+cleared+' / '+Duel.stages.length,'wide')
 }
 function journal(page){
  const {open,score}=S.me.journey;
- const ch=Number.isInteger(page)&&page>=0&&page<5?page:Math.min(4,Math.floor(open/5));
+ const ch=Number.isInteger(page)&&page>=0&&page<6?page:Math.min(5,Math.floor(open/5));
  const boss=ch*5+4;
  const pages=Duel.stages.slice(ch*5,boss+1);
  const next=pages.find(s=>!score[s.index]);
@@ -149,9 +150,9 @@ function mission(n){
  const s=Duel.stages[n],a=S.me.journey,c=C[sel],pet=S.me.load[sel]?.pet;
  dialog(numStage(s)+' '+sName(s),`<div class="mapHero">
  <div><small>${sArea(s)} · ${T('推薦','Rec.')} Lv.${s.lv}</small><h2>${badge(s.el)} ${s.hp} HP</h2>
- <b>${T('弱點','Weak')} ${badge(Duel.weak(s.el))} ${n===24?'→ '+badge('光'):''} ${stars(a.score[n])}</b><small>${s.boss?T('首領 · ','Boss · ')+(window.I18n?I18n.moveName(s.moves[2]):s.moves[2])+' '+s.moves[3]+T(' 傷害',' DMG'):T('一般魔物','Monster')}</small></div>
+ <b>${T('弱點','Weak')} ${badge(Duel.weak(s.el))} ${n===24||n===29?'→ '+badge('光'):''} ${stars(a.score[n])}</b><small>${s.boss?T('首領 · ','Boss · ')+(window.I18n?I18n.moveName(s.moves[2]):s.moves[2])+' '+s.moves[3]+T(' 傷害',' DMG'):T('一般魔物','Monster')}</small></div>
  <div class="atlas">${monsterPic(s)}</div></div>
- <p>${sTip(s)}${s.boss?T('。半血以下進入第二階段。','. Enters Phase 2 below 50% HP.'):''}${s.ch?T('第 12 輪起每輪攻擊 +2。',' Enrages (+2 ATK/turn) from Turn 12.'):''}</p>
+ <p>${sTip(s)}${s.boss?T('。半血以下進入第二階段。','. Enters Phase 2 below 50% HP.'):''}${s.ch?T((s.boss?'':'。')+'第 12 輪起每輪攻擊 +2。',(s.boss?'':'.')+' Enrages (+2 ATK/turn) from Turn 12.'):''}</p>
  <div class="loadInfo"><div>${badge(c.el)} ${cName(sel)} Lv.${lvl(sel)} · ${edgeHint(c.el,s.el)} </div><div>${pet>=0?pName(pet)+' Lv.'+S.me.pets[pet]+' '+(Duel.link(sel,pet)>=0?(window.I18n?I18n.bondName(Duel.link(sel,pet),Duel.bonds[Duel.link(sel,pet)][2]):Duel.bonds[Duel.link(sel,pet)][2]):''):T('未攜帶寵物','No Pet Equipped')}</div></div>
  <p>★ ${T('過關','Clear')} · ★ ${T('10 輪內','≤10 Turns')} · ★ ${T('半血以上','≥50% HP')} · ${a.score[n]?T('已首通','First Clear Claimed'):T('首通 +'+StarGain.stageFirst+' 星石','First Clear: +'+StarGain.stageFirst+' Starstones')+(s.boss?T('，取得'+pName(s.egg)+'蛋',' + '+pName(s.egg)+' Egg'):'')}</p>
  ${lvWarn(sel,s)?`<div class="lvWarn">${lvWarn(sel,s)}${btn('lvup:'+sel,T('先去升級','Level Up First'),'')}</div>`:''}
@@ -179,7 +180,7 @@ function scene(n){
 function world(){
  dialog(T('月輝王都','Moonlit Kingdom'),`<h3>${T('誰打碎了月亮？','Who Broke the Moon?')}</h3><p>${T('千年來，聖月鎮壓著深淵。直到那一夜，一道光從王城尖塔直刺蒼穹，聖月裂成五枚月核，墜落在五片大地。','For a thousand years, the Pale Moon sealed the Abyss. One night a beam tore upward from the royal spire, shattering it into five Mooncores that fell across five realms.')}</p>
  <p>${T('全城都忘了那十秒發生了什麼。宮廷以星石召喚異界英雄，命你回收碎片、重鑄封印——可碎片上的殘響，似乎在警告你別這麼做。','Everyone in the capital forgot those ten seconds. The court summoned heroes from beyond with Starstones and ordered the shards recovered—yet the echoes within them seem to warn against it.')}</p>
- <h3>${T('探索 5 大章節 · 25 道關卡','5 Chapters · 25 Stages')}</h3><p>${T('善用屬性相剋、技能欄位與隨行夥伴羈絆，收集星石與全圖鑑英雄！','Master elemental counters, skill slots, and pet bonds to conquer all 25 stages!')}</p>
+ <h3>${T('探索 6 大章節 · 30 道關卡','6 Chapters · 30 Stages')}</h3><p>${T('善用屬性相剋、技能欄位與隨行夥伴羈絆，收集星石與全圖鑑英雄！','Master elemental counters, skill slots, and pet bonds to conquer all 25 stages!')}</p>
  ${btn('close',T('我知道了','Got It'),'gold')}`)
 }
 
@@ -348,15 +349,15 @@ function questEnd(r,s){
  ${a?.mark||a?.title||a?.egg?`<p>${[a.mark,a.title,a.egg?T('寵物蛋 · ','Pet Egg: ')+a.egg:''].filter(Boolean).join(' · ')}</p>`:''}
  ${a?.ore?`<p class="stoneDrop"><span><img src="ui/ore.svg?v=1" alt="">${T('鍛造礦石','Weapon Ore')} +${a.ore}</span>${a.core?`<span><img src="ui/core.svg?v=1" alt="">${T('星鑄核心','Weapon Core')} +${a.core}</span>`:''}</p>`:''}
  ${a?.relic?`<p class="relicDrop">${Wager.chip(a.relic)}</p>`:''}
- ${w&&r.quest<24?`<div class="fx-next"><div class="portrait">${monsterPic(Duel.stages[r.quest+1])}</div><b>${T('下一關 ','Next: ')}${sName(Duel.stages[r.quest+1])}</b></div>`:''}
+ ${w&&r.quest<Duel.LAST?`<div class="fx-next"><div class="portrait">${monsterPic(Duel.stages[r.quest+1])}</div><b>${T('下一關 ','Next: ')}${sName(Duel.stages[r.quest+1])}</b></div>`:''}
  ${!w&&g.reason!=='主動認輸'?`<div class="fx-tip tactic">${lossReason(s,g,c)}</div>${lvl(c)<s.lv?btn('lvup:'+c,T('去升級（現在 Lv.'+lvl(c)+'）','Level Up (now Lv.'+lvl(c)+')'),'gold'):''}`:''}
  ${canDouble?btn('adDoubleStars','<span class="adTag">AD</span>'+T('看廣告星石 ×2','Watch Ad: 2x Starstones'),'adBtn wide'):''}
  ${canRevive?btn('adRevive','<span class="adTag">AD</span>'+T('看廣告復活續戰 (50% HP)','Watch Ad: Revive (50% HP)'),'adBtn wide'):''}
  ${storyResult(r)}
  ${w&&s.boss?btn('memory:'+r.quest,'☾ '+T('月之記憶','Moon Memory'),'wide'):''}
  ${meet?`<p class="meetLine">${T('有人看見月光，朝你走來了。','Someone saw the moonlight and is walking your way.')}</p>`+btn('first',T('看看是誰（免費召喚）','See Who It Is (Free Summon)'),'gold'):''}
- ${w&&!meet&&s.index<24?btn('next',T('前往下一關','Next Stage'),'gold'):''}
- ${btn('again',w?T('再戰一局','Play Again'):T('再試一次','Try Again'),(w?s.index<24:lvl(c)<s.lv)?'wide':'gold')}
+ ${w&&!meet&&s.index<Duel.LAST?btn('next',T('前往下一關','Next Stage'),'gold'):''}
+ ${btn('again',w?T('再戰一局','Play Again'):T('再試一次','Try Again'),(w?s.index<Duel.LAST:lvl(c)<s.lv)?'wide':'gold')}
  <div class="two">${btn('log',T('戰報','Log'))}${btn('leave',T('返回選角','Lobby'))}</div></div></div>`
 }
 function adventureAction(a,n){

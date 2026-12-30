@@ -97,7 +97,7 @@ async function act(op,body={},quiet=false){
   if(S.note)notify(S.note);
   if(S.out){const items=S.out;FX.onSummon(items,snapshot,()=>reveal(items))}
   if(op==='leave'&&body.next){
-    if(oldRoom?.quest!=null)mission(Math.min(24,oldRoom.quest+1));else classic()
+    if(oldRoom?.quest!=null)mission(Math.min(Duel.LAST,oldRoom.quest+1));else classic()
   }
  }catch(e){
   if(drawing)FX.abort();
@@ -213,7 +213,7 @@ function selection(second=false){
  return `<main class="pick">
  <div class="heading"><i></i><h1>${caption}</h1><i></i></div>
  <nav class="modes">${second?btn('leave',T('取消對局','Cancel')):type.map(m=>btn('mode:'+m,icon({hunt:'fire',bot:'bot',local:'people',room:'net'}[m])+modeLabel(m),mode===m?'active':'','aria-pressed="'+(mode===m)+'"')).join('')}</nav>
- ${!second&&!free&&mode==='hunt'?(()=>{const stIdx=Math.min(24,u.journey?.open||0),st=Duel.stages[stIdx];return btn('continueAdv',`<span class="ctaBadge">${T('快速開戰','QUICK PLAY')}</span><strong>${T('繼續冒險 · ','Continue · ')}${numStage(st)} ${sName(st)}</strong>${icon('arrow',18)}`,'continueCta');})():''}
+ ${!second&&!free&&mode==='hunt'?(()=>{const stIdx=Math.min(Duel.LAST,u.journey?.open||0),st=Duel.stages[stIdx];return btn('continueAdv',`<span class="ctaBadge">${T('快速開戰','QUICK PLAY')}</span><strong>${T('繼續冒險 · ','Continue · ')}${numStage(st)} ${sName(st)}</strong>${icon('arrow',18)}`,'continueCta');})():''}
  <div class="catalogue">${!second&&u.owned.length?btn('filter',only?T('全部職業','All Heroes'):T('我的職業','My Heroes'),'plain'):''}<span>${T('已收集 ','Owned ')}${u.owned.length} / ${Duel.roster.length}</span>
  ${pages>1?Array.from({length:pages},(_,i)=>btn('page:'+i,(i+1)+'',rosterPage===i?'active':'','aria-label="Page '+(i+1)+'"')).join(''):''}</div>
  <div class="layout"><section class="roster ${ids.length<5?'few':''}">${ids.map(i=>btn('hero:'+i,pic(i,second?0:u.load[i]?.skin)+
@@ -226,7 +226,7 @@ function selection(second=false){
  <div class="rows">${deck(c)}</div>
  ${!second&&has?btn('equip',icon('gear',17)+T('養成與配裝','Upgrades & Gear')+' <span>'+(loadout.pet>=0?pName(loadout.pet):'')+'</span>','equip'):!second?'<div class="drawInfo">'+(free?T('免費首抽 · 必得 SR 英雄','Free First Summon · Guaranteed SR Hero'):T('未解鎖 · 抽取後出戰','Locked · Summon to play'))+'</div>':''}
  <div class="bottom">
- ${free?'<div class="hint">'+T('首抽必得一位 SR 英雄','Guaranteed SR hero on first draw')+'</div>':second?'':mode==='hunt'?'<div class="hint">'+T('已通關 ','Cleared ')+Object.keys(u.journey.score).length+' / 25<br>'+T('單人・結伴討伐','Solo & AI Ally')+'</div>':`<div class="rank">${btn('rank:0',T('休閒','Casual'),rank?'':'active')}${btn('rank:2',T('公平','Fair'),rank===2?'active':'')}${btn('rank:1',T('排位','Ranked'),rank===1?'active':'')}</div>`}
+ ${free?'<div class="hint">'+T('首抽必得一位 SR 英雄','Guaranteed SR hero on first draw')+'</div>':second?'':mode==='hunt'?'<div class="hint">'+T('已通關 ','Cleared ')+Object.keys(u.journey.score).length+' / '+Duel.stages.length+'<br>'+T('單人・結伴討伐','Solo & AI Ally')+'</div>':`<div class="rank">${btn('rank:0',T('休閒','Casual'),rank?'':'active')}${btn('rank:2',T('公平','Fair'),rank===2?'active':'')}${btn('rank:1',T('排位','Ranked'),rank===1?'active':'')}</div>`}
  ${btn(button,icon(free||!has?'star':'sword',22)+label,'gold')}</div></aside></div>
  ${!second&&!free&&mode==='hunt'&&window.StoryPlayer?chapterShelf():''}
  <footer>${free?T('35 個一般職業 ◆ 遊玩取得星石','35 Heroes ◆ Earn Starstones in Battle'):isRank===2?T('公平對戰 ◆ 只用基本牌組','Fair Mode ◆ Base decks only'):isRank?T('排位規則 ◆ 平衡上限','Ranked ◆ Capped upgrades'):mode==='hunt'?T('討伐怪物賺取經驗和星石 · 每日首勝經驗加倍','Hunt monsters for XP & Starstones · Daily First Win 2x XP'):(lv>1||(loadout.skill?.length||0)>0||loadout.pet>=0)?T('休閒對戰 ◆ 套用英雄養成','Casual ◆ Hero upgrades active'):T('休閒對戰 ◆ 自由練習','Casual Match ◆ Free practice')}${!second&&!free?' · <span style="white-space:nowrap">'+u.wins+T(' 勝 / ','W / ')+u.played+T(' 場',' Games')+'</span>':''}</footer></main>`;
@@ -455,7 +455,7 @@ async function handle(a,x){
     break;
   }
   case 'continueAdv':{
-    const stIdx=Math.min(24,S.me.journey?.open||0);
+    const stIdx=Math.min(Duel.LAST,S.me.journey?.open||0);
     const heroId=S.me.owned.includes(sel)?sel:(S.me.owned[0]??0);
     sel=heroId;
     const start=()=>act('start',{mode:'quest',quest:stIdx,cl:heroId});

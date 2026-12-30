@@ -159,7 +159,8 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
     ['frost','#9aefff','#21458a','最後一封信，停在沒有人走過的雪線。','要過雪線，就跟上我的腳步。'],
     ['forge','#ffb052','#882d1d','熄滅的鍛爐深處，還有兩聲不同的心跳。','兩個人都鬆了手，誰來接住這把劍？'],
     ['silk','#d99aff','#49276c','一根銀絲穿過黑暗，牽著沒織完的星空。','拆了十七次的夢，還要再拆一次嗎？'],
-    ['summit','#ff9781','#8f233b','王都最後的守望者，在雲層上方等你。','我曾發誓要保護的城，還在嗎？']
+    ['summit','#ff9781','#8f233b','王都最後的守望者，在雲層上方等你。','我曾發誓要保護的城，還在嗎？'],
+    ['capital','#ffd98a','#3b2a63','街上一個人都沒有，每扇窗後面卻都有聲音。','王冠還在，戴王冠的人呢？']
   ];
   function borderArt(ch){
     const shapes=[
@@ -184,7 +185,10 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
        <path d="M175 330L355 208L476 367L392 304L363 282L355 250L324 275L303 268Z" fill="#fc8b63"/>
        <path d="M0 245L80 114L116 156L97 192L153 195L100 225L144 343L207 381L226 423L151 412L316 681H0Z"/>
        <path d="M148 326Q274 244 331 157Q279 199 211 189L239 160L184 162L196 133L76 108L131 147L74 180Z"/>
-       <path d="M150 363L67 394L116 471L52 565" fill="none" stroke="#ea6641" stroke-width="5"/>`
+       <path d="M150 363L67 394L116 471L52 565" fill="none" stroke="#ea6641" stroke-width="5"/>`,
+      `<path d="M0 700V300H40V230L62 176L84 230V330H120V250H150V150L176 60L202 150V280H240V350H262V240L284 190L306 240V400H350V470H380V380L400 340L420 380V520H480V610H560V700Z"/>
+       <g fill="#ffd98a"><path d="M56 262h12v22h-12zM168 176h16v28h-16zM168 232h16v28h-16zM278 262h12v22h-12zM394 402h12v20h-12z"/></g>
+       <path d="M176 60V0M62 176V0M284 190V0" stroke="#ff5470" stroke-width="2"/>`
     ];
     return `<svg viewBox="0 0 1200 760" aria-hidden="true" preserveAspectRatio="none">
       <defs><g id="cliffs" fill="#061221">${shapes[ch]}</g></defs>
@@ -225,8 +229,8 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
     const isEn=window.I18n?.isEn();
     const area=isEn?I18n.areaName(s.ch,s.area):s.area;
     const sNm=isEn?I18n.stageName(s.index,s.name):s.name;
-    const subEn=['A Mooncore fell into the windless glade. A royal seal hums below.','Cold winds sweep the frozen trail.','Embers glow beneath the ash mines.','Silent webs hang deep in the cavern.','Ancient flames crown the dragon peak.'];
-    const el=intro=add('fx-entrance'+(boss?' isBoss':''),`<div><small>✦ ${boss?area+(isEn?' · BOSS':' · 首領降臨'):(isEn?'Chapter '+(s.ch+1):'第'+'一二三四五'[s.ch]+'章')} ✦</small>
+    const subEn=['A Mooncore fell into the windless glade. A royal seal hums below.','Cold winds sweep the frozen trail.','Embers glow beneath the ash mines.','Silent webs hang deep in the cavern.','Ancient flames crown the dragon peak.','The streets are empty, yet every window whispers.'];
+    const el=intro=add('fx-entrance'+(boss?' isBoss':''),`<div><small>✦ ${boss?area+(isEn?' · BOSS':' · 首領降臨'):(isEn?'Chapter '+(s.ch+1):'第'+'一二三四五六'[s.ch]+'章')} ✦</small>
       <strong>${boss?sNm:area}</strong><p>${isEn?subEn[s.ch]:land[boss?4:3]}</p></div>`);
     el.style.setProperty('--aura',land[1]);
     const time=r.game.online?1130:boss?2030:1700;

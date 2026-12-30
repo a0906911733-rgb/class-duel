@@ -149,7 +149,10 @@ const chapters=[
  '斷裂的蛛網升起被奪走的十秒：尖塔上戴冠的身影，以及一道自下方升起的光。'],
  ['龍焰之巔','火','火蜥蜴 龍人兵 熔岩鷹 龍之守衛 赤焰古龍',[43,47,51,56,90],
  ['半血以下攻擊 +2','開場護甲 5','每三輪俯衝 +4','每兩輪護甲 +3','火轉暗，弱點水轉光。絕望之焰每輪削減 1 護甲上限'],['龍爪','絕望之焰','烈焰吐息',18],7,'月輝守護者',
- '古龍最後的低語：「你們不是第一次把碎片送回去。」五枚月核同時亮起，指向南方的王城尖塔。']
+ '古龍最後的低語：「你們不是第一次把碎片送回去。」五枚月核同時亮起，指向南方的王城尖塔。'],
+ ['無聲王城','光','回聲竊影 占位人偶 租來的影子 吞帳石衛 無面之王',[60,64,68,72,110],
+ ['每三輪迷惑一張手牌，那張暫時不能出','開場護甲 8，每兩輪再補護甲','每輪偷走 3 生命','每三輪護甲增加，並削弱你 2','奇數輪讓你傷害最高的牌 −2。半血以下換成暗屬性，每三輪再迷惑一張手牌'],['學舌','假聲連擊','第十三聲鐘',20],2,'識聲之人',
+ '王座上只剩一副空盔甲。這三年下命令的，是一段學國王說話的聲音。絲線往下，伸進塔底。']
 ];
 // Solo encounter stats: HP, base hit, optional fourth-round finisher.
 // Keep the original co-op health and special attack values.
@@ -158,10 +161,11 @@ const soloStats=[
  [170,6], [191,6.5], [170,8], [183,8], [230,9,15],
  [244,9.5], [247,10], [245,14.5], [270,14], [306,16,26],
  [349,16], [379,20.5], [401,19.5], [433,23], [539,27,44],
- [533,21.5], [599,26.5], [576,35], [617,32], [754,41,68]
+ [533,21.5], [599,26.5], [576,35], [617,32], [754,41,68],
+ [700,35], [720,37], [760,39], [780,40], [840,42,69]
 ];
 // Recommended level per stage. Chapters 2-5 expect a hero who has been trained along the way.
-const stageLv=[1,1,2,2,3, 5,6,7,8,10, 12,14,16,18,20, 23,26,29,32,35, 39,43,47,51,56];
+const stageLv=[1,1,2,2,3, 5,6,7,8,10, 12,14,16,18,20, 23,26,29,32,35, 39,43,47,51,56, 57,58,59,60,60];
 const stages=chapters.flatMap(([area,el,names,hps,tips,moves,egg,title,scene],ch)=>names.split(' ').map((name,k)=>({
  name,ch,k,area,el,hp:soloStats[5*ch+k][0],attack:soloStats[5*ch+k][1],
  partyHp:ch?Math.round(soloStats[5*ch+k][0]*1.6):Math.round(hps[k]*1.7),partyBig:ch?Math.round((soloStats[5*ch+k][2]??moves[3])*.8):moves[3],tip:tips[k],
@@ -367,6 +371,6 @@ function project(g,i,visible=true){
     skin:p.kit.skin||0,h:j===i&&visible?[...p.h]:[],count:p.h.length,left:p.dk.length,turns:p.turns,
     statuses:[p.reflect?'反彈 '+p.reflect:'',p.turret?'砲台 '+p.turret:'',p.skip?'暫停一回':''].filter(Boolean)}))};
 }
-return {C,K,cardCost,visualCue,stages,chapters,link,bonds,wheel,colors,strong,weak,apply,log,add,tune,roster,monsters,extra,hooks,strategy,pets,tiers,mix,draw,protectOpeningHand,setup,startMatch,beginTurn,playCard,finish,bot,project};
+return {C,K,cardCost,visualCue,LAST:stages.length-1,stages,chapters,link,bonds,wheel,colors,strong,weak,apply,log,add,tune,roster,monsters,extra,hooks,strategy,pets,tiers,mix,draw,protectOpeningHand,setup,startMatch,beginTurn,playCard,finish,bot,project};
 })();
 if(typeof module!=='undefined')module.exports=Duel;
