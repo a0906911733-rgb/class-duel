@@ -61,3 +61,9 @@ Codex 和 Claude 共用。做完一步就打勾，並在底下寫一行：做了
 - [x] 延續第一章，補上 2-1 至 5-5 中英文戰前與戰後故事、五段首領記憶與半血台詞。沿用五枚月核的戰役設定，100 章細綱未接入。檔案為 story.js、story-view.js、story.css、regions.webp、traveler.webp。
 - [x] 從動畫回顧及地圖進入調查筆記。使用原有通關紀錄，加入結伴劇情、污染與淨化光效。檔案為 adventure.js、v3-story-player.js、index.html。
 - 檢查方式為 python3 tests/memories.py results/memories 及 python3 tests/guide.py results/guide，可用 CHROMIUM 指定瀏覽器。另用 tests/battle-show.py 對照第一章分支。筆記測試使用模擬通關資料。
+
+## 商業化審查與設計文件（Claude）
+- [x] 審查 `main`（ebb9662）與試玩版（24dff0b），整理成 `docs/commercial/` 七份文件：總覽、審查、商業化、留存、介面與美術、劇情、Codex 開發文件。沒有改遊戲程式。
+- 檢查方式：從 `docs/commercial/00-總覽.md` 開始讀，連結與圖片可在 GitHub 直接開啟。
+- [ ] 老闆決定 D1 至 D6（見總覽）。
+- [ ] Codex：C00 合併兩個版本，之後依 `docs/commercial/06-Codex開發文件.md` 的順序執行。
