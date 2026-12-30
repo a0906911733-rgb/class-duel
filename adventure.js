@@ -81,7 +81,7 @@ function mapBook(ch=Math.floor(S.me.journey.open/5)){
  dialog(T('月輝大陸','Moonlit Realm'),`<div class="mapHero" style="--a:${Duel.colors[Duel.wheel.indexOf(s.el)]}">
  <div><small>${T('第 '+(ch+1)+' 章','Ch. '+(ch+1))} · Lv.${Duel.stages[ch*5].lv}–${Duel.stages[ch*5+4].lv}</small><h2>${sArea(s)}</h2>
  <b>${badge(s.el)} ${T('弱點','Weak')} ${badge(Duel.weak(s.el))}${ch===4?' → '+badge('光'):''}</b>
- <small>${cName(sel)} Lv.${lvl(sel)} · ${edgeHint(c.el,s.el)}</small></div>
+ <small>${cName(sel)} Lv.${lvl(sel)} · ${edgeHint(c.el,s.el)}</small>${lvWarn(sel,Duel.stages[Math.min(24,S.me.journey.open||0)].ch===s.ch?Duel.stages[Math.min(24,S.me.journey.open||0)]:s)}</div>
  <div class="atlas">${monsterPic(s)}</div></div>
  <nav class="chapter">${Duel.chapters.map((_,i)=>btn('chapter:'+i,T('第'+'一二三四五'[i]+'章','Ch.'+(i+1)),ch===i?'active':'')).join('')}</nav>
  <div class="trail">${Duel.stages.slice(ch*5,ch*5+5).map(t=>{
@@ -129,6 +129,11 @@ function storyResult(r){
  return r.mode==='quest'&&r.game.won&&r.game.p.length===1&&window.StoryPlayer?.has(r.quest,'after')?
    btn('epilogue:'+r.quest,icon('book',17)+T('戰後劇情','Epilogue'),'storyCoda'):''
 }
+// Stages 1-1 to 1-3 are gentle, so the warning starts once the gap really matters.
+function lvWarn(c,s){
+ const gap=s.lv-lvl(c);
+ return gap>=3?`<b class="lvGap">⚠ ${T('等級太低：建議 Lv.'+s.lv+'，現在 Lv.'+lvl(c),'Too low: Lv.'+s.lv+' advised, now Lv.'+lvl(c))}</b>`:'';
+}
 function mission(n){
  const s=Duel.stages[n],a=S.me.journey,c=C[sel],pet=S.me.load[sel]?.pet;
  dialog(numStage(s)+' '+sName(s),`<div class="mapHero">
@@ -138,6 +143,7 @@ function mission(n){
  <p>${sTip(s)}${s.boss?T('。半血以下進入第二階段。','. Enters Phase 2 below 50% HP.'):''}${s.ch?T('第 12 輪起每輪攻擊 +2。',' Enrages (+2 ATK/turn) from Turn 12.'):''}</p>
  <div class="loadInfo"><div>${badge(c.el)} ${cName(sel)} Lv.${lvl(sel)} · ${edgeHint(c.el,s.el)} </div><div>${pet>=0?pName(pet)+' Lv.'+S.me.pets[pet]+' '+(Duel.link(sel,pet)>=0?(window.I18n?I18n.bondName(Duel.link(sel,pet),Duel.bonds[Duel.link(sel,pet)][2]):Duel.bonds[Duel.link(sel,pet)][2]):''):T('未攜帶寵物','No Pet Equipped')}</div></div>
  <p>★ ${T('過關','Clear')} · ★ ${T('10 輪內','≤10 Turns')} · ★ ${T('半血以上','≥50% HP')} · ${a.score[n]?T('已首通','First Clear Claimed'):T('首通 +'+StarGain.stageFirst+' 星石','First Clear: +'+StarGain.stageFirst+' Starstones')+(s.boss?T('，取得'+pName(s.egg)+'蛋',' + '+pName(s.egg)+' Egg'):'')}</p>
+ ${lvWarn(sel,s)?`<div class="lvWarn">${lvWarn(sel,s)}${btn('lvup:'+sel,T('先去升級','Level Up First'),'')}</div>`:''}
  ${storyIndex(n)}
  ${window.Stamina?Stamina.missionLine(n):''}
  ${btn('solo:'+n,icon('sword')+T('單人討伐','Solo Hunt'),'gold')}
@@ -283,7 +289,7 @@ function retryTip(s,g,c){
  const eEl=window.I18n?I18n.el(e.el):e.el;
  const edge=Duel.strong(C[c].el,e.el);
  if(window.I18n?.isEn()){
-   const elTip=!edge&&wkRaw?`Try a ${wk} hero for +1 bonus damage against ${eEl} monsters. `:'';
+   const elTip=!edge&&wkRaw?`A ${wk} hero hits ${eEl} monsters harder. `:'';
    if(s.index===0)return 'Defeat Tip: Build Armor or Buff before heavy enemy hits, then counter-strike — or upgrade your hero and try again!';
    if(s.index===1)return elTip+'Vine Sprite drains HP every 2nd turn. Raise a shield on even turns to block the drain.';
    if(s.index===2)return elTip+'Slimes heal on Turns 3 & 6. Chain buff + attack cards to burst them down.';
@@ -292,7 +298,7 @@ function retryTip(s,g,c){
    if(s.index===5)return elTip+'Snow Fox dodges the first hit — spend a small attack first, then strike hard.';
    return elTip+(s.boss?('Boss casts '+I18n.moveName(s.moves[2])+' every 4 turns — save a shield or dodge when you see the warning intent!'):'Watch the enemy intent — raise a shield before heavy attacks.');
  }
- const elTip=!edge&&wkRaw?`試試用${wk}屬性英雄，對${e.el}屬性魔物多 +1 傷害。`:'';
+ const elTip=!edge&&wkRaw?`換${wk}屬性英雄，打${e.el}屬性魔物比較痛。`:'';
  const tips=[
    `戰敗提示：面對敵人攻擊前先舉盾或強化，再反擊輸出，或先強化英雄後再試一次！`,
    elTip+'藤蔓精每兩輪吸血一次，偶數輪先舉盾擋住傷害，牠就吸不到血。',
@@ -305,6 +311,14 @@ function retryTip(s,g,c){
  return elTip+(s.boss?`每 4 輪會使出「${s.moves[2]}」，看到高傷意圖時先舉盾或閃避再攻擊。`:'看到敵人高傷意圖時，先舉盾再攻擊。');
 }
 
+// Say the biggest reason first: level, then element, then wind-ups.
+function lossReason(s,g,c){
+ const gap=s.lv-lvl(c);
+ if(gap>=2)return T('輸在等級：這關建議 Lv.'+s.lv+'，你是 Lv.'+lvl(c)+'。升幾級再來會好打很多。','Your level was the problem: Lv.'+s.lv+' is advised and you are Lv.'+lvl(c)+'. A few levels will make a big difference.');
+ if(Duel.strong(s.el,C[c].el))return T('輸在屬性：'+s.el+'剋'+C[c].el+'。換一個沒被剋的英雄試試。','Your element was the problem. Try a hero this monster is not strong against.');
+ if(s.ch>0&&g.t>3)return T('重點是蓄力：牠每 3 輪會放大招。先留一張牌引爆元素反應，就能打斷，傷害少六成。','Watch the wind-up: every third turn it hits hard. Save a card to set off a reaction and it loses 60% of its damage.');
+ return retryTip(s,g,c);
+}
 function questEnd(r,s){
  if(r.wager)return Wager.endHtml(r,s);
  const g=r.game,a=r.reward,w=g.won,c=g.p[r.mine].cl;
@@ -320,18 +334,19 @@ function questEnd(r,s){
  ${a?.mark||a?.title||a?.egg?`<p>${[a.mark,a.title,a.egg?T('寵物蛋 · ','Pet Egg: ')+a.egg:''].filter(Boolean).join(' · ')}</p>`:''}
  ${a?.relic?`<p class="relicDrop">${Wager.chip(a.relic)}</p>`:''}
  ${w&&r.quest<24?`<div class="fx-next"><div class="portrait">${monsterPic(Duel.stages[r.quest+1])}</div><b>${T('下一關 ','Next: ')}${sName(Duel.stages[r.quest+1])}</b></div>`:''}
- ${!w&&g.reason!=='主動認輸'?`<div class="fx-tip tactic">${retryTip(s,g,c)}</div>`:''}
+ ${!w&&g.reason!=='主動認輸'?`<div class="fx-tip tactic">${lossReason(s,g,c)}</div>${lvl(c)<s.lv?btn('lvup:'+c,T('去升級（現在 Lv.'+lvl(c)+'）','Level Up (now Lv.'+lvl(c)+')'),'gold'):''}`:''}
  ${canDouble?btn('adDoubleStars','<span class="adTag">AD</span>'+T('看廣告星石 ×2','Watch Ad: 2x Starstones'),'adBtn wide'):''}
  ${canRevive?btn('adRevive','<span class="adTag">AD</span>'+T('看廣告復活續戰 (50% HP)','Watch Ad: Revive (50% HP)'),'adBtn wide'):''}
  ${storyResult(r)}
  ${w&&s.index<24?btn('next',T('前往下一關','Next Stage'),'gold'):''}
- ${btn('again',w?T('再戰一局','Play Again'):T('再試一次','Try Again'),w&&s.index<24?'wide':'gold')}
+ ${btn('again',w?T('再戰一局','Play Again'):T('再試一次','Try Again'),(w?s.index<24:lvl(c)<s.lv)?'wide':'gold')}
  <div class="two">${btn('log',T('戰報','Log'))}${btn('leave',T('返回選角','Lobby'))}</div></div></div>`
 }
 function adventureAction(a,n){
  if(window.BattleShow?.playing)return true;
  switch(a){
   case 'bio':biography(n);break;
+  case 'lvup':(S.room?act('leave'):Promise.resolve(modal.close())).then(()=>window.V3Heroes.openHeroDetail(n));break;
   case 'world':world();break;
   case 'classic':classic();break;
   case 'chapter':mapBook(n);break;

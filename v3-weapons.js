@@ -186,6 +186,9 @@
     const before = window.V3Heroes.calcHeroStats(h.id, m);
     const removing = before.weaponUid === weaponUid;
     const after = compatible ? window.V3Heroes.calcHeroStats(h.id, m, removing ? null : weaponUid) : before;
+    // Show the numbers the fight really uses.
+    const H = window.V3Heroes;
+    for (const x of [before, after]) { const bs = H.battleStats(h.id, m, x.weaponUid); x.hp = bs.hp; x.atk = bs.atk; }
     return {
       compatible,
       exclusiveActive: compatible && w.ownerHeroId === h.id,
@@ -356,7 +359,7 @@
       return esc(en ? effect.nameEn : effect.nameZh) + ' (+' + effect.effectiveVal + unit + ')' + note;
     }
     const fields = [
-      ['power', t('power')], ['hp', 'HP'], ['atk', 'ATK'], ['def', 'DEF'],
+      ['power', t('power')], ['hp', en ? 'HP' : '生命'], ['atk', en ? 'Hit bonus' : '傷害加成'], ['def', 'DEF'],
       ['spd', en ? 'SPD' : '速度 SPD'], ['crit', en ? 'CRIT' : '暴擊 CRIT'],
     ];
     const rows = fields.map(([key, label]) => {
@@ -367,7 +370,7 @@
         diff.before[key] + unit + ' → ' + diff.after[key] + unit + '</b><span class="v3Diff ' + cls + '">' +
         (delta > 0 ? '+' : '') + delta + unit + '</span></div>';
     }).join('');
-    const combat = [['hpBonus','HP'], ['atkBonus','ATK'], ['startArmor', en ? 'Armor' : '起始護甲'],
+    const combat = [['startArmor', en ? 'Armor' : '起始護甲'],
       ['defReduce', en ? 'Duel reduction' : '對決減傷'], ['critChance', en ? 'Crit' : '暴擊率'], ['lifesteal', en ? 'Drain' : '命中回血'],
       ['pierceBonus', en ? 'Pierce' : '穿透'], ['elemExtra', en ? 'Element' : '屬性增傷']]
       .filter(([key]) => diff.combatBefore[key] !== diff.combatAfter[key])

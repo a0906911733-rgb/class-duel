@@ -105,7 +105,7 @@ with sync_playwright() as pw:
         for(const uid of [inst.uid,null]){
           const diff=W.previewEquipDiff(id,inst.uid,m);
           prog.weaponUid=uid;
-          const actual=H.calcHeroStats(id,m),combat=H.getCombatBonus(id,m);
+          const actual={...H.calcHeroStats(id,m),...(({hp,atk})=>({hp,atk}))(H.battleStats(id,m))},combat=H.getCombatBonus(id,m);
           if(JSON.stringify(actual)!==JSON.stringify(diff.after)||JSON.stringify(combat)!==JSON.stringify(diff.combatAfter))
             throw Error('mismatch '+id+' '+uid);
           count++;

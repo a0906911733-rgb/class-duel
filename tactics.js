@@ -70,9 +70,10 @@ window.Tactics = (() => {
   // The card as this unit would play it right now.
   function view(u, key) {
     const f = K[key]; if (!f) return f;
-    const lv = lvOf(u, key), gk = u.k > 1 ? u.k : 1; if (!lv && gk === 1) return f; // u.k: armor and healing grow with the hero's level in stages
+    const lv = lvOf(u, key), gk = u.k > 1 ? u.k : 1, pw = u.pw || 1; if (!lv && gk === 1 && pw === 1) return f; // u.k: armor and healing grow with the hero's level in stages
     const m = [1, 1.3, 1.6][lv], v = lv ? { ...f, up: lv } : { ...f };
     if (f.d) { if ((f.hits || 1) > 1) { if (f.d <= 2) v.hits = f.hits + lv; else v.d = f.d + lv; } else v.d = Math.round(f.d * m); }
+    if (v.d && pw !== 1) v.d = Math.max(1, Math.round(v.d * pw)); // u.pw: how hard this hero hits in stages
     for (const k of ['ar', 'heal']) if (f[k]) v[k] = Math.round(f[k] * m * gk);
     if (f.bo) v.bo = f.bo + lv;
     return v;
@@ -255,7 +256,7 @@ window.Tactics = (() => {
       if (id === 'eclipse') heal(Math.min(6, Math.ceil(info.dealt / 2)));
       if (id === 'wither') { e.ps = Math.max(e.ps, 4); e.wk = Math.max(e.wk, 2); }
       e.mark = null; g.reactions = (g.reactions || 0) + 1;
-      if (g.next?.big && !g.plan && !g.next.broke) { g.next.broke = true; notes.push(['打斷蓄力！', 'Wind-up broken!']); }
+      if (g.next?.big && !g.plan && !g.next.broke) { g.next.broke = true; notes.push(['打斷蓄力！', 'Wind-up broken!', 'break']); }
     } else if (el && (!info || info.hit)) e.mark = el;
     if (f.purify) {
       let n = 0; u.h = u.h.map((k) => (k === 'curse' ? (n++, 'shard') : k)); u.ps = 0; u.wk = 0;

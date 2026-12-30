@@ -358,7 +358,8 @@ html[data-home=h] #v3Home:has(.hmTable) .dkMate{bottom:clamp(196px,46vw,284px);h
 html[data-home=h] #v3Home.v3HomeClean:has(.hmTable) .v3HeroTag{margin-bottom:5px!important;padding-bottom:4px}
 html[data-home]:not([data-home=h]) .hmTable{display:none!important}
 }
-@media (orientation:landscape){#v3Home .hmTable{display:none}}
+@media (orientation:landscape){#v3Home .hmTable{position:absolute;right:3%;bottom:34px;width:330px;margin:0}}
+@media (orientation:landscape) and (max-height:560px){#v3Home .hmTable{display:none}}
 .moonLinks .hm-adventure .hmPic{object-fit:contain!important;padding:6px}
 .rIco{width:82%;height:82%;object-fit:contain;display:block}.hmTFoe .rIco,.tChip .rIco,small .rIco,b>.rIco{display:inline-block;width:24px;height:24px;vertical-align:-6px}
 @media (orientation:portrait) and (max-width:600px){

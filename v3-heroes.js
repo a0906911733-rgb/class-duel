@@ -407,6 +407,16 @@
   }
 
   /** Real combat bonuses injected into rules.js & local-engine.js */
+  // What a hero really brings to a stage. The hero page, the weapon page and the battle all read these numbers.
+  const HP_BY_RARITY = { R: 1, SR: 1.1, SSR: 1.2, UR: 1.3, LR: 1.4 };
+  // How hard each hero hits, measured with auto-play so every kit is worth using.
+  const POWER = { 0: 1.60, 1: 1.13, 2: 1.07, 3: 1.36, 4: 1.50, 8: 0.79, 9: 1.60, 10: 0.83, 13: 0.88, 18: 0.70, 19: 0.70, 20: 0.70, 21: 0.86, 24: 0.91, 29: 0.70, 32: 0.93, 34: 1.07, 35: 0.70, 37: 0.70, 38: 0.70, 39: 0.78, 41: 1.33, 46: 1.48, 49: 1.15, 50: 1.24, 55: 1.46, 57: 1.23, 60: 0.89, 62: 1.04, 63: 1.12, 64: 0.93, 66: 1.07, 67: 0.95, 68: 1.04, 69: 0.70, 70: 0.79, 78: 0.79, 87: 0.70, 88: 0.87, 89: 0.87, 90: 0.70, 91: 0.77, 92: 0.70, 93: 0.70, 94: 1.07, 95: 0.70, 96: 0.72, 97: 0.70, 98: 0.70, 99: 0.70 };
+  const battlePower = (id) => POWER[id] || 1;
+  const battleHp = (id, lv, hpBonus) => Math.round((Duel.C[id].h + (lv - 1) * 2) * (HP_BY_RARITY[BY_ID.get(Number(id))?.rarity] || 1)) + (hpBonus || 0);
+  function battleStats(id, me, weaponUid) {
+    const m = me || window.ClassDuelV3?.me?.() || window.S?.me || {}, b = getCombatBonus(id, m, weaponUid), lv = getProg(id, m).lv;
+    return { hp: battleHp(id, lv, b.hpBonus), atk: Math.round((Math.floor(lv / 3) + b.atkBonus) * battlePower(id)), startArmor: b.startArmor };
+  }
   function getCombatBonus(heroId, me, overrideWeaponUid) {
     const m = me || window.ClassDuelV3?.me?.() || window.S?.me || {};
     const h = BY_ID.get(Number(heroId));
@@ -687,6 +697,7 @@
     const has = (m.owned || []).includes(h.id);
     const p = getProg(h.id, m);
     const st = calcHeroStats(h.id, m);
+    const bs = battleStats(h.id, m);
     const maxLv = 20 + p.bt * 20;
     const rc = RARITY_COLOR[h.rarity];
     const eqWeapon = p.weaponUid && window.V3Weapons ? window.V3Weapons.getOwnedWeapon(p.weaponUid, m) : null;
@@ -741,7 +752,7 @@
       '<div class="v3DetailMeta">' +
         '<div class="v3DetailTitleRow"><h3>' + esc(heroDisplayName(h.id)) + '</h3><span class="v3StarsInline">' + '★'.repeat(p.star) + '☆'.repeat(6 - p.star) + '</span></div>' +
         '<div class="v3TagRow"><span class="v3Tag">' + esc(classLabel(h.classKey)) + '</span><span class="v3Tag" style="color:' + (META.ELEMENTS[h.element]?.color || '#fff') + '">' + esc(elemLabel(h.element)) + '</span><span class="v3Tag">' + esc(isEn() ? h.factionEn : h.factionZh) + '</span><span class="v3Tag v3PowTag">⚔ ' + st.power + '</span></div>' +
-        '<div class="v3StatGrid"><span>HP <b>' + st.hp + '</b></span><span>ATK <b>' + st.atk + '</b></span><span>DEF <b>' + st.def + '</b></span><span>SPD <b>' + st.spd + '</b></span><span>CRIT <b>' + st.crit + '%</b></span><span>Lv <b>' + p.lv + '/' + maxLv + '</b></span></div>' +
+        '<div class="v3StatGrid"><span>' + (isEn() ? 'HP' : '生命') + ' <b>' + bs.hp + '</b></span><span>' + (isEn() ? 'Hit' : '傷害') + ' <b>+' + bs.atk + '</b></span><span>DEF <b>' + st.def + '</b></span><span>SPD <b>' + st.spd + '</b></span><span>CRIT <b>' + st.crit + '%</b></span><span>Lv <b>' + p.lv + '/' + maxLv + '</b></span></div>' +
         skillIconsRow +
       '</div></div>' +
       (has ? starPanelHtml(h, p, m) : '') +
@@ -955,7 +966,7 @@
     });
   }
 
-  window.V3Heroes = {
+  window.V3Heroes = { battlePower, battleHp, battleStats,
     DATA, META, BY_ID, RARITIES, RARITY_COLOR, LEGACY_SET,
     getById: (id) => BY_ID.get(Number(id)) || null,
     heroDisplayName, classLabel, elemLabel,

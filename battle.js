@@ -144,7 +144,7 @@ window.BattleUI=(()=>{
  const allyWord=to=>to==='隊友'||to==='Ally';
  function intent(e,a,to){
    if(a.done)return `<div class="tell calm"><span class="tellMain">💤 ${L('對手這輪出完了','对手这轮出完了','Rival is done this round','相手は終了','상대 종료')}</span></div>`;
-   const paused=!!e.skip,n=(a.damage||0)+(a.pack||0),harmless=!n;
+   const paused=!!e.skip,n=(a.broke?Math.round((a.damage||0)*.4):a.damage||0)+(a.pack||0),harmless=!n;
    const extras=[];
    if(a.shield&&!harmless)extras.push(`🛡 +${a.shield}`);
    if(a.heal&&!harmless)extras.push(`💚 +${a.heal}`);
@@ -170,10 +170,13 @@ window.BattleUI=(()=>{
    }else{
      mainText=`⚔ ${L('下回合：造成 <b>'+n+'</b> 傷害','下回合：造成 <b>'+n+'</b> 伤害','Next turn: Deals <b>'+n+'</b> DMG','次ターン：<b>'+n+'</b> ダメージ','다음 턴: <b>'+n+'</b> 피해')}${tgt}`;
    }
+   if(a.broke&&!paused&&!harmless)mainText=`💥 ${L('蓄力已打斷！只剩 <b>'+n+'</b> 傷害','蓄力已打断！只剩 <b>'+n+'</b> 伤害','Wind-up broken! Only <b>'+n+'</b> DMG','溜めを崩した！ <b>'+n+'</b> ダメージ','기 모으기 차단! <b>'+n+'</b> 피해')}${tgt}`;
+   const need=a.big&&!a.card&&!a.broke&&!paused?window.Tactics?.partner?.(e.mark):null;
+   const breakTip=a.big&&!a.card&&!a.broke&&!paused?`<span class="tellBreak">${need?L('打 '+TacticsUI.ico(need)+' 牌就能打斷','打 '+TacticsUI.ico(need)+' 牌就能打断','Play '+TacticsUI.ico(need)+' to break it',TacticsUI.ico(need)+' のカードで崩せる',TacticsUI.ico(need)+' 카드로 차단'):L('引爆元素反應可打斷，傷害 −60%','引爆元素反应可打断，伤害 −60%','A reaction breaks it: −60%','元素反応で崩せる −60%','원소 반응으로 차단 −60%')}</span>`:'';
    if(a.card)mainText=mainText.replace('下回合：不會攻擊','下一張：不攻擊').replace(/下回合：(大招)?造成/,'下一張：$1').replace('下回合','下一張').replace('Next turn','Next card');
    const extraText=extras.length?` · ${extras.join(' · ')}`:'';
    return `<div class="tell ${paused||harmless?'quiet':a.big?'warn':''}" role="status" aria-label="${t('魔物意圖','Enemy Intent')}">
-    <span class="tellMain">${mainText}${extraText}</span></div>`
+    <span class="tellMain">${mainText}${extraText}</span>${breakTip}</div>`
  }
  function rank(n){
    return `<div class="medals" aria-label="${n} ${t('星','Stars')}">${[0,1,2].map(j=>`<span aria-hidden="true" class="${j<n?'lit':''}">★</span>`).join('')}</div>`

@@ -86,7 +86,7 @@ with sync_playwright() as pw:
   window.fight=async(cl,quest=0,companion=null,mode='quest')=>{
    if(S.room)await act('leave');
    await act('resetSave');
-   await ClassDuelV3.mutate(m=>{m.story.prologueWatched=m.guidedOnboardingV1Done=m.starter=true;m.owned=[cl]});
+   await ClassDuelV3.mutate(m=>{m.story.prologueWatched=m.guidedOnboardingV1Done=m.starter=true;m.owned=[cl];if(window.LV_)V3Heroes.ensureProg(m,cl).lv=window.LV_});
    const old=Math.random;let seed=10;
    Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
    try { await act('start',{mode,quest,cl,companion}) } finally {Math.random=old}
@@ -133,7 +133,7 @@ with sync_playwright() as pw:
   assert e('document.querySelectorAll(".cdfx-canvas").length===1')
   assert all(d['lock'] for k,d in field()['events'] if k=='skill')
   if cl==41:
-   assert [d['amount'] for k,d in field()['events'] if k=='damage']==[6,2,2] # archer Aim: first attack each turn +4
+   assert [d['amount'] for k,d in field()['events'] if k=='damage'][0]>[d['amount'] for k,d in field()['events'] if k=='damage'][1]>0,field()['events'] # archer Aim: first attack each turn is stronger
   if cl==48:assert ['status','poison'] in field()['events']
  p.emulate_media(reduced_motion='reduce')
  e('fight(48)')
@@ -155,6 +155,7 @@ with sync_playwright() as pw:
  e('fight(0,9)')
  for _ in range(2):e('act("endTurn")')
  assert ['status','freeze'] in field()['events']
+ e('void(window.LV_=30)') # a level 1 hero now falls before the boss roars
  e('fight(0,14)')
  for _ in range(4):e('act("endTurn")')
  assert ['monster','roar'] in field()['events']

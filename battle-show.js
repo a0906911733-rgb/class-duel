@@ -135,6 +135,7 @@ window.BattleShow = (() => {
     const name=window.I18n?.cardName(card.name)||card.name;
     const portrait=cl<100?'./bust-'+cl+'.webp':'✦';
     sound('flip');
+    const broke=(ev.notes||[]).some(n=>n[2]==='break');
     const onHit=async j=>{
       if(j===0){
         if(ev.units)ev.units.forEach((u,k)=>showMeter(k,u));
@@ -151,7 +152,8 @@ window.BattleShow = (() => {
         if(ev.weak)fx.pop(face(foe),T('削弱','Weakened'),'d');
         if(ev.burn)fx.status(face(foe),'burn');
         if(ev.react)fx.bloom?.(face(foe));
-        (ev.notes||[]).forEach((n,k)=>setTimeout(()=>fx.pop(face(ev.react&&k===0?foe:i),say(n),'s'),k*160/pace()));
+        (ev.notes||[]).filter(n=>n[2]!=='break').forEach((n,k)=>setTimeout(()=>fx.pop(face(ev.react&&k===0?foe:i),say(n),'s'),k*160/pace()));
+        if(broke)await shatter(foe);
         if(cue.combo)fx.pop(from,window.I18n?.isEn()?cue.combo.en:cue.combo.zh,'s');
       }
     };
@@ -159,6 +161,21 @@ window.BattleShow = (() => {
     if(kind==='ult'&&!offensive)await fx.cutin(name,{element,face:portrait});
     await fx.skill({from,to,element,kind:kind==='ult'&&!offensive?'buff':kind,
       name,face:portrait,hits:hits.length||1,onHit});
+  }
+
+  // Wind-up broken: time slows, the monster's frame cracks apart and it slumps.
+  async function shatter(i) {
+    const f=face(i); if(!f)return;
+    sound('glass'); if(still())return;
+    const big=document.createElement('div');big.className='cdBreak';
+    big.innerHTML='<i></i><b>'+T('打斷！','BREAK!')+'</b>'+Array.from({length:14},(_,k)=>'<s style="--a:'+(k*25.7+7)+'deg;--d:'+(60+k%5*22)+'px;--w:'+(9+k%4*6)+'px"></s>').join('');
+    const r=f.getBoundingClientRect();
+    big.style.cssText='left:'+(r.left+r.width/2)+'px;top:'+(r.top+r.height/2)+'px;--r:'+r.width+'px;--p:'+pace();
+    document.body.append(big);
+    try{navigator.vibrate?.([18,40,30]);}catch{}
+    f.animate([{filter:'brightness(2.6) saturate(.4)',transform:'none'},{filter:'brightness(1.5)',transform:'translate(-7px,2px) rotate(-3deg)',offset:.18},{transform:'translate(7px,4px) rotate(4deg)',offset:.36},{filter:'grayscale(.8) brightness(.75)',transform:'translateY(12px) rotate(7deg)',offset:.62},{filter:'grayscale(.8) brightness(.75)',transform:'translateY(12px) rotate(7deg)',offset:.82},{filter:'none',transform:'none'}],{duration:1250,easing:'ease-out'});
+    await new Promise(done=>setTimeout(done,820/pace()));
+    setTimeout(()=>big.remove(),700);
   }
 
   async function monster(previous,g,ev) {

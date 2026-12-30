@@ -459,6 +459,7 @@ async function handle(a,x){
     const heroId=S.me.owned.includes(sel)?sel:(S.me.owned[0]??0);
     sel=heroId;
     const start=()=>act('start',{mode:'quest',quest:stIdx,cl:heroId});
+    if(lvWarn(heroId,Duel.stages[stIdx])){mission(stIdx);break;} // too weak: show the stage and the way to level up first
     if(window.StoryPlayer)StoryPlayer.before(stIdx,start);else start();
     break;
   }

@@ -35,4 +35,15 @@ with sync_playwright() as pw:
     p.locator('#modal [data-v3w]').first.tap();w(400);q=p.locator('#modal [data-v3wa=lvl]');q.scroll_into_view_if_needed();y=q.bounding_box()['y'];q.tap();w(400);d=abs(q.bounding_box()['y']-y);print('weapon level moved',d);assert d<2
   else:print('weapon screen: no weapon on this save')
   p.evaluate(clear);p.evaluate("V3I18n.setLang('en')");w(300);assert 'Heroes' in p.locator('#v3Home').inner_text();print('language switch still works')
+  # six cards must be whole on small phones, with both portraits showing; hero page HP must be the HP in battle
+  p.evaluate("V3I18n.setLang('zh')");p.evaluate(clear)
+  hp=p.evaluate("V3Heroes.battleStats(69,ClassDuelV3.me()).hp");p.evaluate("act('start',{mode:'quest',quest:0,cl:69})");w(2500)
+  assert hp==p.evaluate('S.room.game.p[0].max')
+  for _ in range(4):
+    if p.locator('.hand.size6').count():break
+    p.evaluate("act('endTurn')");w(1500)
+  print('hand size',p.locator('.hand .playCard').count())
+  for W,H in((390,844),(375,667),(390,664),(360,640),(430,932)):
+    p.set_viewport_size(dict(width=W,height=H));w(300)
+    b0,fr=p.evaluate("[document.querySelector('.hand').getBoundingClientRect().bottom,Math.min(...[...document.querySelectorAll('.moonField .frame')].map(e=>e.getBoundingClientRect().width))]");print(W,H,'hand bottom',round(b0),'portrait',round(fr));assert b0<=H and fr>60
   assert not err,err;print('PASS');b.close()

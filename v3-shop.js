@@ -504,8 +504,12 @@
     } catch (_) {}
   }
 
+  // Nothing is sold for real money yet, so dollar products stay out of sight (?shop=preview shows them to us),
+  // and what used to cost paid diamonds can be bought with Starstones.
+  const PREVIEW = new URLSearchParams(location.search).get('shop') === 'preview';
+  if (!PREVIEW) for (const it of ITEM_MAP.values()) if (it.currency === 'paidDiamonds') { it.currency = 'stars'; it.cost = Math.round(it.cost * 0.15) * 10; }
   // ---------- UI Rendering inside dedicated #v3ShopDlg ----------
-  let activeTab = 'featured';
+  let activeTab = PREVIEW ? 'featured' : 'materials';
   let pendingConfirm = null; // { orderId, item }
   let isOpen = false;
   let shopDlg = null;
@@ -542,7 +546,7 @@
       ['materials', '⛏', 'shopTabMaterials'],
       ['profile', '🖼', 'shopTabProfile'],
       ['records', '🛡', 'shopTabRecords']
-    ];
+    ].filter(([id]) => PREVIEW || !['featured', 'passes', 'topup', 'records'].includes(id));
     return '<div class="v3ShopTabs" role="tablist">' + tabs.map(([id, ico, key]) =>
       '<button type="button" role="tab" aria-selected="' + (activeTab === id) + '" class="v3ShopTab ' + (activeTab === id ? 'on' : '') + '" data-v3shop-tab="' + id + '">' + '<img class="cdIco" src="ui/' + TAB_PIC[id] + '.svg?v=1" alt=""> ' + esc(key === 'featured' ? (lang() === 'en' ? 'Featured' : '超值精選') : t(key)) + '</button>'
     ).join('') + '</div>';
@@ -775,7 +779,7 @@
 
     dlg.innerHTML = '<div class="v3Modal v3ShopModal cdStagePanel" tabindex="-1" autofocus>' +
       '<div class="v3MH"><h3>' + esc(t('shopTitle')) + '</h3><button type="button" class="v3X" data-v3shop-close aria-label="' + esc(t('close')) + '">✕</button></div>' +
-      '<div class="v3ShopSimBanner">' + esc(t('shopBannerSim')) + '</div>' +
+      (PREVIEW ? '<div class="v3ShopSimBanner">' + esc(t('shopBannerSim')) + '</div>' : '') +
       currencyBarHtml(m) +
       tabsHtml() +
       '<div class="v3MB v3ShopBody">' + body + '</div>' +

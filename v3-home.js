@@ -167,7 +167,7 @@
     // Relic Duel is the main mode. New players still open with the tutorial stage.
     const x = m.relics, table = !free && (m.tutorialDone || (m.journey?.open || 0) > 0 || (x?.total || 0) > 0), rk = table && window.Wager?.rankInfo(x);
     const top = table && !x?.pending && x?.boardDay ? [...(x.board || [])].sort((p, q) => (q.grudge ? 1 : 0) - (p.grudge ? 1 : 0) || window.Tactics.relicOf(q.relic).v - window.Tactics.relicOf(p.relic).v)[0] : null, tr = top && window.Tactics.relicOf(top.relic);
-    const tableHtml = table ? '<button type="button" class="hmTable" data-v3h="wager" style="--rc:' + rk.col + '">' + (window.Wager.ready(x) ? '<i class="wDot">' + window.Wager.ready(x) + '</i>' : '') + '<span class="wMoon r' + rk.k + '" aria-hidden="true"></span><span class="hmTRank"><b>' + rk.name + '</b><span class="wBar"><i style="width:' + rk.pct + '%"></i></span></span>' +
+    const tableHtml = table ? '<button type="button" class="hmTable" data-v3h="wager" style="--rc:' + rk.col + '">' + (window.Wager.ready(x) ? '<i class="wDot">' + window.Wager.ready(x) + '</i>' : '') + '<span class="wMoon r' + rk.k + '" aria-hidden="true"></span><span class="hmTRank"><b>' + (isEn() ? 'Relic Duel' : '遺物對決') + '</b><span class="wBar"><i style="width:' + rk.pct + '%"></i></span></span>' +
       (x?.pending ? '<span class="hmTFoe"><small>' + (isEn() ? 'Unfinished duel' : '有一場還沒打完') + '</small><b>' + esc(window.Wager.who(x.pending.wager.opp.n)) + '</b></span>' : top ? '<span class="hmTFoe"><small>' + esc(window.Wager.who(top.n)) + (top.grudge ? (isEn() ? ' wants a rematch' : ' 等你再戰') : (isEn() ? ' guards' : ' 守著')) + '</small><b>' + window.Wager.icon(tr.id) + ' ' + esc(isEn() ? tr.en : tr.zh) + '</b></span>' : '') + '</button>' : '';
     return '<div class="v3Home v3HomeClean" id="v3Home"' + (heroName(id).length > (isEn() ? 13 : 5) ? ' data-long' : '') + ' style="--ec:' + (ELC[h?.element] || '#ffd46e') + '">' +
       '<header class="v3Top">' +
@@ -192,6 +192,7 @@
         '<div class="v3StageCta"><span class="hmStage"><small>' + esc(isEn() ? 'Next stage' : '下一關') + '</small><b>' + stageStr + ' ' + esc(stageName) + '</b><i class="hmBar"><i style="width:' + Math.round((m.journey?.open || 0) / 25 * 100) + '%"></i></i></span>' +
           (free
             ? '<button type="button" class="v3Cta gold v3BattleBig" data-do="first">✦ ' + esc(t('freeFirst')) + '</button>'
+            : table && (m.journey?.open || 0) < 25 && !x?.pending ? '<button type="button" class="v3Cta gold v3BattleBig continueAdv hmNext" data-do="continueAdv"><span class="hmNextT"><small>' + esc((!isEn() && window.CDScript?.stages?.[stIdx]?.g) || (isEn() ? 'Continue the story' : '繼續找新郎')) + '</small><b>' + stageStr + ' ' + esc(stageName) + '</b></span></button>'
             : table ? '<button type="button" class="v3Cta gold v3BattleBig hmWager" data-v3h="wager">✦ ' + (x?.pending ? (isEn() ? 'Resume Duel' : '繼續對決') : (isEn() ? 'Relic Duel' : '遺物對決')) + ' <span class="v3CtaStam">⚖ ' + Math.max(0, 20 - (x?.plays || 0)) + '/20</span></button>'
             : '<button type="button" class="v3Cta gold v3BattleBig continueAdv" data-do="continueAdv">✦ ' + esc(battleLbl) + ' <span class="hmNb">· ' + stageStr + '</span> <span class="v3CtaStam">🌙 ' + st.cur + '/' + st.max + '</span></button>') +
         '</div>' +
@@ -436,7 +437,7 @@
       const dungOk = V3.isModeUnlocked('dungeon');
       const body =
         '<div class="v3MenuSec"><h4>' + esc(en ? 'Daily & Rewards' : '每日與獎勵') + '</h4>' +
-          (!firstTopupDone ? row('starterOffer', MENU_SVG.offer, en ? 'Newcomer pack (preview)' : '新手禮包（預覽）', { sub: en ? 'SSR Hero + Weapon Pack' : 'SSR 英雄＋專屬武器禮包' }) : '') +
+          (!firstTopupDone && new URLSearchParams(location.search).get('shop') === 'preview' ? row('starterOffer', MENU_SVG.offer, en ? 'Newcomer pack (preview)' : '新手禮包（預覽）', { sub: en ? 'SSR Hero + Weapon Pack' : 'SSR 英雄＋專屬武器禮包' }) : '') +
           row('checkin', MENU_SVG.checkin, t('checkin'), { dot: b.checkin }) +
           row('mail', MENU_SVG.mail, t('mail'), { dot: b.mail }) +
           row('quests', MENU_SVG.quests, t('dailyQuests'), { dot: b.quests }) +

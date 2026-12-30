@@ -345,19 +345,17 @@ window.LocalEngine = (() => {
 
   // ---------- QUEST ENGINE (25-stage adventure) ----------
   const stageOf = (r) => r.stageData || stages[r.quest];
-  // HP tuning per hero for stages, measured with auto-play, so no hero is hopeless against one element.
-  const STAGE_ATK = { 4: 1, 9: .5, 46: .5, 49: .5 };
-  const STAGE_HP = { 0: 1.40, 1: 0.99, 2: 0.97, 3: 1.15, 4: 1.80, 8: 0.75, 9: 1.51, 10: 0.81, 13: 0.90, 18: 0.64, 19: 0.60, 20: 0.60, 21: 0.60, 24: 0.74, 29: 0.67, 32: 0.87, 34: 1.12, 35: 0.60, 37: 0.60, 38: 0.60, 39: 0.85, 41: 1.22, 46: 1.27, 49: 0.99, 50: 1.17, 55: 1.31, 57: 1.14, 60: 0.88, 62: 0.98, 63: 1.07, 64: 0.92, 66: 1.00, 67: 0.90, 68: 1.01, 69: 0.61, 70: 0.60, 78: 0.79, 87: 0.63, 88: 0.93, 89: 0.97, 90: 0.75, 91: 0.60, 92: 0.63, 93: 0.73, 94: 1.16, 95: 0.65, 96: 0.60, 97: 0.77, 98: 0.73, 99: 0.60 };
   function makeQuestUnit(cl, fairLv = 0) {
     const c = C[cl];
     const lv = fairLv || lvl(cl);
     const kit = buildKit(cl, !!fairLv, false);
-    const max = Math.round((c.h + (lv - 1) * 2 + (kit.v3Combat?.hpBonus || 0)) * (fairLv ? 1 : STAGE_HP[cl] || 1));
+    const pw = fairLv ? 1 : window.V3Heroes?.battlePower?.(cl) || 1;
+    const max = fairLv || !kit.v3Combat ? c.h + (lv - 1) * 2 + (kit.v3Combat?.hpBonus || 0) : window.V3Heroes.battleHp(cl, lv, kit.v3Combat.hpBonus);
     const bIdx = kit.pet >= 0 ? link(cl, kit.pet) : -1;
     const same = kit.pet >= 0 && pets[kit.pet][4] === c.el;
     const k = fairLv ? 1 : 1 + (lv - 1) / 15, limit = Math.round((bIdx === 3 ? 14 : 10) * k);
     const u = {
-      cl, lv, k, max, hp: max, ar: Math.min(limit, (kit.pet === 1 ? 4 : 0) + (kit.v3Combat?.startArmor || 0)), limit,
+      cl, lv, k, pw, max, hp: max, ar: Math.min(limit, (kit.pet === 1 ? 4 : 0) + (kit.v3Combat?.startArmor || 0)), limit,
       bo: 0, wk: 0, dg: 0, evades: kit.pet === 3 ? (bIdx === 6 ? 2 : 1) : 0,
       ps: 0, h: [], dk: mix([...kit.deck]), ds: [], left: 0,
       turns: 0, skin: kit.skin || 0, pet: kit.pet, petLv: kit.petLv, same, b: bIdx,
@@ -686,7 +684,7 @@ window.LocalEngine = (() => {
     const shownHits = [];
     const previousStatus = { ps: e.ps, wk: e.wk };
     let dmgTotal = 0, healedTotal = 0, edgeHit = false;
-    const lvAtk = Math.floor(p.lv / 3) + (s.wager ? 0 : Math.round((STAGE_ATK[p.cl] || 0) * (2 + p.lv / 7)));
+    const pw = p.pw || 1, lvAtk = Math.floor(p.lv / 3);
     const rec = (allySupport && ally && ally.hp > 0) ? ally : p;
 
     if (f.cost) p.hp = Math.max(1, p.hp - f.cost);
@@ -729,7 +727,7 @@ window.LocalEngine = (() => {
       const weasel = (p.pet === 7 && p.attacks > 0 && p.attacks % (p.b === 4 ? 2 : 3) === 0) ? 2 : 0;
       const v3c = p.kit?.v3Combat;
       const v3Crit = !!(v3c && v3c.critChance > 0 && Math.random() < v3c.critChance);
-      let bonus = lvAtk + (v3c?.atkBonus || 0) + p.bo + (combo ? combo.bonus : 0) - p.wk - webPenalty + windBond + weasel + (e.ar ? 0 : (f.back || 0)) + (tac?.add || 0);
+      let bonus = Math.round((lvAtk + (v3c?.atkBonus || 0)) * pw) + p.bo + (combo ? combo.bonus : 0) - p.wk - webPenalty + windBond + weasel + (e.ar ? 0 : (f.back || 0)) + (tac?.add || 0);
       p.attacks++;
       p.attacksThisTurn = (p.attacksThisTurn || 0) + 1;
       p.bo = 0; p.wk = 0;

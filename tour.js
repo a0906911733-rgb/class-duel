@@ -80,7 +80,7 @@ window.Tour = (() => {
       ['#v3ShopDlg .v3X', '走吧', 'Moving on', '點 ✕ 關掉。', 'Tap ✕ to close.', { tap: 1 }],
       ['#v3Home .v3MenuBtn', '其他都在選單', 'The rest is in the menu', '點右上角 ☰。', 'Tap ☰ at the top right.', { tap: 1 }],
       ['dialog[open] .v3MenuRow[data-v3h="quests"]', '每日任務和信箱', 'Quests and mail', '有紅點就是有東西可以領。', 'A red dot means something is waiting for you.'],
-      ['dialog[open] .v3MenuRow[data-v3locked]', '還沒開的玩法', 'Locked modes', '競技場、世界 Boss、特殊副本，照著冒險進度會一個一個打開。', 'Arena, World Boss and Dungeon open up as you progress in Adventure.'],
+      ['dialog[open] .v3MenuRow[data-v3locked]', '還沒開的玩法', 'Locked modes', '切磋、首領挑戰、經典討伐，照著冒險進度會一個一個打開。', 'Arena, World Boss and Dungeon open up as you progress in Adventure.'],
       ['dialog[open] .v3MenuRow[data-v3h="settings"]', '設定', 'Settings', '聲音、語言、畫質在這裡調。', 'Sound, language and graphics are here.'],
       ['dialog[open] .v3MenuRow[data-v3h="tour"]', '忘了再來找我', 'Forgot something?', '想重看哪一章，點這裡就好。外送員隨叫隨到。', 'Replay any chapter from here. A courier always comes when called.'],
     ] },

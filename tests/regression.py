@@ -25,7 +25,7 @@ with sync_playwright() as pw:
    l.tap() if width==390 else l.click()
    p.wait_for_timeout(250)
   def shot(s):p.screenshot(path=out/f'{width}-{s}.png')
-  p.goto('http://localhost/')
+  p.goto('http://localhost/?shop=preview')
   p.wait_for_timeout(500)
   e('window.M=()=>ClassDuelV3.me();V3Shop.open("records")')
   state='()=>[M().shop.parentalLock,M().shop.firstTopupClaimed,M().v3Weapons.map(w=>w.weaponId),M().stars,M().coins,M().shop.transactions.length]'
