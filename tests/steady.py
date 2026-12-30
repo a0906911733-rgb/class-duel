@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     if p.locator('.hand.size6').count():break
     p.evaluate("act('endTurn')");w(1500)
   print('hand size',p.locator('.hand .playCard').count())
-  for W,H in((390,844),(375,667),(390,664),(360,640),(430,932)):
+  for W,H in((390,844),(375,667),(390,664),(360,640),(430,932),(844,390),(667,375),(932,430)):
     p.set_viewport_size(dict(width=W,height=H));w(300)
     b0,fr=p.evaluate("[document.querySelector('.hand').getBoundingClientRect().bottom,Math.min(...[...document.querySelectorAll('.moonField .frame')].map(e=>e.getBoundingClientRect().width))]");print(W,H,'hand bottom',round(b0),'portrait',round(fr));assert b0<=H and fr>60
   assert not err,err;print('PASS');b.close()

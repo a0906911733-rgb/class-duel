@@ -192,7 +192,7 @@
         '<div class="v3StageCta"><span class="hmStage"><small>' + esc(isEn() ? 'Next stage' : '下一關') + '</small><b>' + stageStr + ' ' + esc(stageName) + '</b><i class="hmBar"><i style="width:' + Math.round((m.journey?.open || 0) / 25 * 100) + '%"></i></i></span>' +
           (free
             ? '<button type="button" class="v3Cta gold v3BattleBig" data-do="first">✦ ' + esc(t('freeFirst')) + '</button>'
-            : table && (m.journey?.open || 0) < 25 && !x?.pending ? '<button type="button" class="v3Cta gold v3BattleBig continueAdv hmNext" data-do="continueAdv"><span class="hmNextT"><small>' + esc((!isEn() && window.CDScript?.stages?.[stIdx]?.g) || (isEn() ? 'Continue the story' : '繼續找新郎')) + '</small><b>' + stageStr + ' ' + esc(stageName) + '</b></span></button>'
+            : table && (m.journey?.open || 0) < 25 && !x?.pending ? '<button type="button" class="v3Cta gold v3BattleBig continueAdv hmNext" data-do="continueAdv"><span class="hmNextT"><small>' + esc(window.DuelStoryText?.loc(window.DuelStories?.[stIdx]?.hook) || (isEn() ? 'Continue the story' : '繼續調查')) + '</small><b>' + stageStr + ' ' + esc(stageName) + '</b></span></button>'
             : table ? '<button type="button" class="v3Cta gold v3BattleBig hmWager" data-v3h="wager">✦ ' + (x?.pending ? (isEn() ? 'Resume Duel' : '繼續對決') : (isEn() ? 'Relic Duel' : '遺物對決')) + ' <span class="v3CtaStam">⚖ ' + Math.max(0, 20 - (x?.plays || 0)) + '/20</span></button>'
             : '<button type="button" class="v3Cta gold v3BattleBig continueAdv" data-do="continueAdv">✦ ' + esc(battleLbl) + ' <span class="hmNb">· ' + stageStr + '</span> <span class="v3CtaStam">🌙 ' + st.cur + '/' + st.max + '</span></button>') +
         '</div>' +

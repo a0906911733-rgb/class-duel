@@ -333,7 +333,7 @@ function updateGuide(){
    const tell=q('.journey .tell'), en=q('.journey .energyPill');
    targets=[tell,en].filter(visible);
    title=T('先讓牠停下來','Stop It First');
-   text=T('月亮的碎片插在這朵蘑菇身上，牠發狂了。','A shard of the moon is stuck in this mushroom and drove it mad.')+' <br>'+T('紅色標籤是牠下回合要打你多少。你每回合有 3 點能量 ⚡，可以連續出牌。','The red badge shows its next hit. You get 3 Energy ⚡ a turn, enough for several cards.');
+   text=T('一個女孩躲在你身後。蘑菇碰過月亮的碎片，發狂了。','A girl hides behind you. A shard of the moon drove this mushroom mad.')+' <br>'+T('紅色標籤是牠下回合要打你多少。你每回合有 3 點能量 ⚡，可以連續出牌。','The red badge shows its next hit. You get 3 Energy ⚡ a turn, enough for several cards.');
    foot='<button type="button" class="mgNext" data-mg="next">'+T('下一步','Next')+'</button>';
  } else if(step===4||step===5){
    const c=pickCard(step===4?'setup':'attack');

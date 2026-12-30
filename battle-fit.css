@@ -52,3 +52,45 @@ html #root main.journey .moonField #f2 .enemyInfo .tell:has(.tellBreak){flex-wra
 @keyframes cdBrFlash{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.25);opacity:0}}
 @keyframes cdBrText{0%{transform:translate(-50%,-50%) scale(2.4);opacity:0}22%{transform:translate(-50%,-50%) scale(1);opacity:1}74%{transform:translate(-50%,-50%) scale(1.04);opacity:1}100%{transform:translate(-50%,-20%) scale(1);opacity:0}}
 @keyframes cdBrShard{0%{transform:rotate(var(--a)) translateY(0) scale(.4);opacity:1}60%{opacity:1}100%{transform:rotate(var(--a)) translateY(calc(var(--d)*-1.5)) rotate(220deg) scale(.7);opacity:0}}
+/* Phone held sideways: both sides next to each other, one row of cards, nothing to scroll. */
+@media (orientation:landscape) and (max-height:500px){
+html #root main.journey{--hand-h:clamp(112px,33dvh,150px)!important}
+html #root main.journey .fightTop{min-height:0!important;height:40px!important;padding-block:0!important;margin-block:0!important}
+html #root main.journey .fightTop.command{height:46px!important}
+html #root main.journey .fightTop .ctrlBtn{min-height:40px!important;height:40px!important;white-space:nowrap;padding-inline:9px!important}
+html #root main.journey .tacBar{min-height:0!important;padding-block:2px!important;margin-block:0!important}
+html #root main.journey .tacBar .pairs,html #root main.journey .battleHint{display:none!important}
+html #root main.journey.solo .moonField{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0 30px!important;padding:4px 0!important;align-content:center;align-items:stretch!important;width:100%!important;max-width:none!important;margin:0!important;min-height:0!important}
+html #root main.journey.solo .moonField #f2.enemy.pane{grid-column:2!important;grid-row:1!important;grid-template-columns:minmax(0,1fr) min(27dvh,104px)!important;min-height:0!important;height:auto!important;padding:5px 9px!important;margin:0!important;align-items:center}
+html #root main.journey.solo .moonField .team{grid-column:1!important;grid-row:1!important;min-width:0;min-height:0!important;margin:0!important}
+html #root main.journey.solo .moonField .team>.unit:only-child{grid-template-columns:min(27dvh,104px) minmax(0,1fr)!important;min-height:0!important;height:100%!important;padding:5px 9px!important;margin:0!important;align-items:center;gap:2px 12px!important}
+html #root main.journey.solo .moonField :is(#f2 .frame,.team>.unit:only-child .frame.heroTallFrame){position:relative!important;inset:auto!important;transform:none!important;margin:0!important;width:min(27dvh,104px)!important;height:min(27dvh,104px)!important;min-height:0!important;max-height:none!important;aspect-ratio:1/1!important}
+html #root main.journey.solo .moonField .team::before{display:none!important}
+html #root main.journey.solo .moonField #f2.enemy.pane::after{left:-15px!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;font-size:17px!important;width:auto!important;background:none!important}
+html #root main.journey.solo .moonField .split{grid-column:1/-1!important;grid-row:2}
+html #root main.journey.solo .moonField :is(h2,h3){font-size:16px!important;margin:1px 0!important}
+html #root main.journey.solo .moonField .enemyInfo>small{display:none}
+html #root main.journey.solo .moonField .enemyInfo>small:has(.cd-whisper){display:block}
+html #root main.journey.solo .moonField .tell{font-size:12.5px!important;padding:3px 9px!important;margin:0 0 2px!important}
+html #root main.journey.solo .moonField .team>.unit:only-child>.status{position:absolute!important;right:10px;bottom:4px;margin:0!important;padding:0!important;max-width:45%;font-size:12px!important}
+html #root main.journey.solo .moonField .team>.unit:only-child{position:relative}
+html #root :is(.journey,.battle) .hand:is(.size4,.size5,.size6){display:grid!important;grid-template-rows:minmax(0,1fr)!important}
+html #root main.journey .hand.size5{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+html #root main.journey .hand.size6{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+html #root main.journey .hand .playCard{min-height:0!important}
+html #root main.journey{display:flex!important;flex-direction:column!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;overflow:hidden!important;padding-block:0 3px!important}
+html #root main.journey>:not(.hand){flex:0 0 auto!important}
+html #root main.journey .hand{flex:1 1 0!important;height:auto!important;min-height:0!important;max-height:150px!important;margin-block:0!important;padding-block:2px!important;width:100%!important;max-width:none!important;align-items:stretch!important}
+html #root main.journey .hand .playCard{height:100%!important}
+html #root main.journey .hand.size4{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html #root main.journey.solo .moonField:has(.tellBreak) .enemyInfo .tell{padding:2px 8px!important;font-size:12px!important;line-height:1.3!important;max-width:none!important;width:100%!important}
+html #root main.journey.solo .moonField:has(.tellBreak) :is(#f2 .frame,.team>.unit:only-child .frame.heroTallFrame){width:78px!important;height:78px!important}
+html #root main.journey.solo .moonField:has(.tellBreak) #f2.enemy.pane{grid-template-columns:minmax(0,1fr) 78px!important}
+html #root main.journey .hand .playCard .cardName{font-size:13px!important;line-height:1.15!important}
+}
+@media (orientation:landscape) and (max-height:380px){
+html #root main.journey.solo .moonField:has(.tellBreak) .tChips{display:none!important}
+html #root main.journey.solo .moonField:has(.tellBreak) .tellBreak{margin-top:0!important;font-size:11.5px!important}
+html #root main.journey.solo .moonField:has(.tellBreak) :is(#f2.enemy.pane,.team>.unit:only-child){padding-block:2px!important}
+html #root main.journey .fightTop.command{height:42px!important}
+}

@@ -4,7 +4,7 @@ window.StoryPlayer=(()=>{
  const sessionSeen=new Set(),low=matchMedia('(prefers-reduced-motion: reduce)');
  const book=()=>window.DuelStories||{};
  const has=(id,part='before')=>!!book()[id]?.[part]?.length;
- const storageKey=(id,part)=>'cd-story-v2-'+id+'-'+part;
+ const storageKey=(id,part)=>'cd-story-v3-'+id+'-'+part;
  let active=null,scheduled,guard=0;
  function seen(id,part){
    const key=storageKey(id,part);
@@ -32,19 +32,23 @@ window.StoryPlayer=(()=>{
  }
  function play(id,part,done=null,replay=false){
    if(active)return;
+   if(part==='memory'&&!S.me.journey.score[id])return;
    if(!has(id,part)||!replay&&seen(id,part))return done?.();
    clearTimeout(scheduled);
-   if(window.CinePlayer){active={};return CinePlayer.play(Cine.stageFilm(id,part),()=>{active=null;if(!replay)remember(id,part);guard=performance.now()+300;done?.()})}
+   // Chinese plays as a film. English, and anyone who turned motion down, reads it page by page.
+   if(window.CinePlayer&&!low.matches&&!window.V3Settings?.get?.().reducedMotion&&!window.I18n?.isEn?.()){active={};return CinePlayer.play(Cine.mainFilm(id,part),()=>{active=null;if(!replay)remember(id,part);guard=performance.now()+300;done?.()})}
    const info=book()[id],loc=v=>window.DuelStoryText?DuelStoryText.loc(v):(typeof v==='string'?v:''),lines=info[part].map(l=>({...l,who:loc(l.who),text:loc(l.text)})),el=document.createElement('dialog');
    el.id='episode';el.setAttribute('aria-labelledby','sceneTitle');el.dataset.part=part;
-   if(info.art)el.dataset.scene=info.art;
+   const memory=part==='memory';
+   if(memory||id>=5)el.dataset.region=memory?'memory':String(Math.floor(id/5));
+   else if(info.art)el.dataset.scene=info.art;
    const before=part==='before',stage=Math.floor(id/5)+1+'–'+(id%5+1);
    const T=(zh,en)=>window.I18n?I18n.t(zh,en):zh;
    const end=replay?T('結束回顧','Close'):before?T('開始討伐','Start Battle'):T('返回戰果','Continue');
    const portrait=`<span class="portraitArt"></span><b></b>`;
    el.innerHTML=`<div class="storySet">
      <div class="storySky" aria-hidden="true"></div>
-     <div class="storyTop"><span>${pages} ${stage} · ${before?T('出發前','Prologue'):T('勝利後','Epilogue')}</span>
+     <div class="storyTop"><span>${pages} ${stage} · ${memory?T('月之記憶','Moon Memory'):before?T('出發前','Prologue'):T('勝利後','Epilogue')}</span>
        <button type="button" class="storySkip gameSkip" data-story="skip">${replay?T('關閉','Close'):T('跳過','Skip')} ${advanceGlyph}</button></div>
      <div class="storyTitle"><small></small><h2 id="sceneTitle"></h2><div aria-hidden="true"><i></i>✦<i></i></div></div>
      <section class="storyStage">
@@ -128,7 +132,8 @@ window.StoryPlayer=(()=>{
    }
  },true);
  function before(id,start){
-   const go=()=>play(id,'before',start),st=S?.me?.story;
+   // The very first fight starts without a story, so tell how it ended before moving on to 1-2.
+   const go=()=>id===1&&!seen(0,'after')?play(0,'after',()=>play(id,'before',start)):play(id,'before',start),st=S?.me?.story;
    // Went straight on from the first fight: show the opening film before the next chapter of it.
    if(st?.introAfter&&!st.prologueWatched&&window.V3StoryPlayer)return V3StoryPlayer.play('prologue',{onComplete:go});
    go()
@@ -139,7 +144,7 @@ window.StoryPlayer=(()=>{
  }
  function after(r,op,rewardDelay){
    clearTimeout(scheduled);
-   if(op!=='play'||S?.me?.story?.introAfter&&!S.me.story.prologueWatched||r?.mode!=='quest'||r.phase!=='over'||!r.game?.won||r.game.p.length!==1||
+   if(op!=='play'||S?.me?.story?.introAfter&&!S.me.story.prologueWatched||r?.mode!=='quest'||r.phase!=='over'||!r.game?.won||r.wager||
       !has(r.quest,'after')||seen(r.quest,'after'))return;
    const panel=document.querySelector('.questEnd');
    if(!panel)return;

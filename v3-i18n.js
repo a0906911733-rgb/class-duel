@@ -272,7 +272,7 @@
     notEnoughSummonRes: ['星石與召喚券不足', '星石与召唤券不足', 'Not enough Starstones or Tickets', '星石・召喚券が不足しています', '성석 또는 소환권이 부족합니다'],
     noPullHistory: ['尚無抽卡紀錄', '暂无抽卡记录', 'No summon history yet', '召喚履歴はまだありません', '아직 소환 기록이 없습니다'],
     // Wave 3 Phases 6-7: Story Player & 11-Chapter Archive
-    storyArchiveTitle: ['主線劇情與動畫回顧（全 11 章）', '主线剧情与动画回顾（全 11 章）', 'Main Story & Cinematic Archive (11 Chapters)', 'メインストーリー＆映像回顧（全11章）', '메인 스토리 및 시네마틱 보관함 (총 11장)'],
+    storyArchiveTitle: ['動畫回顧 · 序章與平行故事', '动画回顾 · 序章与平行故事', 'Cinematics · Prologue & Alternate Tales', '映像集・序章と別伝', '영상 · 서장과 외전'],
     storyStoryboardBadge: ['月光章節劇場', '月光章节剧场', 'Moonlight Story Theater', 'ムーンライト劇場', '문라이트 스토리 극장'],
     storyWatch: ['觀看劇情', '观看剧情', 'Watch', '再生', '감상'],
     storyReplay: ['重新觀看', '重新观看', 'Replay', 'もう一度見る', '다시 보기'],
@@ -286,7 +286,7 @@
     storyTapAudio: ['點擊開啟電影音效與配樂', '点击开启电影音效与配乐', 'Tap to enable cinematic audio', 'タップして音声・BGMを有効化', '탭하여 시네마틱 오디오 켜기'],
     storyLaunchBattle: ['進入關聯戰鬥', '进入关联战斗', 'Enter Linked Battle', '関連バトルへ', '연계 전투 시작'],
     storyPromptsBtn: ['分鏡與 AI 提示詞', '分镜与 AI 提示词', 'Storyboard & AI Prompts', '絵コンテ＆AIプロンプト', '스토리보드 & AI 프롬프트'],
-    storyHeroIntroTitle: ['主角登場 · 命運啟程', '主角登场 · 命运启程', 'Your Hero Arrives · Destiny Begins', '主人公登場・運命の幕開け', '주인공 등장 · 운명의 시작'],
+    storyHeroIntroTitle: ['同行英雄 · 首戰支援', '同行英雄 · 首战支援', 'Your Ally in the First Battle', '初戦の仲間', '첫 전투의 동료'],
     storyStartTutBattle: ['開始新手教學戰鬥', '开始新手教学战斗', 'Start Tutorial Battle', 'チュートリアル戦闘を開始', '튜토리얼 전투 시작'],
     storyGoFirstSummon: ['前往首次免費召喚', '前往首次免费召唤', 'Go to First Summon', '初回召喚へ進む', '첫 소환으로 이동'],
     storyGoHome: ['直接進入主畫面', '直接进入主画面', 'Enter Home Screen', 'ホーム画面へ', '홈 화면으로'],

@@ -4,8 +4,7 @@ window.CinePlayer = (() => {
   const en = () => !!window.I18n?.isEn?.(), L = (z, e) => (en() ? e : z);
   const cfg = () => window.V3Settings?.get?.() || {}, seen = (k) => { try { return localStorage.getItem('cd-film-' + k) === '1'; } catch { return false; } }, mark = (k) => { try { localStorage.setItem('cd-film-' + k, '1'); } catch { /* private mode */ } };
   const S = window.CDScript; S.titles = Object.fromEntries((window.V3_HEROES_DATA || []).map((h) => [h.id, h.nameZh.split('・')[0]]));
-  // stage list, map and journal read titles from here
-  window.DuelStories = Object.fromEntries(S.stages.map((s, i) => [i, { title: { zh: s.t, en: s.t }, setting: { zh: '第一季', en: 'Season 1' }, art: { 1: 'bell', 2: 'lake', 3: 'hollow', 4: 'king' }[i], before: s.b, after: s.a }]));
+  // The wedding tale (CDScript) is a side story; stages, map and journal use the Mooncore story in story.js.
 
   // ---- sound ----
   let ac = null, gain = null, loop = null; const buf = {};
@@ -35,7 +34,8 @@ window.CinePlayer = (() => {
   function close(d) { cancelAnimationFrame(raf); hush(); document.body.classList.remove('readingStory'); if (d.open) d.close(); d.remove(); if (el === d) el = null; }
 
   async function play(film, done) {
-    if (el) return done?.(); wake();
+    if (el) return void el.addEventListener('close', () => play(film, done)); // one at a time: wait for the film on screen
+    wake();
     const d = el = shell('<canvas></canvas><div class="cineDots" aria-hidden="true">' + film.shots.map(() => '<i><b></b></i>').join('') + '</div><div class="cineLive" aria-live="polite"></div>');
     let over = false, time = 0, last = 0, at = -1, q = Math.max(.4, quality), slow = 0; const cv = d.querySelector('canvas'), c = cv.getContext('2d', { alpha: false }), dots = [...d.querySelectorAll('.cineDots b')], live = d.querySelector('.cineLive');
     const end = () => { if (over) return; over = true; removeEventListener('resize', size); close(d); done?.(); };
@@ -54,7 +54,11 @@ window.CinePlayer = (() => {
       Cine.render(c, cv.width, cv.height, film, still ? s.at + s.d - .01 : time); if (time > film.dur + .5) return end(); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
   }
-  const opening = (done) => play(Cine.openingFilm(), done);
+  let openingOn = false;
+  const opening = (done) => {
+    if (openingOn && el) return void el.addEventListener('close', () => done?.()); // asked twice: play it once
+    openingOn = true; return play(Cine.mainOpening(en()), () => { openingOn = false; done?.(); });
+  };
 
   // ---- table rivals ----
   function duel(a, b) {
@@ -70,21 +74,27 @@ window.CinePlayer = (() => {
   }
 
   // ---- film library ----
+  const row = (kind, i, name, open, won) => '<div class="cineRow' + (open ? '' : ' off') + '"><span><small>' + (Math.floor(i / 5) + 1) + '-' + (i % 5 + 1) + '</small><b>' + name + '</b></span><button type="button" data-film="' + kind + i + '-before"' + (open ? '' : ' disabled') + '>' + L('開打前', 'Before') + '</button><button type="button" data-film="' + kind + i + '-after"' + (won ? '' : ' disabled') + '>' + L('打贏後', 'After') + '</button>' + (kind === 'm' && i % 5 === 4 ? '<button type="button" data-film="m' + i + '-memory"' + (won ? '' : ' disabled') + ' aria-label="' + L('月之記憶', 'Moon Memory') + '">☾</button>' : '') + '</div>';
   let lib = null;
   function library() {
     const j = window.ClassDuelV3?.me?.()?.journey || window.S?.me?.journey || { open: 0, score: {} }, area = (n) => (window.I18n ? I18n.areaName(n, Duel.stages[n * 5].area) : Duel.stages[n * 5].area);
-    if (!lib) { lib = document.createElement('dialog'); lib.id = 'cineLib'; lib.className = 'v3Dlg'; lib.addEventListener('click', (e) => { if (e.target === lib || e.target.closest('[data-x]')) lib.close(); }); document.body.append(lib); }
+    if (!lib) { lib = document.createElement('dialog'); lib.id = 'cineLib'; lib.className = 'v3Dlg'; lib.addEventListener('click', (e) => { if (e.target === lib || e.target.closest('[data-x]')) lib.close(); if (e.target.closest('[data-notes]')) { lib.close(); handle('journal'); } }); document.body.append(lib); }
     lib.innerHTML = '<div class="v3Panel v3Wide"><div class="v3PanelHead"><h2>' + L('劇情影片', 'Story films') + '</h2><button type="button" class="v3Close" data-x aria-label="' + L('關閉', 'Close') + '">✕</button></div><div class="v3PanelBody">' +
-      '<button type="button" class="cineBig" data-film="opening"><b>' + L('先看這個：一分鐘看懂故事', 'Start here: the story in a minute') + '</b><small>▶ ' + L('新郎不見了', 'The groom is gone') + '</small></button>' +
-      '<details class="caseBox"' + (j.score[0] ? ' open' : '') + '><summary>' + L('案情筆記：目前查到什麼', 'Case notes so far') + '</summary><p>' + L('要找的人：新郎裴立熙。婚禮那晚四點，月亮碎了，他也不見了。', 'Missing: the groom, Pei Lixi. At four that night the moon broke and he vanished.') + '</p><ol>' + S.stages.map((s, i) => (j.score[i] ? '<li>' + s.c + '</li>' : '')).join('') + '</ol></details>' +
+      '<button type="button" class="cineBig" data-film="opening"><b>' + L('先看這個：故事的開頭', 'Start here: how it began') + '</b><small>▶ ' + L('消失的十秒', 'The Lost Ten Seconds') + '</small></button>' +
+      '<button type="button" class="v3Gold cineNotes" data-notes>☾ ' + L('調查筆記 · 月之記憶', 'Journal · Moon Memories') + '</button>' +
+      [0, 1, 2, 3, 4].map((n) => '<h3>' + L('第 ' + (n + 1) + ' 章　', 'Chapter ' + (n + 1) + ' · ') + area(n) + '</h3><div class="cineRows">' + [0, 1, 2, 3, 4].map((k) => { const i = n * 5 + k, open = i <= j.open, won = !!j.score[i]; return row('m', i, open ? DuelStoryText.loc(DuelStories[i].title) : '？？？', open, won); }).join('') + '</div>').join('') +
+      '<details class="caseBox"><summary>' + L('支線：第十三桌', 'Side story: Table Thirteen') + '</summary>' + (j.score[4] ?
+        '<p>' + L('月亮碎掉的前一晚，王城有一場婚宴。新郎不見了。第十三桌的客人，每個都有祕密。', 'The night before the moon broke there was a wedding. The groom vanished, and every guest at table thirteen has a secret.') + '</p><div class="cineRows"><div class="cineRow"><span><b>' + L('一分鐘看懂', 'In a minute') + '</b></span><button type="button" data-film="side">▶</button></div>' +
+        S.stages.map((s, i) => { const open = i <= j.open, won = !!j.score[i]; return row('s', i, open ? s.t : '？？？', open, won); }).join('') + '</div>' +
+        '<details class="caseBox"><summary>' + L('案情筆記', 'Case notes') + '</summary><ol>' + S.stages.map((s, i) => (j.score[i] ? '<li>' + s.c + '</li>' : '')).join('') + '</ol></details>'
+        : '<p>' + L('通關第一章後開放。', 'Opens after Chapter 1.') + '</p>') + '</details>' +
       '<details class="caseBox"><summary>' + L('人物表：誰是誰', 'Who is who') + '</summary>' + S.cast.map((g) => '<h4>' + g[0] + '</h4>' + (g[1] ? '<p>' + g[1] + '</p>' : '') + '<div class="caseCast">' + g[2].map(([id, who]) => '<div><img src="bust-' + id + '.webp" alt="" loading="lazy"><b>' + (S.names[id] || '裂隙行者') + '</b><small>' + who + '</small></div>').join('') + '</div>').join('') + '</details>' +
-      [0, 1, 2, 3, 4].map((n) => '<h3>' + L('第 ' + (n + 1) + ' 集　', 'Episode ' + (n + 1) + ' · ') + area(n) + '</h3><div class="cineRows">' + [0, 1, 2, 3, 4].map((k) => { const i = n * 5 + k, open = i <= j.open, won = !!j.score[i]; return '<div class="cineRow' + (open ? '' : ' off') + '"><span><small>' + (n + 1) + '-' + (k + 1) + '</small><b>' + (open ? S.stages[i].t : '？？？') + '</b></span><button type="button" data-film="s' + i + '-before"' + (open ? '' : ' disabled') + '>' + L('開打前', 'Before') + '</button><button type="button" data-film="s' + i + '-after"' + (won ? '' : ' disabled') + '>' + L('打贏後', 'After') + '</button></div>'; }).join('') + '</div>').join('') +
       '<h3>' + L('對手恩怨', 'Rival feuds') + '</h3><div class="cineRows">' + S.duels.map((d, i) => { const ok = seen('duel' + i), nm = (l) => l.map((x) => S.names[x] || S.titles[x]).join(L('、', ', ')); return '<div class="cineRow' + (ok ? '' : ' off') + '"><span><b>' + (ok ? nm(d.a) + L(' 對 ', ' vs ') + nm(d.b) : L('在遺物對決遇到仇人就會解鎖', 'Meet this rival in a Relic Duel')) + '</b></span>' + (ok ? '<button type="button" data-film="d' + i + '">▶</button>' : '') + '</div>'; }).join('') + '</div></div></div>';
     if (!lib.open) lib.showModal();
   }
   document.addEventListener('click', (e) => {
-    const b = e.target.closest?.('[data-film]'); if (!b || b.disabled) return; e.preventDefault(); const k = b.dataset.film, m = k.match(/^([hsd])(\d+)(?:-(\w+))?$/);
-    if (k === 'opening') opening(); else if (m[1] === 'h') play(Cine.heroFilm(+m[2], +m[3])); else if (m[1] === 's') play(Cine.stageFilm(+m[2], m[3])); else play(Cine.duelFilm(S.duels[+m[2]]));
+    const b = e.target.closest?.('[data-film]'); if (!b || b.disabled) return; e.preventDefault(); const k = b.dataset.film, m = k.match(/^([hsdm])(\d+)(?:-(\w+))?$/);
+    if (k === 'opening') opening(); else if (k === 'side') play(Cine.openingFilm()); else if (m[1] === 'm') StoryPlayer.replay(+m[2], m[3]); else if (m[1] === 'h') play(Cine.heroFilm(+m[2], +m[3])); else if (m[1] === 's') play(Cine.stageFilm(+m[2], m[3])); else play(Cine.duelFilm(S.duels[+m[2]]));
   });
   return { play, opening, duel, playDuel, heroHtml, library, isOpen: () => !!el };
 })();

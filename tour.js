@@ -72,7 +72,7 @@ window.Tour = (() => {
     { id: 'story', ico: '🌙', zh: '冒險與劇情', en: 'Adventure & story', steps: [
       [home('adventure'), '出門辦案', 'On the case', '點「冒險」。', 'Tap Adventure.', { tap: 1 }],
       ['dialog[open] .pathNode.current, dialog[open] .pathNode', '一關一關打', 'Stage by stage', '進場要花月光值，一般 5 點，首領 10 點，每 6 分鐘回 1 點。打贏有金幣，還有機會拿到遺物。', 'Entry costs Stamina: 5, or 10 for bosses. One point returns every 6 minutes. Wins pay gold, and sometimes a relic.'],
-      ['', '新郎去哪了？', 'Where is the groom?', '主線就在查這件事。每過一關，多一段影片，線索在裡面。看漏了，選單的「主線劇情」都能重看。', 'That is the main story. Each stage unlocks a film with clues in it. Missed one? Replay it from Main Story in the menu.'],
+      ['', '那十秒發生了什麼？', 'What happened in those ten seconds?', '主線就在查這件事。每過一關，多一段影片，線索在裡面。看漏了，選單的「主線劇情」都能重看。', 'That is the main story. Each stage unlocks a film with clues in it. Missed one? Replay it from Main Story in the menu.'],
     ] },
     { id: 'more', ico: '🧰', zh: '商城與選單', en: 'Shop & menu', steps: [
       [nav('shop'), '商城', 'Shop', '點「商城」看一眼。', 'Tap Shop for a quick look.', { tap: 1 }],
