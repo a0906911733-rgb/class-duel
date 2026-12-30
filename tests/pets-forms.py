@@ -29,4 +29,12 @@ with sync_playwright() as pw:
   assert p.evaluate("S.room.game.p[0].h.length")==5,'hawk draws one more';assert p.locator('.petMate').count()==1
   for W,H in((390,844),(375,667),(360,640),(844,390),(667,375)):
     p.set_viewport_size(dict(width=W,height=H));w(300);y=p.evaluate("document.querySelector('.hand').getBoundingClientRect().bottom");print(W,H,round(y));assert y<=H+1
+  # evolution: Lv.3 and Lv.5 change the picture and the battle
+  p.set_viewport_size(dict(width=390,height=844));p.evaluate("act('leave')");w(500);p.evaluate(C)
+  U=lambda pet,lv:p.evaluate("""async([pet,lv])=>{const m=ClassDuelV3.me();m.pets[pet]=lv;m.stamina.cur=60;await act('petEquip',{cl:69,pet});await act('start',{mode:'quest',quest:7,cl:69});const u=S.room.game.p[0],r=[u.h.length,u.ar,u.evades,u.energy];await act('leave');return r}""",[pet,lv])
+  a,b2,c2=U(1,1),U(1,3),U(1,5);print('turtle armor',a[1],b2[1],c2[1]);assert a[1]<b2[1]<c2[1]
+  a,b2,c2=U(4,1),U(4,3),U(4,5);assert (a[0],b2[0],c2[0])==(5,5,6) and b2[3]==a[3]+1,(a,b2,c2)
+  a,c2=U(3,1),U(3,5);assert (a[2],c2[2])==(1,2)
+  p.evaluate(C);p.evaluate("ClassDuelV3.mutate(m=>{m.pets[0]=2;m.journey.food=1})");p.evaluate("V3Pets.open(69,0)");w(400);assert p.locator('.pForms .on .familiar.s1').count()==1
+  p.locator('[data-pt=feed]').tap();w(600);t=p.locator('.pEvo').inner_text();assert not p.evaluate("!!document.querySelector('#modal[open]')"),'old gear window';assert '進化成功' in t and '戰獸' in t,t;p.evaluate("document.querySelector('.pEvo').close()");w(200);assert p.locator('.pForms .on .familiar.s2').count()==1
   assert not err,err;print('PASS');b.close()

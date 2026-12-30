@@ -360,9 +360,10 @@ function rules(){
  <p>${T('鍵盤 1–6 可以出牌，Esc 關閉視窗。進度自動儲存在本機與平台雲端。','Keys 1–6 play cards, Esc closes dialogs. Progress auto-saves locally.')}</p>`);
 }
 
+const petStage=lv=>lv>=5?3:lv>=3?2:1; // Lv.3 and Lv.5 evolve
 function petArt(i,lv){
  let j=i>5?i-1:i;
- return `<span class="familiar ${lv>=5?'evolved':''}" style="--px:${j%4*100/3}%;--py:${j>=4?100:0}%">${i===5?'<b>🐸</b>':''}</span>`
+ return `<span class="familiar ${i===5?'':'s'+petStage(lv)}" style="--px:${j%4*100/3}%;--py:${j>=4?100:0}%">${i===5?'<b>🐸</b>':''}</span>`
 }
 function kennel(u,eq){
  const a=u.journey;

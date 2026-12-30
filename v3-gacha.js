@@ -365,7 +365,7 @@
 
   function itemArtHtml(entry) {
     if (entry.kind === 'hero' && window.V3Heroes) return window.V3Heroes.portraitHtml(entry.itemId, 'v3GachaArt', 1);
-    if (entry.kind === 'pet' && window.V3Pets) return '<span class="pBig v3GachaArt">' + window.V3Pets.img(entry.itemId, 1) + '</span>';
+    if (entry.kind === 'pet' && window.V3Pets) return '<span class="pBig v3GachaArt">' + window.V3Pets.img(entry.itemId, entry.petLv || 1) + '</span>';
     if (entry.kind === 'weapon' && window.V3Weapons) return window.V3Weapons.weaponArtHtml(entry.itemId, 'v3GachaArt');
     return '';
   }

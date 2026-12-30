@@ -856,7 +856,7 @@
   }
   function petRowHtml(h, m) {
     if (!window.V3Pets) return ''; const i = V3Pets.of(h.id, m);
-    return '<button type="button" class="cdPetRow" data-pets="' + h.id + '">' + (i >= 0 ? V3Pets.img(i, 1) + '<span><b>' + esc(V3Pets.name(i)) + ' Lv.' + V3Pets.lvOf(i, m) + '</b><small>' + esc(V3Pets.desc(i)) + '</small></span><em>' + (isEn() ? 'Change' : '更換') + '</em>' : '<i>🐾</i><span><b>' + (isEn() ? 'No pet yet' : '還沒帶寵物') + '</b><small>' + (isEn() ? 'A pet helps in every battle' : '寵物每場戰鬥都會幫忙') + '</small></span><em>' + (isEn() ? 'Choose' : '去挑一隻') + '</em>') + '</button>';
+    return '<button type="button" class="cdPetRow" data-pets="' + h.id + '">' + (i >= 0 ? V3Pets.img(i, V3Pets.lvOf(i, m)) + '<span><b>' + esc(V3Pets.name(i)) + (i === 5 ? '' : '・' + V3Pets.stageName(i, petStage(V3Pets.lvOf(i, m)))) + ' Lv.' + V3Pets.lvOf(i, m) + '</b><small>' + esc(V3Pets.desc(i)) + '</small></span><em>' + (isEn() ? 'Change' : '更換') + '</em>' : '<i>🐾</i><span><b>' + (isEn() ? 'No pet yet' : '還沒帶寵物') + '</b><small>' + (isEn() ? 'A pet helps in every battle' : '寵物每場戰鬥都會幫忙') + '</small></span><em>' + (isEn() ? 'Choose' : '去挑一隻') + '</em>') + '</button>';
   }
   function showForm(id, f, fresh) {
     const h = BY_ID.get(Number(id)), el = document.createElement('dialog');

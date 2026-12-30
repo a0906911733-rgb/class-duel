@@ -357,7 +357,7 @@ window.LocalEngine = (() => {
     const same = kit.pet >= 0 && pets[kit.pet][4] === c.el;
     const k = fairLv ? 1 : 1 + (lv - 1) / 15, limit = Math.round((bIdx === 3 ? 14 : 10) * k);
     const u = {
-      cl, lv, k, pw, max, hp: max, ar: Math.min(limit, (kit.pet === 1 ? 4 : 0) + (kit.v3Combat?.startArmor || 0)), limit,
+      cl, lv, k, pw, max, hp: max, ar: Math.min(limit, kit.v3Combat?.startArmor || 0), limit,
       bo: 0, wk: 0, dg: 0, evades: kit.pet === 3 ? (bIdx === 6 ? 2 : 1) : 0,
       ps: 0, h: [], dk: mix([...kit.deck]), ds: [], left: 0,
       turns: 0, skin: kit.skin || 0, pet: kit.pet, petLv: kit.petLv, same, b: bIdx,
@@ -366,9 +366,22 @@ window.LocalEngine = (() => {
       turnSetups: { buff: false, shield: false, debuff: false },
       attacksThisTurn: 0
     };
-    draw(u, kit.pet === 4 ? 5 : 4, Math.random);
+    petStart(u, kit.pet);
+    draw(u, kit.pet === 4 ? (petStage(kit.petLv) === 3 ? 6 : 5) : 4, Math.random);
     protectOpeningHand(u, Math.random);
     u.left = u.dk.length;
+    return u;
+  }
+
+  // Pets grow at Lv.3 and Lv.5; their numbers also follow the hero's level, so they matter in late chapters.
+  const petStage = (lv) => (lv >= 5 ? 3 : lv >= 3 ? 2 : 1);
+  const petPow = (u, base) => Math.max(1, Math.round(base * [1, 1.5, 2][petStage(u.petLv) - 1] * (u.k || 1) * (u.same ? 1.5 : 1)));
+  function petStart(u, pet) { // what a pet gives when the battle opens
+    const st = petStage(u.petLv); if (pet < 0) return u;
+    if (pet === 1) u.ar = Math.min(u.limit, u.ar + petPow(u, 4));
+    if (pet === 3 && st >= 2) u.ar = Math.min(u.limit, u.ar + petPow(u, 1));
+    if (pet === 3 && st >= 3) u.evades++;
+    if (pet === 4 && st >= 2) u.energy++;
     return u;
   }
 
@@ -769,7 +782,7 @@ window.LocalEngine = (() => {
       if (combo) cue.combo = combo;
       const webPenalty = wasWeb ? 2 : 0;
       const windBond = (p.b === 9 && p.hp <= p.max / 2) ? 2 : 0;
-      const weasel = (p.pet === 7 && p.attacks > 0 && p.attacks % (p.b === 4 ? 2 : 3) === 0) ? 2 : 0;
+      const weasel = (p.pet === 7 && p.attacks > 0 && p.attacks % (p.b === 4 ? 2 : 3) === 0) ? petPow(p, 2) : 0;
       const v3c = p.kit?.v3Combat;
       const v3Crit = !!(v3c && v3c.critChance > 0 && Math.random() < v3c.critChance);
       let bonus = Math.round((lvAtk + (v3c?.atkBonus || 0)) * pw) + p.bo + (combo ? combo.bonus : 0) - p.wk - webPenalty + windBond + weasel + (e.ar ? 0 : (f.back || 0)) + (tac?.add || 0);
@@ -907,7 +920,7 @@ window.LocalEngine = (() => {
       if (u.dg > 0) { u.dg--; if (isP0) playerBlocked += totalRaw; continue; }
       if (u.evades > 0) { u.evades--; if (isP0) playerBlocked += totalRaw; continue; }
       let dmg = intent.aoe ? Math.round(totalRaw * 0.7) : totalRaw;
-      if (u.pet === 6) dmg = Math.max(0, dmg - (u.b === 2 ? 2 : 1));
+      if (u.pet === 6) dmg = Math.max(0, dmg - Math.max(1, Math.round((u.b === 2 ? 2 : 1) * petStage(u.petLv) * (1 + ((u.k || 1) - 1) * .3) * (u.same ? 1.5 : 1))));
       const blocked = intent.pierce ? 0 : Math.min(u.ar, dmg);
       u.ar -= blocked;
       const hurt = Math.max(0, dmg - blocked);
@@ -962,10 +975,10 @@ window.LocalEngine = (() => {
       if (u.ps > 0) { u.hp = Math.max(0, u.hp - 2); u.ps--; TX.survive(u); }
       // Pet passives
       if (u.pet === 0 && u.turns % (u.b === 1 ? 3 : 4) === 0 && e.hp > 0) {
-        e.hp = Math.max(0, e.hp - (u.same ? 3 : 2));
+        strikeEnemy(e, petPow(u, 2));
       }
       if (u.pet === 2 && u.turns % (u.b === 5 ? 4 : 5) === 0 && u.hp > 0) {
-        u.hp = Math.min(u.max, u.hp + (u.same ? 4 : 3));
+        u.hp = Math.min(u.max, u.hp + petPow(u, 3));
       }
       if (u.b === 7 && u.hp > 0) u.hp = Math.min(u.max, u.hp + 1);
       if (u.hp > 0) {
@@ -1064,7 +1077,7 @@ window.LocalEngine = (() => {
         }
         // Lucky Bunny bonus
         if (p0.pet === 8) {
-          const mult = p0.b === 8 ? 1.4 : 1.2;
+          const mult = [1.2, 1.35, 1.5][petStage(p0.petLv) - 1] + (p0.b === 8 ? 0.2 : 0);
           earnedStars = Math.round(earnedStars * mult);
         }
       }
