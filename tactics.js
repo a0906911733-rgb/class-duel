@@ -235,10 +235,14 @@ window.Tactics = (() => {
     if (r.third && (u.tc || 0) === 2) out.add += r.third;
     if (r.boss && g.bossFight) out.add += r.boss;
     if (r.exec && g.enemy.hp < g.enemy.max * 0.3) out.add += r.exec;
+    if (g.rule === 'wild') out.mult *= 1.25;
+    if (g.rule === 'first' && first) out.mult *= 1.3;
+    if (g.rule === 'chain' && (u.tc || 0) === 2) out.mult *= 1.6;
     if (moonHas(g, el)) { out.mult *= 1.5; out.moon = true; out.add += r.moon || 0; }
     if (k === 'assassin' && u.mech.shadow) { u.mech.shadow = false; out.mult *= 2; out.notes.push(['影步 ×2', 'Shadow ×2']); }
     if (reacts(g.enemy, el)) {
       out.react = pairOf(el); out.add += r.react || 0;
+      if (g.rule === 'react') out.mult *= 1.4;
       if (out.react.id === 'shatter') { g.enemy.ar = 0; out.mult *= 1.5; }
       out.notes.push([out.react.zh + '！', out.react.en + '!']);
     }
@@ -304,6 +308,7 @@ window.Tactics = (() => {
     if (intent.base > 0) g.enemy.shock = g.plan && g.enemy.shock === true ? 1 : false;
     if (intent.curse) for (const u of g.p) if (u.hp > 0) { for (let i = 0; i < intent.curse; i++) insertAt(u.dk, 'curse'); }
   }
+  const ruleArmor = (u) => Math.max(2, Math.round(u.limit * .2)); // weekly boss rule: free armor
   function startTurn(g, u) {
     const k = classOf(u.cl);
     if (k === 'mage' && u.mech.n) { u.energy += u.mech.n; u.mech.n = 0; }
@@ -311,6 +316,8 @@ window.Tactics = (() => {
     u.tc = 0;
     const r = fxOf(u);
     if (r.guard) u.ar = Math.min(u.limit, u.ar + r.guard);
+    if (g.rule === 'guard') u.ar = Math.min(u.limit, u.ar + ruleArmor(u));
+    if (g.rule === 'flow' && g.t % 3 === 0) u.energy += 1;
     if (r.mend && !u.mended && u.hp < u.max / 2) { u.mended = true; u.hp = Math.min(u.max, u.hp + r.mend); }
     if (fxOf(u).regen && u.turns % 4 === 0) u.hp = Math.min(u.max, u.hp + fxOf(u).regen);
   }
@@ -324,5 +331,5 @@ window.Tactics = (() => {
     return { weak: w, resist: r };
   }
   return { EL, PAIRS, MOON, MECH, RELICS, SETS, survive, goldOf: (u) => fxOf(u).gold || 0, LV_AT, MASTERY, norm, partner, pairOf, reacts, moonAt, moonHas, cardEl, lvOf, playsOf, masteryLv, view, classOf, mechView,
-    relicOf, initGame, arm, refresh, beforeAttack, afterCard, endTurn, afterEnemy, startTurn, armorDecays, matchup, CURSE_HURT };
+    ruleArmor, relicOf, initGame, arm, refresh, beforeAttack, afterCard, endTurn, afterEnemy, startTurn, armorDecays, matchup, CURSE_HURT };
 })();

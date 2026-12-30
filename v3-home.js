@@ -158,7 +158,7 @@
     const shortcuts = ['team', 'weapons', 'checkin', 'adventure'].map(key =>
       '<button type="button" data-v3h="' + key + '" class="hm-' + key + '"><img class="hmPic" src="' + pics[key] + '" alt="" draggable="false">' + MENU_SVG[key] +
       '<span>' + esc(key === 'adventure' ? (isEn() ? 'Story' : '冒險') : t(key)) + '</span>' + (key==='checkin' && b.checkin ? '<i class="v3Dot"></i>' : '') + '</button>'
-    ).join('');
+    ).join('') + (window.Weekly?.unlocked() ? '<button type="button" data-v3h="weekly" class="hm-weekly"><span class="hmPic">' + monsterPic(Duel.stages[Weekly.info().ch * 5 + 4]) + '</span>' + MENU_SVG.boss + '<span>' + (isEn() ? 'Weekly' : '每週首領') + '</span>' + (Weekly.waiting() ? '<i class="v3Dot"></i>' : '') + '</button>' : '');
     const stageNo = Duel.stages?.[stIdx], stageName = stageNo ? (window.I18n ? I18n.stageName(stIdx, stageNo.name) : stageNo.name) : '';
     const heroX = h ? '<div class="hmX" style="--rc:' + (H.RARITY_COLOR?.[h.rarity] || '#ffd46e') + '">' +
       '<span class="hmRank"><b>' + h.rarity + '</b><i>' + Array.from({ length: 6 }, (_, i) => i < (prog?.star || 1) ? '★' : '☆').join('') + '</i></span>' +
@@ -446,6 +446,7 @@
         '</div>' +
         '<div class="v3MenuSec"><h4>' + esc(en ? 'Modes & Story' : '玩法與劇情') + '</h4>' +
           row('wager', MENU_SVG.wager, en ? 'Relic Duel' : '遺物對決', { sub: en ? 'Beat rivals to earn their relics' : '打贏對手，拿走他守的遺物' }) +
+          row('weekly', MENU_SVG.boss, en ? 'Weekly Boss' : '每週首領', { locked: !bossOk, lockMsg: V3.modeUnlockLabel('boss', en), sub: bossOk ? (en ? 'A new boss and rule every Monday' : '每週一換首領和規則，掉星鑄核心') : V3.modeUnlockLabel('boss', en), dot: window.Weekly?.waiting() }) +
           row('story', MENU_SVG.story, t('mainStory')) +
           row('hunt', MENU_SVG.hunt, t('hunt')) +
           row('arena', MENU_SVG.arena, t('arena'), { locked: !arenaOk, lockMsg: V3.modeUnlockLabel('arena', en), sub: arenaOk ? '' : V3.modeUnlockLabel('arena', en) }) +
@@ -546,6 +547,7 @@
       case 'adventure': homeDlg?.close(); if (typeof handle === 'function') handle('stages'); break;
       case 'tour': homeDlg?.close(); window.Tour?.hub(); break;
       case 'wager': homeDlg?.close(); window.Wager?.open(); break;
+      case 'weekly': homeDlg?.close(); window.Weekly?.open(); break;
       case 'sound': {
         const C = window.DuelFXControl; const a = C?.getAudio?.() || { sfx: true, music: true };
         const turnOn = !(a.sfx !== false || a.music !== false);

@@ -62,7 +62,7 @@ const cName=id=>window.I18n?I18n.className(id,C[id]?.n):C[id]?.n;
 const cTag=id=>window.I18n?I18n.classTag(id,C[id]?.tag):C[id]?.tag;
 const stg=r=>r.stageData||Duel.stages[r.quest];
 const sName=s=>s.wager?s.name:window.I18n?I18n.stageName(s.index,s.name):s.name;
-const sArea=s=>s.wager?T('遺物對決','Relic Duel'):window.I18n?I18n.areaName(s.ch,s.area):s.area;
+const sArea=s=>s.wager?T('遺物對決','Relic Duel'):s.weekly?T('每週首領','Weekly Boss'):window.I18n?I18n.areaName(s.ch,s.area):s.area;
 const sTip=s=>window.I18n?I18n.stageTip(s.index,s.tip):s.tip;
 const CHAPTER_ECHO_EN=['The hum fades from the glade. Beneath the first Mooncore lies a royal serial—and a whisper: "Do not return this to the throne."','The ice gives up a frozen banner: "By order of the throne: recover." The last expedition never came home.','A scorched ledger surfaces in the forge: "Summoning Roll · Third." Which attempt are we?','Ten lost seconds rise from the broken web: a crowned figure atop the spire, and a light rising from below.','The dragon’s last whisper: "You are not the first to carry the shards back." The five Mooncores point south, to the royal spire.'];
 const storyLoc=v=>window.DuelStoryText?DuelStoryText.loc(v):v;
@@ -75,7 +75,7 @@ function monsterPic(s){
  return `<div class="art monster" style="--px:${k%5*25}%;--py:${Math.floor(k/5)*100/3}%"></div>`
 }
 const stars=n=>'<span class="rating" data-stars="'+(n||0)+'"><b class="starOn">'+'★'.repeat(n||0)+'</b><i class="starOff">'+'☆'.repeat(3-(n||0))+'</i></span>';
-const numStage=s=>s.wager?Wager.vsLabel():(s.ch+1)+'–'+(s.k+1);
+const numStage=s=>s.wager?Wager.vsLabel():s.weekly?Weekly.label(s):(s.ch+1)+'–'+(s.k+1);
 function mapBook(ch=Math.floor(S.me.journey.open/5)){
  const a=S.me.journey,s=Duel.stages[ch*5+4],c=C[sel];
  dialog(T('月輝大陸','Moonlit Realm'),`<div class="mapHero" style="--a:${Duel.colors[Duel.wheel.indexOf(s.el)]}">
@@ -237,7 +237,7 @@ function questBoard(r){
  <div class="moonField">
  <section class="enemy pane ${r.wager?'':over&&g.won?'cd-clear':'cd-taint'} ${e.phase2?'rage':''}" id="f2">
  <div class="frame">${monsterPic(s)}</div>
- <div class="enemyInfo">${!over?BattleUI.intent(e,a,to):''}${g.rv&&!over?`<p class="rvThink" aria-live="polite">💭 ${TacticsUI.think(g)}</p>`:''}<small${g.rv?' hidden':''}>${!over&&!r.wager&&e.hp<=e.max/2&&DuelStories[r.quest]?.warning?'<strong class="cd-whisper">'+storyLoc(DuelStories[r.quest].warning)+'</strong>':sArea(s)} · ${e.phase2?T('第二階段','Phase 2'):s.wager?cName(s.hero):s.boss?T('首領','Boss'):T('魔物','Monster')} ${status}</small><h2>${badge(e.el)} ${sName(s)}</h2>
+ <div class="enemyInfo">${!over?BattleUI.intent(e,a,to):''}${g.rv&&!over?`<p class="rvThink" aria-live="polite">💭 ${TacticsUI.think(g)}</p>`:''}<small${g.rv?' hidden':''}>${!over&&!r.wager&&e.hp<=e.max/2&&DuelStories[r.quest]?.warning?'<strong class="cd-whisper">'+storyLoc(DuelStories[r.quest].warning)+'</strong>':s.weekly&&!over?Weekly.chip(s):sArea(s)} · ${e.phase2?T('第二階段','Phase 2'):s.wager?cName(s.hero):s.boss?T('首領','Boss'):T('魔物','Monster')} ${status}</small><h2>${badge(e.el)} ${sName(s)}</h2>
  ${miniBar(e)}${over?'':TacticsUI.foe(g)}
  </div></section>
  ${e.parts&&!over?`<div class="two split">${e.parts.map((v,k)=>btn('part:'+k,`${T('分身 ','Split ')}${k+1} · ${v} HP <progress value="${v}" max="${Math.ceil(e.max/4)}"></progress>`,part===k?'active':'',v?'':'disabled')).join('')}</div>`:''}
@@ -332,6 +332,7 @@ function lossReason(s,g,c){
 }
 function questEnd(r,s){
  if(r.wager)return Wager.endHtml(r,s);
+ if(r.weekly)return Weekly.endHtml(r,s);
  const g=r.game,a=r.reward,w=g.won,c=g.p[r.mine].cl;
  const showAds=!!window.PlatformSDK?.canShowRewarded();
  const meet=w&&!S.me.starter&&!S.me.owned.length; // no hero yet: the free summon comes before the next stage

@@ -437,6 +437,49 @@ window.LocalEngine = (() => {
     return { amount: before - e.hp, block, hp: e.hp, ar: e.ar };
   }
 
+  // ---------- WEEKLY BOSS (每週首領; numbers and rewards live in weekly.js) ----------
+  function weekly() {
+    const m = store.me, wk = window.Weekly.weekNo();
+    if (!m.weekly || typeof m.weekly !== 'object') m.weekly = { top: 0, weeks: 0 };
+    const x = m.weekly;
+    x.top = Math.max(0, Math.min(window.Weekly.TIERS.length, Math.floor(Number(x.top)) || 0));
+    if (x.week !== wk || !Array.isArray(x.clear)) { x.week = wk; x.clear = []; x.best = {}; }
+    return x;
+  }
+  function startWeekly(tier, cl) {
+    const x = weekly(), s = window.Weekly.stage(tier, x.week), u = makeQuestUnit(cl);
+    const enemy = { el: s.el, max: s.hp, hp: s.hp, ar: 0, dg: 0, ps: 0, wk: 0, skip: 0, phase2: false, parts: null, egg: null, turns: 0 };
+    const g = { quest: true, t: 1, cur: 0, online: false, ai: false, rescued: false, guard: -1, log: [[1, s.name + ' vs ' + C[cl].n]], p: [u], enemy, next: planEnemyIntent(s, enemy, 1, [u]), won: false, reason: '', last: null, remaining: 20000, seq: 0, events: [], rule: s.rule };
+    TX.initGame(g, s, store.me);
+    if (g.rule === 'guard') u.ar = Math.min(u.limit, u.ar + TX.ruleArmor(u));
+    room = { id: 'k' + Date.now().toString(36), mode: 'quest', quest: -1, stageData: s, weekly: { week: x.week, tier }, phase: 'play', round: 1, seq: 1, mine: 0, game: g, reward: null, adDoubled: false, adRevived: true, adRedrawn: true };
+  }
+  function finishWeekly(won, reason) {
+    const g = room.game, s = stageOf(room), me = store.me, p0 = g.p[0], fled = reason === '主動認輸', x = me.weekly, W = window.Weekly;
+    room.phase = 'over'; g.won = won; g.reason = reason;
+    const r = { weekly: true, ore: 0, core: 0, gold: 0, stars: 0, xp: 0, paid: [], relics: [], marks: 0 };
+    if (!fled) { me.played++; me.daily++; }
+    if (won) {
+      me.wins++; me.first = true;
+      if (!x.clear.some(Boolean)) x.weeks = (x.weeks || 0) + 1;
+      const mats = me.materials && typeof me.materials === 'object' ? me.materials : (me.materials = {});
+      for (let i = 0; i <= s.tier; i++) if (!x.clear[i]) {
+        const t = W.TIERS[i]; x.clear[i] = true; r.paid.push(i);
+        for (const k of ['ore', 'core', 'gold', 'stars']) r[k] += t[k];
+        if (t.relic) { const y = rel(); if (y.bag.length < WG.BAG) { const id = pickRelic(t.relic); y.bag.push(newRelic(id)); if (!y.seen.includes(id)) y.seen.push(id); r.relics.push(id); } else { y.marks += WG.WINMARK[t.relic]; r.marks += WG.WINMARK[t.relic]; } }
+      }
+      mats.weaponOre = (Number(mats.weaponOre) || 0) + r.ore; mats.weaponCore = (Number(mats.weaponCore) || 0) + r.core;
+      me.coins += r.gold; me.stars += r.stars;
+      if (r.paid.length) { r.xp = 40 + s.tier * 20; me.xp[p0.cl] = (me.xp[p0.cl] || 0) + r.xp; syncHeroLv(p0.cl); }
+      if (!x.best[s.tier] || g.t < x.best[s.tier]) { x.best[s.tier] = g.t; r.record = true; }
+      if (s.tier + 1 > x.top) { x.top = s.tier + 1; if (x.top < W.TIERS.length) r.opened = x.top; }
+      bounty('react5', g.reactions || 0);
+      trackCommissions({ win: 1, boss: 1, hp50: p0.hp >= p0.max / 2 ? 1 : 0, fast: g.t <= 8 ? 1 : 0 });
+    }
+    room.reward = r;
+    persist();
+  }
+
   // ---------- RELIC DUEL (遺物對決, single-player edition) ----------
   const WG = { LV: 10, DAILY: 20,
     // Nothing is ever staked or lost. The first TAKE wins a day hand over the rival's relic, later wins pay Moon Marks.
@@ -951,6 +994,7 @@ window.LocalEngine = (() => {
 
   function finishQuest(won, reason) {
     if (room.wager) return finishWager(won ? 'win' : 'lose', reason);
+    if (room.weekly) return finishWeekly(won, reason);
     const g = room.game;
     const s = stageOf(room);
     const p0 = g.p[0];
@@ -1395,6 +1439,12 @@ window.LocalEngine = (() => {
       if (!room) return snapshot();
       const prev = room;
       if (prev.wager) return snapshot();
+      if (prev.weekly) {
+        weekly(); // past Monday the old boss is gone: go back and meet the new one
+        if (prev.weekly.week !== store.me.weekly.week) { room = null; persist(); return snapshot({ note: say('新的一週開始了，換了一位首領', 'A new week: a new boss has arrived') }); }
+        startWeekly(prev.weekly.tier, prev.game.p[0].cl); room.round = prev.round + 1;
+        return snapshot();
+      }
       if (prev.mode === 'quest') {
         const short = staminaShortError(prev.quest);
         if (short) return short;
@@ -1520,6 +1570,14 @@ window.LocalEngine = (() => {
       return snapshot();
     }
 
+    if (op === 'weeklyBoard') { if (!room) weekly(); persist(); return snapshot(); }
+    if (op === 'weeklyStart') {
+      const x = weekly(), tier = Number(body.tier), cl = Number(body.cl);
+      if (!window.ClassDuelV3?.isModeUnlocked('boss')) return { error: say('通關 1-5 後開放', 'Clear Stage 1-5 to unlock') };
+      if (!store.me.owned.includes(cl) || !window.Weekly.TIERS[tier] || tier > x.top) return { error: say('這個難度還沒開放', 'This tier is still locked') };
+      startWeekly(tier, cl); persist();
+      return snapshot();
+    }
     if (op === 'wagerOpen') {
       const g = room?.game; if (!room?.wager || room.phase !== 'play' || !g.wait) return snapshot();
       openWager(g, stageOf(room), visuals); g.seq++; room.seq++;

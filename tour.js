@@ -39,7 +39,7 @@ window.Tour = (() => {
       [home('weapons'), '拿傢伙', 'Gear up', '點「武器」。', 'Tap Weapons.', { tap: 1 }],
       ['dialog[open] .v3HeroPickBar', '先選誰要拿', 'Pick who holds it', '每位英雄都有一把專屬武器，交給對的人效果最好。', 'Every hero has a signature weapon that works best in the right hands.'],
       ['dialog[open] [data-v3rec]', '自動挑', 'Quick equip', '點「一鍵推薦裝備」，幫他拿手上最合適的。', 'Tap this to equip the best fit you own.', { tap: 1 }],
-      ['dialog[open] [data-v3wa="lvl"]', '升級', 'Level up', '用鍛造礦石升級。拆掉多的武器會拿到礦石，商城也有。', 'Weapon Ore levels it up. Break down spare weapons for more, or check the Shop.'],
+      ['dialog[open] [data-v3wa="lvl"]', '升級', 'Level up', '用鍛造礦石升級。打贏冒險關卡就會掉，拆掉多的武器也有。', 'Weapon Ore levels it up. Stage wins drop it, and so do spare weapons, or check the Shop.'],
     ] },
     { id: 'wager', ico: '⚖️', zh: '遺物對決', en: 'Relic Duel', steps: [
       ['#v3Home .hmWager, #v3Home .hmTable', '來對決吧', 'Step in', '點這裡進去。這次先練習。', 'Tap to enter. This one is practice.', { tap: 1 }],
