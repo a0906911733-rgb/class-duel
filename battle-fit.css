@@ -94,3 +94,4 @@ html #root main.journey.solo .moonField:has(.tellBreak) .tellBreak{margin-top:0!
 html #root main.journey.solo .moonField:has(.tellBreak) :is(#f2.enemy.pane,.team>.unit:only-child){padding-block:2px!important}
 html #root main.journey .fightTop.command{height:42px!important}
 }
+.meetLine{margin:10px 0 6px;font-size:16px;color:#ffe9a8}

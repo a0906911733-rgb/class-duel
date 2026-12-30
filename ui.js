@@ -68,7 +68,7 @@ async function act(op,body={},quiet=false){
 
   if(!snapshot||!C[sel])focusHero(S.me.owned.includes(sel)?sel:S.me.owned[0]??0);
   if(S.out?.[0]?.pool===2){rank=0;focusHero(S.out[0].cl)}
-  if(op==='leave'){clearNotify();if(oldRoom?.game)focusHero(oldRoom.game.p[oldRoom.mode==='local'?0:oldRoom.mine].cl);}
+  if(op==='leave'){clearNotify();if(oldRoom?.game){const c=oldRoom.game.p[oldRoom.mode==='local'?0:oldRoom.mine].cl;focusHero(S.me.owned.length&&!S.me.owned.includes(c)?S.me.owned.at(-1):c);}} // a borrowed hero steps aside for your own
 
   if(!quiet||oldRoom?.seq!==S.room?.seq)modal.close();
   if(S.room?.phase==='pick')rosterPage=0;

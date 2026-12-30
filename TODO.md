@@ -67,4 +67,6 @@ Codex 和 Claude 共用。做完一步就打勾，並在底下寫一行：做了
 - [x] C03：橫向戰鬥（battle-fit.css 最後兩段）。
 - 測試：tests/ 內 memories、guide、tour、steady、tactics、quality、entitlements、regression、battle-show、save-guard 全數通過；兩個舊版本的存檔載入後，星石、金幣、英雄、等級、武器、遺物、進度相同。
 - 備份標籤：backup-main-before-merge、backup-test-before-merge。
-- 下一步：C01 下架沒有效果的外觀、C02 第一場勝利後首抽。
+- [x] C01：下架 4 款武器外觀與 4 款戰鬥特效，買過的由信箱退款一次（付費鑽石換成星石）；角色造型分頁改名「主畫面光暈」（v3-shop.js、v3-home.js、v3-i18n.js、tour.js）。
+- [x] C02：第一場勝利後先免費召喚，再到下一關；抽到的英雄自動成為主角（adventure.js、ui.js）。測試：`python3 tests/first-hero.py <瀏覽器路徑>`。
+- 下一步：Codex 試玩並回報意見（只寫文件）。

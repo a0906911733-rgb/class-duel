@@ -334,6 +334,7 @@ function questEnd(r,s){
  if(r.wager)return Wager.endHtml(r,s);
  const g=r.game,a=r.reward,w=g.won,c=g.p[r.mine].cl;
  const showAds=!!window.PlatformSDK?.canShowRewarded();
+ const meet=w&&!S.me.starter&&!S.me.owned.length; // no hero yet: the free summon comes before the next stage
  const canDouble=showAds&&w&&!r.adDoubled&&a?.stars>0;
  const canRevive=showAds&&!w&&!r.adRevived&&g.reason!=='主動認輸';
  return `<div class="cover"><div class="pane center end questEnd"><div class="eyebrow">${sArea(s)} · ${T(g.t+' 輪','Turn '+g.t)}</div><h1>${w?T('討伐勝利','Victory!'):g.reason==='主動認輸'?T('撤退','Retreated'):T('敗北','Defeat')}</h1>
@@ -350,7 +351,8 @@ function questEnd(r,s){
  ${canRevive?btn('adRevive','<span class="adTag">AD</span>'+T('看廣告復活續戰 (50% HP)','Watch Ad: Revive (50% HP)'),'adBtn wide'):''}
  ${storyResult(r)}
  ${w&&s.boss?btn('memory:'+r.quest,'☾ '+T('月之記憶','Moon Memory'),'wide'):''}
- ${w&&s.index<24?btn('next',T('前往下一關','Next Stage'),'gold'):''}
+ ${meet?`<p class="meetLine">${T('有人看見月光，朝你走來了。','Someone saw the moonlight and is walking your way.')}</p>`+btn('first',T('看看是誰（免費召喚）','See Who It Is (Free Summon)'),'gold'):''}
+ ${w&&!meet&&s.index<24?btn('next',T('前往下一關','Next Stage'),'gold'):''}
  ${btn('again',w?T('再戰一局','Play Again'):T('再試一次','Try Again'),(w?s.index<24:lvl(c)<s.lv)?'wide':'gold')}
  <div class="two">${btn('log',T('戰報','Log'))}${btn('leave',T('返回選角','Lobby'))}</div></div></div>`
 }

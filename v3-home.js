@@ -336,7 +336,7 @@
   function mailPanel() {
     panel(() => {
       const m = me();
-      const rows = (m.mail || []).map((x) => '<div class="v3Item ' + (x.claimed ? 'claimed' : 'ready') + '">' + ico('letter', 'cdPic') + '<div class="v3ItemMain"><b>' + esc(t('welcomeMail')) + '</b><small>' + esc(t('welcomeMailBody')) + '</small>' + rewardHtml(x.rewards || {}) + '</div>' + (x.claimed ? '<span class="v3Tag">' + t('claimed') + '</span>' : '<button type="button" class="v3Gold" data-v3mail="' + esc(x.id) + '">' + t('claim') + '</button>') + '</div>').join('');
+      const rows = (m.mail || []).map((x) => '<div class="v3Item ' + (x.claimed ? 'claimed' : 'ready') + '">' + ico('letter', 'cdPic') + '<div class="v3ItemMain"><b>' + esc(t(x.kind === 'fxRefund' ? 'fxRefundMail' : 'welcomeMail')) + '</b><small>' + esc(t(x.kind === 'fxRefund' ? 'fxRefundBody' : 'welcomeMailBody')) + '</small>' + rewardHtml(x.rewards || {}) + '</div>' + (x.claimed ? '<span class="v3Tag">' + t('claimed') + '</span>' : '<button type="button" class="v3Gold" data-v3mail="' + esc(x.id) + '">' + t('claim') + '</button>') + '</div>').join('');
       showPanel('✉️ ' + t('mail'), '<div class="v3List">' + rows + '</div>', '', 'mail');
     });
   }

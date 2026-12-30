@@ -76,7 +76,7 @@ window.Tour = (() => {
     ] },
     { id: 'more', ico: '🧰', zh: '商城與選單', en: 'Shop & menu', steps: [
       [nav('shop'), '商城', 'Shop', '點「商城」看一眼。', 'Tap Shop for a quick look.', { tap: 1 }],
-      ['#v3ShopDlg .v3ShopTabs', '這裡是展示', 'Display only', '造型、特效、素材都在這。現在是預覽版，標美金的按下去也不會真的扣錢。', 'Skins, effects and materials. This is a preview build, so items priced in dollars never charge you.'],
+      ['#v3ShopDlg .v3ShopTabs', '三個貨架', 'Three shelves', '主畫面光暈、養成素材、頭像和背景。都用金幣或星石買，不用花錢。', 'Home glow, materials, and avatars with backgrounds. All paid with Gold or Starstones, never real money.'],
       ['#v3ShopDlg .v3X', '走吧', 'Moving on', '點 ✕ 關掉。', 'Tap ✕ to close.', { tap: 1 }],
       ['#v3Home .v3MenuBtn', '其他都在選單', 'The rest is in the menu', '點右上角 ☰。', 'Tap ☰ at the top right.', { tap: 1 }],
       ['dialog[open] .v3MenuRow[data-v3h="quests"]', '每日任務和信箱', 'Quests and mail', '有紅點就是有東西可以領。', 'A red dot means something is waiting for you.'],
@@ -86,7 +86,7 @@ window.Tour = (() => {
     ] },
   ];
   let cur = null, step = 0, el = null, timer = 0, since = 0, lastKey = '', card = '';
-  const st = () => S?.me?.tour || { on: false, done: [] };
+  const st = () => { const t = S?.me?.tour; return t && Array.isArray(t.done) ? t : { on: false, ...t, done: [] }; };
   const next = () => CH.findIndex((c) => !st().done.includes(c.id));
   const closeAll = () => document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   const atHome = () => !!S?.me && !S.room && vis($('#v3Home'));

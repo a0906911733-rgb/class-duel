@@ -205,8 +205,26 @@
 
   // V3.4 used a separate, unmetered first-purchase record. Convert once,
   // preserving the receipt, existing rewards and any later refund.
+  // Weapon looks and battle effects changed nothing on screen, so they are off sale until they really work.
+  const RETIRED = new Set(['weaponAppearance', 'battleFx']);
+  // Anyone who bought one gets the price back once, by mail. Paid diamonds come back as Starstones, the only kind still in use.
+  function returnRetired(m, s) {
+    const ids = [...s.weaponAppearances, ...s.battleFx]; if (!ids.length) return;
+    const back = { stars: 0, gold: 0 };
+    for (const id of ids) {
+      const it = ITEM_MAP.get(id), tx = s.transactions.find((x) => x?.itemId === id && x.status !== 'returned'); if (!it && !tx) continue;
+      const cost = Number(tx?.cost ?? it?.cost) || 0, cur = tx?.currency || it?.currency;
+      if (cur === 'gold') back.gold += cost; else back.stars += cur === 'paidDiamonds' ? Math.round(cost * 0.15) * 10 : cost;
+      if (tx) tx.status = 'returned';
+    }
+    s.weaponAppearances = []; s.battleFx = []; s.equippedWeaponAppearance = null; s.equippedBattleFx = null;
+    if (!Array.isArray(m.mail)) m.mail = [];
+    m.mail.unshift({ id: 'fx_refund_' + Date.now(), kind: 'fxRefund', claimed: false, rewards: Object.fromEntries(Object.entries(back).filter(([, v]) => v)), at: Date.now() });
+  }
+
   function normalizeOrders(m) {
     const s = ensureShop(m);
+    returnRetired(m, s);
     for (const tx of s.transactions) {
       if (tx?.itemId !== firstPack.id) continue;
       s.firstTopupClaimed = true;
@@ -283,7 +301,7 @@
     // Hard safety guard
     if (window.ENABLE_REAL_PAYMENTS !== false) window.ENABLE_REAL_PAYMENTS = false;
     const item = ITEM_MAP.get(itemId);
-    if (!item) return { ok: false, reason: 'unknown_item' };
+    if (!item || RETIRED.has(item.category)) return { ok: false, reason: 'unknown_item' };
     if (!orderId || inFlightOrders.has(orderId)) return { ok: false, duplicate: true, reason: 'duplicate_order' };
 
     inFlightOrders.add(orderId);
@@ -546,7 +564,7 @@
       ['materials', '⛏', 'shopTabMaterials'],
       ['profile', '🖼', 'shopTabProfile'],
       ['records', '🛡', 'shopTabRecords']
-    ].filter(([id]) => PREVIEW || !['featured', 'passes', 'topup', 'records'].includes(id));
+    ].filter(([id]) => id !== 'weaponFx').filter(([id]) => PREVIEW || !['featured', 'passes', 'topup', 'records'].includes(id));
     return '<div class="v3ShopTabs" role="tablist">' + tabs.map(([id, ico, key]) =>
       '<button type="button" role="tab" aria-selected="' + (activeTab === id) + '" class="v3ShopTab ' + (activeTab === id ? 'on' : '') + '" data-v3shop-tab="' + id + '">' + '<img class="cdIco" src="ui/' + TAB_PIC[id] + '.svg?v=1" alt=""> ' + esc(key === 'featured' ? (lang() === 'en' ? 'Featured' : '超值精選') : t(key)) + '</button>'
     ).join('') + '</div>';
@@ -654,27 +672,6 @@
     }).join('') + '</div>';
   }
 
-  function renderWeaponFx(m) {
-    const eqW = m.shop?.equippedWeaponAppearance;
-    const eqFx = m.shop?.equippedBattleFx;
-    return '<h4>⚔️ ' + esc(t('shopSecWeaponApp')) + '</h4><div class="v3ShopGrid">' + CATALOG.weaponAppearances.map((it) => {
-      const owned = isOwned(m, it);
-      return '<div class="v3ShopCard" style="--ac:' + it.color + '">' +
-        '<div class="v3ShopSwatch" style="background:radial-gradient(circle,' + it.color + '55, #0a1026 75%);border-color:' + it.color + '">⚔️</div>' +
-        '<b>' + esc(loc(it.name)) + '</b><small>' + esc(loc(it.desc)) + '</small>' +
-        (owned ? equipBtnHtml('weaponAppearance', it.id, eqW === it.id) : '<button type="button" class="v3Gold v3ShopBuyBtn" data-v3shop-buy="' + it.id + '">' + esc(currencyLabel(it.currency, it.cost)) + '</button>') +
-      '</div>';
-    }).join('') + '</div>' +
-    '<h4>⚡ ' + esc(t('shopSecBattleFx')) + '</h4><div class="v3ShopGrid">' + CATALOG.battleFx.map((it) => {
-      const owned = isOwned(m, it);
-      return '<div class="v3ShopCard" style="--ac:' + it.color + '">' +
-        '<div class="v3ShopSwatch" style="background:radial-gradient(circle,' + it.color + '55, #0a1026 75%);border-color:' + it.color + '">⚡</div>' +
-        '<b>' + esc(loc(it.name)) + '</b><small>' + esc(loc(it.desc)) + '</small>' +
-        (owned ? equipBtnHtml('battleFx', it.id, eqFx === it.id) : '<button type="button" class="v3Gold v3ShopBuyBtn" data-v3shop-buy="' + it.id + '">' + esc(currencyLabel(it.currency, it.cost)) + '</button>') +
-      '</div>';
-    }).join('') + '</div>';
-  }
-
   function renderMaterials(m) {
     return '<div class="v3ShopGrid">' + CATALOG.materials.map((it) =>
       '<div class="v3ShopCard">' +
@@ -715,7 +712,7 @@
       '<div class="v3ShopTxRow">' +
         '<div><b>' + esc(tx.itemName) + '</b><small>' + esc(tx.orderId) + ' · ' + esc(currencyLabel(tx.currency, tx.cost)) + '</small></div>' +
         '<div class="v3ShopTxRight">' +
-          '<span class="v3ShopTxStat ' + (tx.status === 'refunded_sim' ? 'ref' : 'ok') + '">' + esc(tx.status === 'refunded_sim' ? t('shopRefunded') : t('shopCompleted')) + '</span>' +
+          '<span class="v3ShopTxStat ' + (tx.status === 'refunded_sim' ? 'ref' : 'ok') + '">' + esc(/^re(funded|turned)/.test(tx.status) ? t('shopRefunded') : t('shopCompleted')) + '</span>' +
           (tx.currency === 'usd_sim' && tx.status === 'completed_sim' ? '<button type="button" class="v3ShopRefBtn" data-v3shop-refund="' + esc(tx.orderId) + '">' + esc(t('shopRefundBtn')) + '</button>' : '') +
         '</div>' +
       '</div>'
@@ -752,7 +749,7 @@
         '<div class="v3ShopConfMeta">' +
           '<div><span>' + esc(t('shopOrderId')) + ':</span> <code>' + esc(orderId) + '</code></div>' +
           '<div><span>' + esc(t('shopBalanceChange')) + ':</span> <b>' + esc(balLine) + '</b></div>' +
-          '<div><span>Cost:</span> <b>' + esc(currencyLabel(item.currency, item.cost)) + '</b></div>' +
+          '<div><span>' + esc(lang() === 'zh-Hans' ? '价格' : lang() === 'zh-Hant' ? '價格' : lang() === 'ja' ? '価格' : lang() === 'ko' ? '가격' : 'Cost') + ':</span> <b>' + esc(currencyLabel(item.currency, item.cost)) + '</b></div>' +
         '</div>' +
         '<div class="v3ShopConfBtns">' +
           '<button type="button" data-v3shop-cancel>' + esc(t('shopCancelBtn')) + '</button>' +
@@ -772,7 +769,6 @@
     else if (activeTab === 'topup') body = renderTopup(m);
     else if (activeTab === 'passes') body = renderPasses(m);
     else if (activeTab === 'skins') body = renderSkins(m);
-    else if (activeTab === 'weaponFx') body = renderWeaponFx(m);
     else if (activeTab === 'materials') body = renderMaterials(m);
     else if (activeTab === 'profile') body = renderProfileCosmetics(m);
     else body = renderRecords(m);
@@ -791,7 +787,7 @@
     try { window.MoonGuideUpdate?.(); } catch (_) {}
     const dlg = modal();
     if (!dlg) return;
-    if (tab) activeTab = tab;
+    if (tab) activeTab = tab === 'weaponFx' ? 'skins' : tab;
     pendingConfirm = null;
     isOpen = true;
     render();
