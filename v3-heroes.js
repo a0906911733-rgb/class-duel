@@ -94,13 +94,13 @@
     if (!ids.length) return bonuses;
     if (ids.length >= 4) {
       bonuses.atkPct += 12; bonuses.hpPct += 12;
-      bonuses.tags.push({ zh: '滿編戰陣 (ATK+12% HP+12%)', en: 'Full Party (ATK+12% HP+12%)' });
+      bonuses.tags.push({ zh: '滿編戰陣 (攻擊+12% 生命+12%)', en: 'Full Party (ATK+12% HP+12%)' });
     } else if (ids.length === 3) {
       bonuses.atkPct += 8; bonuses.hpPct += 8;
-      bonuses.tags.push({ zh: '三人聯攜 (ATK+8% HP+8%)', en: 'Triad Pact (ATK+8% HP+8%)' });
+      bonuses.tags.push({ zh: '三人聯攜 (攻擊+8% 生命+8%)', en: 'Triad Pact (ATK+8% HP+8%)' });
     } else if (ids.length === 2) {
       bonuses.atkPct += 5; bonuses.hpPct += 5;
-      bonuses.tags.push({ zh: '雙人協戰 (ATK+5% HP+5%)', en: 'Duo Vanguard (ATK+5% HP+5%)' });
+      bonuses.tags.push({ zh: '雙人協戰 (攻擊+5% 生命+5%)', en: 'Duo Vanguard (ATK+5% HP+5%)' });
     }
     const elCounts = {}, clsCounts = {};
     for (const id of ids) {
@@ -112,10 +112,10 @@
     const distinctEl = Object.keys(elCounts).length;
     if (maxEl >= 3) {
       bonuses.atkPct += 15; bonuses.hpPct += 10;
-      bonuses.tags.push({ zh: '元素共鳴 III (ATK+15% HP+10%)', en: 'Elemental Resonance III (ATK+15% HP+10%)' });
+      bonuses.tags.push({ zh: '元素共鳴 III (攻擊+15% 生命+10%)', en: 'Elemental Resonance III (ATK+15% HP+10%)' });
     } else if (maxEl >= 2) {
       bonuses.atkPct += 8; bonuses.hpPct += 5;
-      bonuses.tags.push({ zh: '元素共鳴 II (ATK+8% HP+5%)', en: 'Elemental Resonance II (ATK+8% HP+5%)' });
+      bonuses.tags.push({ zh: '元素共鳴 II (攻擊+8% 生命+5%)', en: 'Elemental Resonance II (ATK+8% HP+5%)' });
     }
     if (distinctEl >= 4) {
       bonuses.atkPct += 10; bonuses.hpPct += 10; bonuses.defPct += 10; bonuses.critBonus += 5;
@@ -126,15 +126,15 @@
     const strikers = (clsCounts.assassin || 0) + (clsCounts.archer || 0) + (clsCounts.gunslinger || 0) + (clsCounts.mage || 0);
     if (tanks >= 1 && healers >= 1) {
       bonuses.hpPct += 10; bonuses.startArmor += 2;
-      bonuses.tags.push({ zh: '聖盾陣線 (HP+10% 開場護甲+2)', en: 'Iron Sanctum (HP+10% Start Armor+2)' });
+      bonuses.tags.push({ zh: '聖盾陣線 (生命+10% 開場護甲+2)', en: 'Iron Sanctum (HP+10% Start Armor+2)' });
     }
     if (strikers >= 2) {
       bonuses.atkPct += 10; bonuses.critBonus += 4;
-      bonuses.tags.push({ zh: '疾襲突擊 (ATK+10% 暴擊+4%)', en: 'Blitz Formation (ATK+10% CRIT+4%)' });
+      bonuses.tags.push({ zh: '疾襲突擊 (攻擊+10% 暴擊+4%)', en: 'Blitz Formation (ATK+10% CRIT+4%)' });
     }
     if ((clsCounts.spellblade || 0) >= 1 && ((clsCounts.summoner || 0) + (clsCounts.mage || 0)) >= 1) {
       bonuses.atkPct += 8; bonuses.defPct += 8;
-      bonuses.tags.push({ zh: '魔劍秘法 (ATK+8% DEF+8%)', en: 'Arcane Vanguard (ATK+8% DEF+8%)' });
+      bonuses.tags.push({ zh: '魔劍秘法 (攻擊+8% 防禦+8%)', en: 'Arcane Vanguard (ATK+8% DEF+8%)' });
     }
     return bonuses;
   }
@@ -752,7 +752,7 @@
       '<div class="v3DetailMeta">' +
         '<div class="v3DetailTitleRow"><h3>' + esc(heroDisplayName(h.id)) + '</h3><span class="v3StarsInline">' + '★'.repeat(p.star) + '☆'.repeat(6 - p.star) + '</span></div>' +
         '<div class="v3TagRow"><span class="v3Tag">' + esc(classLabel(h.classKey)) + '</span><span class="v3Tag" style="color:' + (META.ELEMENTS[h.element]?.color || '#fff') + '">' + esc(elemLabel(h.element)) + '</span><span class="v3Tag">' + esc(isEn() ? h.factionEn : h.factionZh) + '</span><span class="v3Tag v3PowTag">⚔ ' + st.power + '</span></div>' +
-        '<div class="v3StatGrid"><span>' + (isEn() ? 'HP' : '生命') + ' <b>' + bs.hp + '</b></span><span>' + (isEn() ? 'Hit' : '傷害') + ' <b>+' + bs.atk + '</b></span><span>DEF <b>' + st.def + '</b></span><span>SPD <b>' + st.spd + '</b></span><span>CRIT <b>' + st.crit + '%</b></span><span>Lv <b>' + p.lv + '/' + maxLv + '</b></span></div>' +
+        '<div class="v3StatGrid"><span>' + (isEn() ? 'HP' : '生命') + ' <b>' + bs.hp + '</b></span><span>' + (isEn() ? 'Hit' : '傷害') + ' <b>+' + bs.atk + '</b></span><span>' + (isEn() ? 'DEF' : '防禦') + ' <b>' + st.def + '</b></span><span>' + (isEn() ? 'SPD' : '速度') + ' <b>' + st.spd + '</b></span><span>' + (isEn() ? 'CRIT' : '暴擊') + ' <b>' + st.crit + '%</b></span><span>' + (isEn() ? 'Lv' : '等級') + ' <b>' + p.lv + '/' + maxLv + '</b></span></div>' +
         skillIconsRow +
       '</div></div>' +
       (has ? starPanelHtml(h, p, m) : '') +

@@ -52,6 +52,36 @@ html #root main.journey .moonField #f2 .enemyInfo .tell:has(.tellBreak){flex-wra
 @keyframes cdBrFlash{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.25);opacity:0}}
 @keyframes cdBrText{0%{transform:translate(-50%,-50%) scale(2.4);opacity:0}22%{transform:translate(-50%,-50%) scale(1);opacity:1}74%{transform:translate(-50%,-50%) scale(1.04);opacity:1}100%{transform:translate(-50%,-20%) scale(1);opacity:0}}
 @keyframes cdBrShard{0%{transform:rotate(var(--a)) translateY(0) scale(.4);opacity:1}60%{opacity:1}100%{transform:rotate(var(--a)) translateY(calc(var(--d)*-1.5)) rotate(220deg) scale(.7);opacity:0}}
+/* Weapon stones on the result screen, and how to get them */
+.stoneDrop{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}.stoneDrop span{display:inline-flex;align-items:center;gap:5px;padding:3px 11px 3px 6px;border-radius:99px;background:#0007;border:1px solid #8fb4e866;font-weight:700;color:#fff3cf}.stoneDrop img{width:24px;height:24px}
+.cdHow{margin:8px 0;border:1px solid #f1c98355;border-radius:12px;background:#0004}.cdHow summary{min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:700;color:#ffe2a0;cursor:pointer}.cdHow summary::after{content:"▾";margin-left:auto}.cdHow p{margin:0 14px 8px;font-size:14px;line-height:1.55;text-align:left}.cdHow button{margin:2px 14px 12px}
+/* All ten results on one screen */
+.v3GachaResGrid:has(.many){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;max-height:72dvh!important}
+.v3GachaResults:has(.many){padding:12px!important}.v3GachaResults:has(.many) h3{margin:0 0 6px}
+.v3GachaCard.many .v3GachaCardArt{aspect-ratio:auto!important;height:clamp(66px,12dvh,120px)!important}.v3GachaCard.many .v3GachaCardArt img{object-fit:cover!important;object-position:50% 12%!important}
+.v3GachaCard.many .v3GachaCardMeta{padding:3px 5px 4px}.v3GachaCard.many .v3GachaCardMeta b{font-size:13px}.v3GachaCard.many .v3GachaCardMeta small{margin:0;line-height:1.2;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+.v3GachaCard.many :is(.v3RarTag,.v3NewBadge,.v3ShardBadge){font-size:12px!important;line-height:1.2;padding:2px 6px!important}
+@media (orientation:landscape){.v3GachaResGrid:has(.many){grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+.v3GachaAnim:has(.v3GachaResults:not([hidden])) .v3GachaAnimBar{display:none}
+/* Two heroes side by side: portrait next to the name, health underneath */
+html #root main.journey.withAlly .moonField .team{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important;width:100%!important}
+html #root main.journey.withAlly .moonField .team>.unit{position:relative!important;display:grid!important;grid-template-columns:clamp(58px,17vw,96px) minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto!important;gap:2px 8px!important;padding:7px 8px!important;height:auto!important;min-height:0!important;align-content:start!important;border-radius:14px;background:linear-gradient(#251a4ae6,#140e2ce6)!important;border:1.5px solid #f1c98377!important}
+html #root main.journey.withAlly .moonField .team>.unit.acting{border-color:#ffe08a!important;box-shadow:0 0 14px #ffd36a77}
+html #root main.journey.withAlly .moonField .team .unitText{display:contents!important}
+html #root main.journey.withAlly .moonField .team .frame.heroTallFrame{position:relative!important;inset:auto!important;transform:none!important;display:block!important;grid-column:1!important;grid-row:1/3!important;width:100%!important;height:auto!important;aspect-ratio:1/1!important;margin:0!important;min-height:0!important;max-height:none!important}
+html #root main.journey.withAlly .moonField .team .frame.heroTallFrame :is(img,canvas){object-fit:cover!important;object-position:50% 0!important}
+html #root main.journey.withAlly .moonField .team .unitText>small{grid-column:2!important;grid-row:1!important;align-self:end!important;margin:0!important;font-size:12px!important;white-space:normal!important}
+html #root main.journey.withAlly .moonField .team .unitText>h3{grid-column:2!important;grid-row:2!important;align-self:start!important;margin:0!important;font-size:15px!important;line-height:1.2!important;text-align:left!important;position:static!important}
+html #root main.journey.withAlly .moonField .team .unitText .vitals{grid-column:1/-1!important;grid-row:3!important;width:100%!important;margin:2px 0 0!important}
+html #root main.journey.withAlly .moonField .team .unitText>.tMech{grid-column:1/-1!important;grid-row:4!important;margin:0!important}
+html #root main.journey.withAlly .moonField .team>.unit>.status{position:static!important;grid-column:1/-1!important;grid-row:5!important;max-width:none!important;margin:0!important;padding:0!important;font-size:12px!important;line-height:1.3!important;background:none!important;text-align:left!important}
+/* Home held sideways: the big button leaves the hero alone */
+@media (orientation:landscape) and (max-height:560px){
+html #v3Home.v3HomeClean .v3StageCta{position:absolute!important;left:auto!important;right:3%!important;bottom:14px!important;top:auto!important;transform:none!important;width:min(38vw,330px)!important;margin:0!important}
+html #v3Home.v3HomeClean .v3StageCta .v3BattleBig{width:100%!important;position:static!important;transform:none!important;margin:0!important}
+html #v3Home.v3HomeClean .v3HeroTag{position:absolute!important;left:auto!important;right:3%!important;bottom:92px!important;top:auto!important;transform:none!important;width:min(38vw,330px)!important;margin:0!important;text-align:center}
+html #v3Home .v3Hero{left:40%!important}
+}
 /* Phone held sideways: both sides next to each other, one row of cards, nothing to scroll. */
 @media (orientation:landscape) and (max-height:500px){
 html #root main.journey{--hand-h:clamp(112px,33dvh,150px)!important}
@@ -95,3 +125,50 @@ html #root main.journey.solo .moonField:has(.tellBreak) :is(#f2.enemy.pane,.team
 html #root main.journey .fightTop.command{height:42px!important}
 }
 .meetLine{margin:10px 0 6px;font-size:16px;color:#ffe9a8}
+@media (orientation:landscape) and (max-height:500px){
+html #root main.journey.withAlly .moonField{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;gap:0 26px!important;padding:3px 0!important;margin:0!important;min-height:0!important;width:100%!important;max-width:none!important;align-items:stretch!important}
+html #root main.journey.withAlly .moonField #f2.enemy.pane{grid-column:2!important;grid-row:1!important;grid-template-columns:minmax(0,1fr) 78px!important;min-height:0!important;height:auto!important;padding:4px 8px!important;margin:0!important;align-items:center}
+html #root main.journey.withAlly .moonField #f2 .frame{position:relative!important;inset:auto!important;transform:none!important;width:78px!important;height:78px!important;min-height:0!important}
+html #root main.journey.withAlly .moonField #f2 .enemyInfo{width:100%!important;padding:0!important}
+html #root main.journey.withAlly .moonField #f2 .enemyInfo>small{display:none}
+html #root main.journey.withAlly .moonField .tell{font-size:12px!important;padding:2px 8px!important;margin:0 0 2px!important}
+html #root main.journey.withAlly .moonField .team{grid-column:1!important;grid-row:1!important;margin:0!important;min-height:0!important}
+html #root main.journey.withAlly .moonField .team::before,html #root main.journey.withAlly .moonField #f2.enemy.pane::after{display:none!important}
+html #root main.journey.withAlly .moonField .team>.unit{grid-template-columns:54px minmax(0,1fr)!important;padding:4px 7px!important}
+}
+/* Two heroes on a short phone: one row of cards, fewer extra lines */
+@media (max-width:600px) and (max-height:760px){
+html #root main.journey.withAlly .tacBar .pairs{display:none!important}
+html #root main.journey.withAlly .moonField{gap:14px!important;padding-block:2px 0!important}
+html #root main.journey.withAlly .moonField #f2.enemy.pane{padding:5px 9px!important}
+html #root main.journey.withAlly .moonField #f2 .enemyInfo>small{display:none}
+html #root main.journey.withAlly .moonField #f2 .tell{font-size:12.5px!important;padding:3px 8px!important;line-height:1.35!important}
+html #root main.journey.withAlly .moonField .team>.unit{padding:4px 7px!important}
+html #root main.journey.withAlly .battleHint{display:none!important}
+html #root main.journey.withAlly .hand{height:auto!important;grid-template-rows:minmax(0,1fr)!important}
+html #root main.journey.withAlly .hand.size6{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+html #root main.journey.withAlly .hand.size5{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+html #root main.journey.withAlly .hand.size4{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html #root main.journey.withAlly .hand .playCard{height:clamp(100px,17dvh,122px)!important}
+}
+/* Tablet: panels only as tall as what is in them */
+@media (min-width:601px) and (min-height:561px){
+html #root main.journey.withAlly .moonField .team{align-self:center!important;height:auto!important;min-height:0!important}
+}
+.v3GachaResults:has(.many){max-height:none!important;overflow:visible!important}
+.v3GachaResults:has(.many) .v3GachaResGrid{max-height:calc(100dvh - 150px)!important}
+.v3GachaResults:has(.many) [data-v3gdone]{margin-top:8px!important}
+.v3GachaStage:has(.v3GachaResults:not([hidden]) .many){max-height:100dvh!important;padding:8px!important}
+.v3GachaResults:has(.many) .v3GachaResGrid{max-height:calc(100dvh - 126px)!important}
+@media (orientation:portrait){.v3GachaCard.many .v3GachaCardArt{height:clamp(62px,11.2dvh,120px)!important}}
+@media (min-width:601px) and (min-height:561px){html #root main.journey.withAlly .moonField .team>.unit{align-self:center!important}}
+/* Two heroes, portrait phone: the panels keep to their content, the cards take what is left and never leave the screen */
+@media (max-width:600px) and (min-height:561px){
+html #root main.journey.withAlly .moonField .team>.unit>.status{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+}
+@media (max-width:600px) and (min-height:761px){
+html #root main.journey.withAlly .battleHint{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}html #root main.journey.withAlly .battleHint br{display:none}
+html #root main.journey.withAlly:has(.hand:is(.size5,.size6)) :is(.battleHint,#f2 .enemyInfo>small){display:none!important}
+html #root main.journey.withAlly:has(.hand:is(.size5,.size6)) .moonField{gap:16px!important}
+html #root main.journey.withAlly:has(.hand:is(.size5,.size6)) .moonField #f2.enemy.pane{padding:5px 9px!important}
+}

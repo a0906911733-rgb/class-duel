@@ -46,4 +46,17 @@ with sync_playwright() as pw:
   for W,H in((390,844),(375,667),(390,664),(360,640),(430,932),(844,390),(667,375),(932,430)):
     p.set_viewport_size(dict(width=W,height=H));w(300)
     b0,fr=p.evaluate("[document.querySelector('.hand').getBoundingClientRect().bottom,Math.min(...[...document.querySelectorAll('.moonField .frame')].map(e=>e.getBoundingClientRect().width))]");print(W,H,'hand bottom',round(b0),'portrait',round(fr));assert b0<=H and fr>60
+  # two heroes: every card whole too; winning a stage must pay weapon stones
+  p.set_viewport_size(dict(width=390,height=844));p.evaluate("act('leave')");w(700);p.evaluate(clear)
+  p.evaluate("ClassDuelV3.me().stamina.cur=60;ClassDuelV3.me().journey.open=13;act('start',{mode:'quest',quest:9,cl:69,companion:0})");w(2500)
+  for _ in range(4):
+    if p.locator('.hand.size6').count() or not p.locator('.hand').count():break
+    p.evaluate("act('endTurn')");w(1500)
+  if p.locator('.hand').count():
+    for W,H in((390,844),(375,667),(360,640),(844,390),(932,430)):
+      p.set_viewport_size(dict(width=W,height=H));w(350);b0=p.evaluate("document.querySelector('.hand').getBoundingClientRect().bottom");print('two heroes',W,H,round(b0));assert b0<=H+1
+  p.set_viewport_size(dict(width=390,height=844));p.evaluate("act('leave')");w(700);p.evaluate(clear)
+  ore=p.evaluate("ClassDuelV3.me().materials?.weaponOre||0")
+  won=p.evaluate("async()=>{ClassDuelV3.me().stamina.cur=60;await act('start',{mode:'quest',quest:0,cl:69});for(let i=0;i<200&&S.room.phase==='play';i++){const u=S.room.game.p[0],j=u.h.findIndex((k,i)=>Duel.cardCost(Duel.K[k])<=(u.energy??3)&&u.frozen!==i);await (j>=0?act('play',{index:j}):act('endTurn'))}return S.room.game.won}")
+  got=p.evaluate("ClassDuelV3.me().materials?.weaponOre||0")-ore;print('stage win',won,'ore +',got);assert not won or got==3
   assert not err,err;print('PASS');b.close()

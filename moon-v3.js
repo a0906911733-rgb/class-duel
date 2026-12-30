@@ -54,7 +54,7 @@ let refillQuest=null;
 function refillModal(quest=null){
  refillQuest=quest;
  const st=stLocal();
- const adsOk=!!window.PlatformSDK && !window.PlatformSDK?.isAdsDisabled?.();
+ const adsOk=!!window.PlatformSDK?.canShowRewarded?.();
  const need=quest!=null?costOf(quest):0;
  const wait=st.cur<st.max?'<p class="stWait">⏳ '+T('下次恢復 1 點：','Next +1 in ')+'<b class="stCdLive">'+fmt(msToNext())+'</b> · '+T('每 6 分鐘恢復 1 點','1 Stamina every 6 minutes')+'</p>':'<p class="stWait">'+T('月光值已滿 · 每 6 分鐘恢復 1 點','Stamina full · 1 Stamina every 6 minutes')+'</p>';
  dialog(T('補充月光值','Refill Stamina'),'<div class="stRefill">'+

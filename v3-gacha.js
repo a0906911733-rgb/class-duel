@@ -419,7 +419,7 @@
         const badge = r.isNew
           ? '<span class="v3NewBadge">' + esc(t('newTag')) + '</span>'
           : (r.shardsGained ? '<span class="v3ShardBadge">✨+' + r.shardsGained + '</span>' : '');
-        return '<div class="v3GachaCard' + (results.length === 1 ? ' single' : '') + '" style="--rc:' + esc(rc) + '">' +
+        return '<div class="v3GachaCard' + (results.length === 1 ? ' single' : ' many') + '" style="--rc:' + esc(rc) + '">' +
           '<div class="v3GachaCardArt">' + (r.kind === 'hero' && window.V3Heroes?.bustHtml ? window.V3Heroes.bustHtml(r.itemId, 'v3GachaBust') : itemArtHtml(r)) + '<span class="v3RarTag" style="background:' + rc + '">' + r.rarity + '</span>' + badge + '</div>' +
           '<div class="v3GachaCardMeta"><b>' + esc(nm) + '</b><small>' + (r.kind === 'weapon' ? '🗡️ ' : '🛡️ ') + esc(dupText(r) || r.rarity) + '</small></div>' +
         '</div>';

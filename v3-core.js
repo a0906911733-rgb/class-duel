@@ -2,7 +2,7 @@
 /* Class Duel V3.0 — core namespace, platform config, feature flags, v2 -> v3 save migration */
 (function () {
   const VERSION = '3.4.1';
-  const BUILD_ID = 'ML-341-QA.1';
+  const BUILD_ID = 'M1229';
   const PLATFORMS = Object.freeze({ WEB: 'PLATFORM_WEB', CRAZYGAMES: 'PLATFORM_CRAZYGAMES', POKI: 'PLATFORM_POKI', MOBILE: 'PLATFORM_MOBILE' });
 
   function detectPlatform() {

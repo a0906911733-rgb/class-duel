@@ -399,9 +399,9 @@
       };
       const shards = mats.filter(([k]) => k.startsWith('shard_')).sort((a, b) => b[1] - a[1]), rest = mats.filter(([k]) => !k.startsWith('shard_'));
       const MAT = { weaponOre: ['ore', '#8fb4e8'], weaponCore: ['core', '#c07bff'] };
-      showPanel('🎒 ' + t('bagTitle'), '<div class="cdTiles">' + tile('coins', t('gold'), m.coins || 0, '#f6bf45') + tile('gems', t('stars'), m.stars || 0, '#6fd0ff') + tile('diamond', t('diamonds'), c.paidDiamonds || 0, '#c07bff') + tile('heroticket', t('heroTickets'), c.heroTickets || 0, '#8a4bff') + tile('weaponticket', t('weaponTickets'), c.weaponTickets || 0, '#ff6a5a') + tile('moon', t('stamina'), stamina().cur + '/' + stamina().max, '#ffd36a') +
+      showPanel('🎒 ' + t('bagTitle'), '<div class="cdTiles">' + tile('coins', t('gold'), m.coins || 0, '#f6bf45') + tile('gems', t('stars'), m.stars || 0, '#6fd0ff') + (c.paidDiamonds ? tile('diamond', t('diamonds'), c.paidDiamonds, '#c07bff') : '') + tile('heroticket', t('heroTickets'), c.heroTickets || 0, '#8a4bff') + tile('weaponticket', t('weaponTickets'), c.weaponTickets || 0, '#ff6a5a') + tile('moon', t('stamina'), stamina().cur + '/' + stamina().max, '#ffd36a') +
         rest.map(([k, v]) => tile(MAT[k]?.[0] || 'ore', t(k), Number(v), MAT[k]?.[1] || '#8fb4e8')).join('') + '</div>' +
-        '<h3>' + t('heroShards') + '</h3>' + (shards.length ? '<div class="cdShards">' + shards.map(shard).join('') + '</div>' : '<p class="v3Note">' + (isEn() ? 'Summon a hero you already have to earn shards.' : '抽到重複的角色，就會得到該角色的碎片。') + '</p>') + '<p class="v3Note">' + t('freePaidNote') + '</p>', '', 'bag');
+        '<h3>' + t('heroShards') + '</h3>' + (shards.length ? '<div class="cdShards">' + shards.map(shard).join('') + '</div>' : '<p class="v3Note">' + (isEn() ? 'Summon a hero you already have to earn shards.' : '抽到重複的角色，就會得到該角色的碎片。') + '</p>') + '<p class="v3Note">' + (c.paidDiamonds ? t('freePaidNote') : '') + '</p>', '', 'bag');
     });
   }
   function shopPanel() {

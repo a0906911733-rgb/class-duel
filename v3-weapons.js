@@ -335,7 +335,7 @@
       reward = { ore, core, gold };
     });
     if (err) { if (typeof notify === 'function') notify(err); return { error: err }; }
-    if (typeof notify === 'function') notify('🔨 +' + reward.ore + ' Ore · +' + reward.core + ' Core · +' + reward.gold + 'G');
+    if (typeof notify === 'function') notify('🔨 ' + t('weaponOre') + ' +' + reward.ore + ' · ' + t('weaponCore') + ' +' + reward.core + ' · ' + t('gold') + ' +' + reward.gold);
     return { ok: true, reward };
   }
 
@@ -359,8 +359,8 @@
       return esc(en ? effect.nameEn : effect.nameZh) + ' (+' + effect.effectiveVal + unit + ')' + note;
     }
     const fields = [
-      ['power', t('power')], ['hp', en ? 'HP' : '生命'], ['atk', en ? 'Hit bonus' : '傷害加成'], ['def', 'DEF'],
-      ['spd', en ? 'SPD' : '速度 SPD'], ['crit', en ? 'CRIT' : '暴擊 CRIT'],
+      ['power', t('power')], ['hp', en ? 'HP' : '生命'], ['atk', en ? 'Hit bonus' : '傷害加成'], ['def', en ? 'DEF' : '防禦'],
+      ['spd', en ? 'SPD' : '速度'], ['crit', en ? 'CRIT' : '暴擊'],
     ];
     const rows = fields.map(([key, label]) => {
       const delta = diff[key];
@@ -429,7 +429,7 @@
           '<span class="v3RefTag">R' + inst.refine + '</span>' +
           (isSig ? '<span class="v3SigTag">✨</span>' : '') +
         '</div>' +
-        '<div class="v3WcInfo"><b>' + esc(wName(w)) + '</b><small>Lv.' + inst.lv + ' · ATK ' + stW.atk + (holder >= 0 ? ' · ⚔' + esc(window.V3Heroes.heroDisplayName(holder)) : '') + '</small></div>' +
+        '<div class="v3WcInfo"><b>' + esc(wName(w)) + '</b><small>Lv.' + inst.lv + ' · ' + (isEn() ? 'ATK ' : '攻擊 ') + stW.atk + (holder >= 0 ? ' · ⚔' + esc(window.V3Heroes.heroDisplayName(holder)) : '') + '</small></div>' +
       '</button>';
     }).join('');
 
@@ -447,7 +447,7 @@
       detailHtml = '<div class="v3WepDetail">' +
         '<div class="v3WdTop">' + weaponArtHtml(w.id, 'v3WepBig') +
         '<div><h3>' + esc(wName(w)) + ' <span class="v3Badge">' + w.rarity + ' · R' + selInst.refine + '</span></h3>' +
-        '<div class="v3TagRow"><span class="v3Tag">' + esc(typeLabel(w.weaponType)) + '</span><span class="v3Tag">Lv.' + selInst.lv + '/' + stW.maxCap + '</span><span class="v3Tag">ATK +' + stW.atk + '</span><span class="v3Tag">' + esc(isEn() ? w.substat.en : w.substat.zh) + ' +' + stW.subVal + '</span></div>' +
+        '<div class="v3TagRow"><span class="v3Tag">' + esc(typeLabel(w.weaponType)) + '</span><span class="v3Tag">Lv.' + selInst.lv + '/' + stW.maxCap + '</span><span class="v3Tag">' + (isEn() ? 'ATK' : '攻擊') + ' +' + stW.atk + '</span><span class="v3Tag">' + esc(isEn() ? w.substat.en : w.substat.zh) + ' +' + stW.subVal + '</span></div>' +
         '<p class="v3Passive ' + (diff.exclusiveActive ? 'active' : '') + '">' + (diff.exclusiveActive ? '✨ ' : '🔒 ') + esc(isEn() ? w.exclusivePassive.descEn : w.exclusivePassive.descZh) + '</p>' +
         '</div></div><div class="v3DiffRow">' + renderComparison(diff, h.id, m) + '</div>' +
         '<div class="v3ActBar">' +
@@ -467,6 +467,7 @@
     const tOpts = ['ALL', ...Object.keys(WEAPON_TYPES)].map((wt) => '<option value="' + wt + '"' + (ui.wType === wt ? ' selected' : '') + '>' + (wt === 'ALL' ? t('allWeaponTypes') : typeLabel(wt)) + '</option>').join('');
 
     const html = '<div class="v3MatBar"><span>⛏ ' + esc(t('weaponOre')) + ': <b>' + (m.materials?.weaponOre || 0) + '</b></span><span>💠 ' + esc(t('weaponCore')) + ': <b>' + (m.materials?.weaponCore || 0) + '</b></span><span>🪙 <b>' + (m.coins || 0) + '</b></span></div>' +
+      '<details class="cdHow"><summary>' + (isEn() ? 'Where do stones come from?' : '石頭怎麼拿？') + '</summary><p>⛏ <b>' + esc(t('weaponOre')) + '</b>：' + (isEn() ? 'win any adventure stage (later chapters give more), dismantle spare weapons, or buy it in the shop.' : '打贏冒險關卡就會掉，越後面的章節越多。也能分解多的武器，或到商城用星石換。') + '</p><p>💠 <b>' + esc(t('weaponCore')) + '</b>：' + (isEn() ? 'beat chapter bosses (3 the first time, then 1 each win), dismantle weapons, or the shop.' : '打贏每章首領會掉，第一次 3 顆，之後每次 1 顆。也能分解武器，或到商城換。') + '</p><p>🪙 ' + (isEn() ? 'Heroes level up with Gold, not stones.' : '角色升級用金幣，不用石頭。') + '</p><button type="button" class="v3Btn primary" data-v3wgo>' + (isEn() ? 'Go to Adventure' : '去打關卡') + '</button></details>' +
       '<div class="v3HeroPickBar"><label>' + esc(t('equipForHero')) + ':</label><select class="v3Sel" data-v3wh="1">' + heroOpts + '</select>' +
       '<button type="button" class="v3Btn primary" data-v3rec="1">⚡ ' + esc(t('recommendEquip')) + '</button>' +
       '<button type="button" class="v3Btn" data-v3wcodex="1">📚 ' + esc(t('weaponCodex')) + '</button></div>' +
@@ -485,6 +486,7 @@
     dlg.querySelector('[data-v3x]')?.addEventListener('click', () => dlg.close());
     dlg.querySelector('[data-v3wh]')?.addEventListener('change', (e) => { ui.heroId = Number(e.target.value); openWeaponsModal(ui.heroId); });
     dlg.querySelector('[data-v3rec]')?.addEventListener('click', async () => { await recommendEquip(ui.heroId); openWeaponsModal(ui.heroId); });
+    dlg.querySelector('[data-v3wgo]')?.addEventListener('click', () => { dlg.close(); if (typeof handle === 'function') handle('stages'); });
     dlg.querySelector('[data-v3wcodex]')?.addEventListener('click', () => window.V3Heroes?.openCodexModal('weapons'));
     dlg.querySelector('[data-v3wf="rarity"]')?.addEventListener('change', (e) => { ui.rarity = e.target.value; openWeaponsModal(ui.heroId); });
     dlg.querySelector('[data-v3wf="wType"]')?.addEventListener('change', (e) => { ui.wType = e.target.value; openWeaponsModal(ui.heroId); });

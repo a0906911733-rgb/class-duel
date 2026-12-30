@@ -1002,6 +1002,10 @@ window.LocalEngine = (() => {
         }
         bounty('stage2'); bounty('react5', g.reactions || 0);
         reward.relic = dropRelic(s, firstClear);
+        // Weapon stones: every stage win drops ore, bosses also drop cores.
+        reward.ore = 3 + s.ch + (s.boss ? 4 : 0); reward.core = s.boss ? (firstClear ? 3 : 1) : 0;
+        const mats = store.me.materials && typeof store.me.materials === 'object' ? store.me.materials : (store.me.materials = {});
+        mats.weaponOre = (Number(mats.weaponOre) || 0) + reward.ore; if (reward.core) mats.weaponCore = (Number(mats.weaponCore) || 0) + reward.core;
         if (TX.goldOf(p0)) { reward.relicGold = TX.goldOf(p0); store.me.coins += reward.relicGold; }
         // Check chapter 15-star completion
         const chStages = stages.slice(s.ch * 5, s.ch * 5 + 5);

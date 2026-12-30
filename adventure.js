@@ -345,6 +345,7 @@ function questEnd(r,s){
  ${!w?lastWords(r):''}${newlyRead(r)}
  ${a?.tutorialBonus?`<p class="tutRewardLine">✦ ${T('新手教學完成獎勵：星石 +','Tutorial Complete Bonus: +')}${a.tutorialBonus} ${T('（快去星石召喚！）','(Try Summoning now!)')}</p>`:''}
  ${a?.mark||a?.title||a?.egg?`<p>${[a.mark,a.title,a.egg?T('寵物蛋 · ','Pet Egg: ')+a.egg:''].filter(Boolean).join(' · ')}</p>`:''}
+ ${a?.ore?`<p class="stoneDrop"><span><img src="ui/ore.svg?v=1" alt="">${T('鍛造礦石','Weapon Ore')} +${a.ore}</span>${a.core?`<span><img src="ui/core.svg?v=1" alt="">${T('星鑄核心','Weapon Core')} +${a.core}</span>`:''}</p>`:''}
  ${a?.relic?`<p class="relicDrop">${Wager.chip(a.relic)}</p>`:''}
  ${w&&r.quest<24?`<div class="fx-next"><div class="portrait">${monsterPic(Duel.stages[r.quest+1])}</div><b>${T('下一關 ','Next: ')}${sName(Duel.stages[r.quest+1])}</b></div>`:''}
  ${!w&&g.reason!=='主動認輸'?`<div class="fx-tip tactic">${lossReason(s,g,c)}</div>${lvl(c)<s.lv?btn('lvup:'+c,T('去升級（現在 Lv.'+lvl(c)+'）','Level Up (now Lv.'+lvl(c)+')'),'gold'):''}`:''}
