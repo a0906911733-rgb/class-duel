@@ -340,44 +340,25 @@
     return (isEn() ? 'Shards +' : '碎片 +') + r.shardsGained + (r.shardNeed ? ' · ' + (ready ? (isEn() ? 'Star up ready!' : '可以升星！') : r.shardHave + '/' + r.shardNeed) : '');
   }
 
-  // ---------- Audio Chime (Web Audio, zero external files) ----------
-  function playSummonChime(topRarity) {
-    try {
-      const cfg = window.V3Settings?.get?.() || { master: 80, ui: 70, muted: false };
-      if (cfg.muted || cfg.master === 0 || cfg.ui === 0) return;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      const ctx = new AC();
-      if (ctx.state === 'suspended') { ctx.resume().catch(() => {}); }
-      const vol = (cfg.master / 100) * (cfg.ui / 100) * 0.14;
-      const notes = topRarity === 'LR' ? [523, 659, 784, 1046, 1318]
-        : topRarity === 'UR' ? [440, 554, 659, 880, 1108]
-        : topRarity === 'SSR' ? [392, 494, 587, 784]
-        : topRarity === 'SR' ? [330, 415, 494]
-        : [262, 330];
-      notes.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = idx === notes.length - 1 ? 'triangle' : 'sine';
-        osc.frequency.value = freq;
-        const start = ctx.currentTime + idx * 0.09;
-        gain.gain.setValueAtTime(0.001, start);
-        gain.gain.exponentialRampToValueAtTime(Math.max(0.002, vol), start + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(start);
-        osc.stop(start + 0.48);
-      });
-      setTimeout(() => { try { ctx.close(); } catch (_) {} }, 1200);
-    } catch (_) {}
-  }
+  // ---------- Summon sound ----------
+  // wait: seconds of build-up. steps: when the circle jumps to a better colour. Both match the recordings (tools/film/summon_sound.py).
+  const SUMMON = {
+    R: { key: 'sr', wait: 1.6, steps: [] }, SR: { key: 'sr', wait: 1.6, steps: [0.95] }, SSR: { key: 'ssr', wait: 2.3, steps: [0.8, 1.5] },
+    UR: { key: 'ur', wait: 2.8, steps: [0.75, 1.35, 2.0] }, LR: { key: 'lr', wait: 3.4, steps: [0.7, 1.25, 1.8, 2.45] },
+  };
+  const COLOUR_UP = ['R', 'SR', 'SSR', 'UR', 'LR'];
+  let stopWait = null;
+  const clip = (name, o) => window.DuelFXControl?.clip?.(name, o) || (() => {});
+  const loadSounds = () => window.DuelFXControl?.loadClips?.(['sr', 'ssr', 'ur', 'lr'].flatMap((k) => ['sum-wait-' + k, 'sum-hit-' + k]));
+  function hushWait(fade) { stopWait?.(fade); stopWait = null; }
+  const hitSound = (rarity, from = 0) => clip('sum-hit-' + SUMMON[rarity].key, { gain: { SR: 1.4, R: 1.2 }[rarity] || 1.6, from, hush: 2 });
 
   // ---------- Summon Animation Overlay ----------
   let animOverlay = null;
   let animRaf = 0;
 
   function closeAnim() {
+    hushWait();
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
     if (animOverlay) { animOverlay.remove(); animOverlay = null; }
   }
@@ -391,7 +372,7 @@
   function showSummonAnimation(results, onDone) {
     closeAnim();
     const top = results.reduce((best, r) => (RARITY_RANK[r.rarity] > RARITY_RANK[best.rarity] ? r : best), results[0]);
-    const topColor = RARITY_COLOR[top.rarity] || '#ffd452';
+    const finalColor = RARITY_COLOR[top.rarity] || '#ffd452'; let topColor = finalColor;
     const highItems = results.filter((r) => RARITY_RANK[r.rarity] >= RARITY_RANK.SSR);
     const reduced = !!window.V3Settings?.get?.()?.reducedMotion;
 
@@ -423,7 +404,8 @@
     resize();
 
     let phase = reduced ? 'results' : 'circle'; // circle -> burst -> showcase -> results
-    const CHARGE = { LR: 2.3, UR: 2.0, SSR: 1.7 }[top.rarity] || 1.3; // seconds of build-up before the burst
+    const { wait: CHARGE, steps } = SUMMON[top.rarity] || SUMMON.R; // seconds of build-up before the burst
+    let lastHit = null;
     let t0 = performance.now();
 
     function renderResultsGrid() {
@@ -460,6 +442,7 @@
       const nm = isEn() ? r.nameEn : r.nameZh;
       const sub = isEn() ? r.nameZh : r.nameEn;
       showcaseEl.hidden = false;
+      if (idx) { lastHit?.(0.12); lastHit = hitSound(r.rarity, 0.6); } // the next hero gets an entrance too
       const hObj = r.kind === 'hero' ? window.V3Heroes?.getById?.(r.itemId) : null;
       const metaBadges = hObj
         ? '<div class="v3ShowBadges"><span>' + esc(window.V3Heroes.classLabel(hObj.classKey)) + '</span><span>' + esc(window.V3Heroes.elemLabel(hObj.element)) + '</span></div>'
@@ -485,8 +468,8 @@
       showcaseEl.querySelector('[data-v3gnext]')?.addEventListener('click', () => showHighShowcase(idx + 1));
     }
 
-    skipBtn.addEventListener('click', () => renderResultsGrid());
-    playSummonChime(top.rarity);
+    skipBtn.addEventListener('click', () => { if (phase === 'circle') { hushWait(); hitSound(top.rarity); } renderResultsGrid(); });
+    if (reduced) lastHit = hitSound(top.rarity); else stopWait = clip('sum-wait-' + SUMMON[top.rarity].key, { gain: top.rarity === 'R' ? 1.1 : 1.4, hush: 1 });
 
     if (reduced) {
       renderResultsGrid();
@@ -503,17 +486,25 @@
       if (!animOverlay) return;
       const dt = (now - t0) / 1000;
       const w = cvs.width, h = cvs.height, cx = w / 2, cy = h / 2;
+      const up = steps.filter((x) => dt >= x).length, since = up ? dt - steps[up - 1] : 9; // always starts blue; every jump may be the last
+      topColor = phase === 'circle' ? RARITY_COLOR[COLOUR_UP[up]] : finalColor;
+      const shown = phase === 'circle' ? COLOUR_UP[up] : top.rarity;
       ctx.clearRect(0, 0, w, h);
 
       // Deep cosmos backdrop
       const bg = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.7);
-      bg.addColorStop(0, top.rarity === 'LR' ? 'rgba(130,45,190,0.45)' : 'rgba(20,30,68,0.92)');
+      bg.addColorStop(0, shown === 'LR' ? 'rgba(130,45,190,0.45)' : 'rgba(20,30,68,0.92)');
       bg.addColorStop(1, 'rgba(6,10,24,0.97)');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // Rotating magic circle
-      const baseR = Math.min(w, h) * 0.24;
+      // Rotating magic circle: swells on every colour jump, then holds its breath just before the burst
+      const kick = phase === 'circle' && since < 0.35 ? 1 - since / 0.35 : 0, breath = phase === 'circle' && CHARGE - dt < 0.2 ? 0.82 : 1;
+      const baseR = Math.min(w, h) * 0.24 * (1 + kick * 0.2) * breath;
+      if (kick) {
+        ctx.strokeStyle = topColor; ctx.lineWidth = 7 * kick + 1; ctx.globalAlpha = kick;
+        ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) * (0.24 + (1 - kick) * 0.34), 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+      }
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(dt * 1.1);
@@ -570,7 +561,7 @@
         const ang = p.a + dt * p.sp;
         const px = cx + Math.cos(ang) * rad;
         const py = cy + Math.sin(ang) * rad;
-        ctx.fillStyle = top.rarity === 'LR'
+        ctx.fillStyle = shown === 'LR'
           ? ('hsl(' + Math.round((now * 0.2 + p.a * 60) % 360) + ', 95%, 72%)')
           : topColor;
         ctx.globalAlpha = 0.85;
@@ -582,7 +573,8 @@
 
       // Phase transitions
       if (phase === 'circle' && dt >= CHARGE) {
-        phase = 'burst';
+        phase = 'burst'; hushWait(0.01); lastHit = hitSound(top.rarity);
+        try { navigator.vibrate?.(highItems.length ? [30, 40, 60] : 25); } catch (_) {}
         if (!reduced) { ov.classList.remove('cdQuake'); void ov.offsetWidth; ov.classList.add('cdQuake'); }
       } else if (phase === 'burst') {
         const bProg = Math.min(1, (dt - CHARGE) / 0.6);
@@ -810,7 +802,7 @@
   function open(bannerId) {
     try { window.MoonGuideUpdate?.(); } catch (_) {}
     if (bannerId && BANNER_MAP.has(bannerId)) activeBannerId = bannerId;
-    subView = 'main';
+    subView = 'main'; loadSounds();
     renderModal();
   }
 

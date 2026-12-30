@@ -38,7 +38,8 @@ window.DuelAudio=function({effects=true,music=false,sfxVol=.75,musicVol=.45,read
 
   // V3 volume buses: master -> destination; battle/ui/voice -> sfx category -> out; music -> mix
   const v3={master:1,bgm:1,battle:1,ui:1,voice:1,mute:false,bgMute:true};
-  let master=null,battleBus=null,uiBus=null,voiceBus=null;
+  let master=null,battleBus=null,uiBus=null,voiceBus=null,duck=null;
+  const clips={};
   const UI_KEYS=new Set(['tap','coin','flip','turn']);
   function applyGains(){
     const m=(v3.mute||(v3.bgMute&&document.hidden))?0:v3.master;
@@ -115,6 +116,27 @@ window.DuelAudio=function({effects=true,music=false,sfxVol=.75,musicVol=.45,read
     dispatchSound(key,rate);
   }
 
+  // Recorded effects in sfx/. The name is loaded once; clip() returns a function that stops it.
+  function loadClip(name){
+    if(!ac||ac.state==='closed')return Promise.resolve(null);
+    const c=ac;return clips[name]||=fetch('sfx/'+name+'.m4a?v=1').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).catch(()=>{delete clips[name];return null});
+  }
+  function clip(name,{gain=1,from=0,hush=0}={}){
+    let stopped=false,node=null,level=null;
+    const quiet=(v,s)=>{if(duck&&ac){const t=ac.currentTime;duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(v,t,s);}};
+    if(!effects||!live())return ()=>{};
+    const asked=performance.now(),c=ac;
+    loadClip(name).then(b=>{
+      const late=(performance.now()-asked)/1000,at=from+(late>.05?late:0);
+      if(!b||stopped||c!==ac||!live()||at>=b.duration)return; // came too late to match the picture
+      node=ac.createBufferSource();level=ac.createGain();node.buffer=b;level.gain.value=gain;node.connect(level);level.connect(uiBus||out);
+      if(hush)quiet(.12,.12);
+      node.onended=()=>{if(!stopped&&hush===2)quiet(1,.6);};
+      node.start(0,at);
+    });
+    return (fade=.05)=>{if(stopped)return;stopped=true;try{if(node){level.gain.setTargetAtTime(0,ac.currentTime,fade);node.stop(ac.currentTime+fade*5);}}catch{}if(hush)quiet(1,.4);};
+  }
+
   function connected(){
     if(!wanted())return;
     if(!live()){
@@ -136,7 +158,7 @@ window.DuelAudio=function({effects=true,music=false,sfxVol=.75,musicVol=.45,read
         const AudioEngine=window.AudioContext||window.webkitAudioContext;
         if(!AudioEngine)return showRetry();
         ac=new AudioEngine();master=ac.createGain();out=ac.createGain();mix=ac.createGain();
-        master.connect(ac.destination);out.connect(master);mix.connect(master);
+        master.connect(ac.destination);out.connect(master);duck=ac.createGain();mix.connect(duck);duck.connect(master);for(const k in clips)delete clips[k];
         battleBus=ac.createGain();uiBus=ac.createGain();voiceBus=ac.createGain();
         battleBus.connect(out);uiBus.connect(out);voiceBus.connect(out);
         applyGains();
@@ -196,5 +218,5 @@ window.DuelAudio=function({effects=true,music=false,sfxVol=.75,musicVol=.45,read
     unlock();
   },{passive:true,capture:true});
   window.I18n?.onChange(()=>{if(retry)retry.innerHTML=retryLabel();});
-  return {unlock,play,configure,setVolumes,volumes:()=>({...v3}),buses:()=>({master:master?.gain.value,sfx:out?.gain.value,music:mix?.gain.value,battle:battleBus?.gain.value,ui:uiBus?.gain.value,voice:voiceBus?.gain.value,context:ac?.state||'none'}),voiceBus:()=>voiceBus,context:()=>ac,checkUnlock,state:()=>ac?.state||'uninitialized'};
+  return {unlock,play,clip,loadClip,configure,setVolumes,volumes:()=>({...v3}),buses:()=>({master:master?.gain.value,sfx:out?.gain.value,music:mix?.gain.value,battle:battleBus?.gain.value,ui:uiBus?.gain.value,voice:voiceBus?.gain.value,context:ac?.state||'none'}),voiceBus:()=>voiceBus,context:()=>ac,checkUnlock,state:()=>ac?.state||'uninitialized'};
 };

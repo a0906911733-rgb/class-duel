@@ -394,7 +394,7 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
       <div class="fx-stage"><div class="fx-column"></div><div class="fx-sigil"><div></div><b>✦</b></div>
       <div class="fx-deck"></div><div class="fx-summon-name" aria-live="polite"></div></div><small>${_t('召喚中…','Summoning...')}</small>`,body);
     scene={layer,step:0,timer:0,fast:false,skip:false,done:null};
-    toggleLock();sound('charge');
+    toggleLock();scene.hush=window.DuelFXControl?.clip('sum-wait-sr',{gain:1.3,hush:1});
     layer.onclick=e=>{
       if(e.target.closest('button')){finishSummon();return}
       if(!scene)return;scene.fast=true;layer.classList.add('quick');
@@ -407,7 +407,7 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
     if(!scene.done&&!cancel){
       scene.skip=true;scene.layer.classList.add('fx-wait');scene.layer.querySelector('small').textContent=_t('確認召喚結果中…','Confirming summon result...');return
     }
-    const old=scene;scene=null;clearTimeout(old.timer);old.layer.remove();toggleLock();
+    const old=scene;scene=null;clearTimeout(old.timer);if(!old.hit){old.hush?.();if(!cancel&&!document.hidden)window.DuelFXControl?.clip('sum-hit-sr',{gain:1.2,hush:2});}old.layer.remove();toggleLock();
     if(!cancel)old.done?.()
   }
   function onSummon(out,before,done){
@@ -444,13 +444,13 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
         name.innerHTML=`<span>${getTierName(o.tier)}</span><b>${n}</b>`;
         move(name,[{transform:'scale(1.55)',opacity:0},{transform:'scale(.95)',opacity:1,offset:.66},{transform:'scale(1)'}],260);
         move($('.fx-column'),[{opacity:0,transform:'scaleX(.1)'},{opacity:.91,offset:.26},{transform:'scaleX(1.6)',opacity:0}],480);
-        sound('burst');
+        if(ten)sound('burst');else{sc.hit=true;sc.hush?.();window.DuelFXControl?.clip(['sum-hit-sr','sum-hit-sr','sum-hit-ssr','sum-hit-ur','sum-hit-lr'][o.tier]||'sum-hit-sr',{gain:1.5,hush:2});}
         if(o.tier===4){sound('drop');shake(layer,8)}
         burst(m.x,m.y,ten?17:56,color);particle('ring',m.x,m.y,color,500,0,0,m.w*.92);
         after(flip,ten?255:250)
       },ten?175:330)
     }
-    after(()=>{layer.classList.add('fall');sound('drop');after(flip,ten?780:570)},level===1?150:530)
+    after(()=>{layer.classList.add('fall');sound('drop');after(flip,ten?780:570)},level===1?150:ten?530:660) // the first card turns on the beat the wait is building to
   }
 
 
@@ -943,6 +943,8 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
     getAudio:()=>({sfx:audioOn,music:musicOn,sfxVol,musicVol}),
     beginCast(){serial++;intro?.remove();intro=null;},
     play:(k,r)=>sound(k,r),
+    clip:(name,o)=>mixer?.clip?.(name,o)||(()=>{}),
+    loadClips:names=>names.forEach(n=>mixer?.loadClip?.(n)),
     level:()=>level
   };
   return {opening,ready,beginSummon,onSummon,abort:()=>finishSummon(true),tutorial,options,config,remember,busy,transition,setMuted,

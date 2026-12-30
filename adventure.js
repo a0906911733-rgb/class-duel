@@ -335,6 +335,7 @@ function questEnd(r,s){
  const g=r.game,a=r.reward,w=g.won,c=g.p[r.mine].cl;
  const showAds=!!window.PlatformSDK?.canShowRewarded();
  const meet=w&&!S.me.starter&&!S.me.owned.length; // no hero yet: the free summon comes before the next stage
+ if(meet)window.DuelFXControl?.loadClips(['sum-wait-sr','sum-hit-sr']);
  const canDouble=showAds&&w&&!r.adDoubled&&a?.stars>0;
  const canRevive=showAds&&!w&&!r.adRevived&&g.reason!=='主動認輸';
  return `<div class="cover"><div class="pane center end questEnd"><div class="eyebrow">${sArea(s)} · ${T(g.t+' 輪','Turn '+g.t)}</div><h1>${w?T('討伐勝利','Victory!'):g.reason==='主動認輸'?T('撤退','Retreated'):T('敗北','Defeat')}</h1>
