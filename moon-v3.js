@@ -148,7 +148,7 @@ function openShowcase(id){
    '<div class="hsParticles" aria-hidden="true">'+Array.from({length:9},(_,i)=>'<i style="--i:'+i+'"></i>').join('')+'</div>'+
    '<div class="hsShadow" aria-hidden="true"></div>'+
    '<button type="button" class="hsChar" data-hs="tap" aria-label="'+cName(id)+' · '+T('點一下互動','Tap to interact')+'">'+
-     '<span class="hsFloat"><img class="hsImg" src="full-'+id+'.webp" alt="'+cName(id)+' '+T('全身立繪','full-body art')+'" draggable="false"></span>'+
+     '<span class="hsFloat"><img class="hsImg" src="'+(window.V3Heroes?.getPortraitUrl(id)||'full-'+id+'.webp')+'" alt="'+cName(id)+' '+T('全身立繪','full-body art')+'" draggable="false"></span>'+
    '</button>'+
    '<div class="hsSparks" aria-hidden="true">'+Array.from({length:12},(_,i)=>'<i style="--i:'+i+'"></i>').join('')+'</div>'+
    '<div class="hsQuote" role="status" aria-live="polite"></div>'+

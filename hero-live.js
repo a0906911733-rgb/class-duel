@@ -75,7 +75,7 @@
     e.img.src = src;
     return e;
   }
-  const parse = (img) => /^(?:.*\/)?(?:(full)|(hd\/)?bust)-(\d+)\.webp/.exec(img.getAttribute('src') || '');
+  const parse = (img) => /^(?:.*\/)?(?:(full)|(hd\/)?bust)-(\d+)(?:-\d)?\.webp/.exec(img.getAttribute('src') || '');
 
   function attach(img) {
     const m = parse(img), cfg = m && LIVE[m[3]];

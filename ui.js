@@ -362,7 +362,7 @@ function rules(){
 
 function petArt(i,lv){
  let j=i>5?i-1:i;
- return `<span class="familiar ${lv>=5?'evolved':''}" style="--px:${j%4*100/3}%;--py:${j>=4?100:0}%">${i===5?'<b>'+T('蛙','F')+'</b>':''}</span>`
+ return `<span class="familiar ${lv>=5?'evolved':''}" style="--px:${j%4*100/3}%;--py:${j>=4?100:0}%">${i===5?'<b>🐸</b>':''}</span>`
 }
 function kennel(u,eq){
  const a=u.journey;

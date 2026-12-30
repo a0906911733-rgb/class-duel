@@ -208,21 +208,32 @@
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 
-  function getBustUrl(id) {
-    const h = BY_ID.get(Number(id));
-    if (!h) return '';
-    if (h.visual.hasWebp) return 'bust-' + h.id + '.webp';
-    return getPortraitUrl(id);
+  // ---------- Advanced looks: form 2 and 3 have their own art in form/ (made by tools/art/forms.py) ----------
+  const FORM_NEED = { 2: { bt: 2, lv: 40 }, 3: { bt: 4, lv: 60 } }, FORM_NAME = { 1: ['初始', 'Origin'], 2: ['月華', 'Moonlit'], 3: ['星極', 'Zenith'] };
+  const hasForms = (id) => (window.V3_ACTIVE_HEROES || []).includes(Number(id));
+  const formMax = (p) => (p.bt >= 4 && p.lv >= 60 ? 3 : p.bt >= 2 && p.lv >= 40 ? 2 : 1);
+  function formOf(id, me) {
+    const m = me || window.ClassDuelV3?.me?.() || window.S?.me;
+    if (!m?.owned?.includes(Number(id)) || !hasForms(id)) return 1;
+    const p = getProg(id, m), max = formMax(p); return Math.min(max, p.look || max);
   }
-  function bustHtml(id, cls = 'v3BustImg') {
+  function getBustUrl(id, form) {
     const h = BY_ID.get(Number(id));
     if (!h) return '';
-    const src = getBustUrl(h.id);
+    const f = form || formOf(id); if (f > 1) return 'form/bust-' + h.id + '-' + f + '.webp';
+    if (h.visual.hasWebp) return 'bust-' + h.id + '.webp';
+    return getPortraitUrl(id, 1);
+  }
+  function bustHtml(id, cls = 'v3BustImg', form = 0) {
+    const h = BY_ID.get(Number(id));
+    if (!h) return '';
+    const src = getBustUrl(h.id, form);
     return '<img class="' + cls + '" loading="eager" decoding="async" draggable="false" src="' + src + '" alt="' + esc(heroDisplayName(h.id)) + '" onerror="window.V3Heroes&&window.V3Heroes.handleImgError(this,' + h.id + ')">';
   }
-  function getPortraitUrl(id) {
+  function getPortraitUrl(id, form) {
     const h = BY_ID.get(Number(id));
     if (!h) return '';
+    const f = form || formOf(id); if (f > 1) return 'form/full-' + h.id + '-' + f + '.webp';
     if (h.visual.hasWebp) return 'full-' + h.id + '.webp';
     if (SVG_CACHE.has(h.id)) {
       const val = SVG_CACHE.get(h.id);
@@ -266,11 +277,11 @@
       if (svg) img.src = svg;
     }
   }
-  function portraitHtml(id, cls = 'v3PortImg') {
+  function portraitHtml(id, cls = 'v3PortImg', form = 0) {
     const h = BY_ID.get(Number(id));
     if (!h) return '';
     preload(h.id);
-    const src = getPortraitUrl(h.id);
+    const src = getPortraitUrl(h.id, form);
     return '<img class="' + cls + '" loading="eager" decoding="sync" fetchpriority="high" draggable="false" src="' + src + '" alt="' + esc(heroDisplayName(h.id)) + '" onerror="window.V3Heroes&&window.V3Heroes.handleImgError(this,' + h.id + ')">';
   }
   setTimeout(() => {
@@ -331,6 +342,8 @@
       affinity: Number(raw.affinity) || 0,
       shards: Number(raw.shards) || 0,
       weaponUid: raw.weaponUid || null,
+      look: Number(raw.look) || 0,
+      formSeen: Number(raw.formSeen) || 1,
     };
   }
 
@@ -755,7 +768,7 @@
         '<div class="v3StatGrid"><span>' + (isEn() ? 'HP' : '生命') + ' <b>' + bs.hp + '</b></span><span>' + (isEn() ? 'Hit' : '傷害') + ' <b>+' + bs.atk + '</b></span><span>' + (isEn() ? 'DEF' : '防禦') + ' <b>' + st.def + '</b></span><span>' + (isEn() ? 'SPD' : '速度') + ' <b>' + st.spd + '</b></span><span>' + (isEn() ? 'CRIT' : '暴擊') + ' <b>' + st.crit + '%</b></span><span>' + (isEn() ? 'Lv' : '等級') + ' <b>' + p.lv + '/' + maxLv + '</b></span></div>' +
         skillIconsRow +
       '</div></div>' +
-      (has ? starPanelHtml(h, p, m) : '') +
+      (has ? starPanelHtml(h, p, m) + formPanelHtml(h, p) + petRowHtml(h, m) : '') +
       expandedSkillCard +
       '<div class="v3ActBar v3DetailActRow">' +
         (has
@@ -823,7 +836,34 @@
         openHeroDetail(h.id, true);
         if (k === 'star' && res.ok) showStarUp(h.id, gain);
       }));
+      dlg.querySelectorAll('[data-v3form]').forEach((b) => b.addEventListener('click', async () => {
+        const f = Number(b.dataset.v3form), max = formMax(getProg(h.id));
+        if (f > max) { showForm(h.id, f, false); return; }
+        await window.ClassDuelV3.mutate((x) => { ensureProg(x, h.id).look = f === max ? 0 : f; });
+        openHeroDetail(h.id, true); if (typeof render === 'function') render();
+      }));
     }, 'hero' + h.id);
+    const max = hasForms(h.id) ? formMax(p) : 1;
+    if (has && max > (p.formSeen || 1)) window.ClassDuelV3.mutate((x) => { ensureProg(x, h.id).formSeen = max; }).then(() => showForm(h.id, max, true));
+  }
+
+  const needText = (f) => (isEn() ? 'Breakthrough ' + FORM_NEED[f].bt + ' + Lv.' + FORM_NEED[f].lv : '突破 ' + FORM_NEED[f].bt + ' 次＋Lv.' + FORM_NEED[f].lv);
+  function formPanelHtml(h, p) {
+    if (!hasForms(h.id)) return '';
+    const max = formMax(p), now = Math.min(max, p.look || max);
+    return '<h3>' + (isEn() ? 'Advanced looks' : '進階外觀') + '</h3><div class="cdForms">' + [1, 2, 3].map((f) => '<button type="button" data-v3form="' + f + '" class="' + (f === now ? 'on' : '') + (f > max ? ' lock' : '') + '" aria-pressed="' + (f === now) + '">' + bustHtml(h.id, 'cdFormImg', f) +
+      '<b>' + (f > max ? '🔒 ' : '') + FORM_NAME[f][isEn() ? 1 : 0] + '</b><small>' + (f > max ? needText(f) : f === now ? (isEn() ? 'Wearing' : '使用中') : (isEn() ? 'Tap to wear' : '點一下換上')) + '</small></button>').join('') + '</div>';
+  }
+  function petRowHtml(h, m) {
+    if (!window.V3Pets) return ''; const i = V3Pets.of(h.id, m);
+    return '<button type="button" class="cdPetRow" data-pets="' + h.id + '">' + (i >= 0 ? V3Pets.img(i, 1) + '<span><b>' + esc(V3Pets.name(i)) + ' Lv.' + V3Pets.lvOf(i, m) + '</b><small>' + esc(V3Pets.desc(i)) + '</small></span><em>' + (isEn() ? 'Change' : '更換') + '</em>' : '<i>🐾</i><span><b>' + (isEn() ? 'No pet yet' : '還沒帶寵物') + '</b><small>' + (isEn() ? 'A pet helps in every battle' : '寵物每場戰鬥都會幫忙') + '</small></span><em>' + (isEn() ? 'Choose' : '去挑一隻') + '</em>') + '</button>';
+  }
+  function showForm(id, f, fresh) {
+    const h = BY_ID.get(Number(id)), el = document.createElement('dialog');
+    el.className = 'cdStarShow cdFormShow'; el.style.setProperty('--rc', RARITY_COLOR[h.rarity]);
+    el.innerHTML = '<div class="cdStarRays" aria-hidden="true"></div>' + portraitHtml(h.id, 'cdFormFull', f) + '<h2>' + esc(heroDisplayName(h.id)) + '・' + FORM_NAME[f][isEn() ? 1 : 0] + '</h2><p>' + (fresh ? (isEn() ? 'New look unlocked!' : '進階完成，換上新外觀！') : (isEn() ? 'Unlocks at: ' : '解鎖條件：') + needText(f)) + '</p><button type="button" class="v3Gold">' + (fresh ? (isEn() ? 'Continue' : '繼續') : (isEn() ? 'Back' : '返回')) + '</button>';
+    el.addEventListener('click', () => el.close()); el.addEventListener('close', () => { el.remove(); if (fresh && typeof render === 'function') render(); });
+    document.body.append(el); el.showModal(); if (fresh) window.DuelFXControl?.clip?.('sum-hit-ur', { gain: 1.4 });
   }
 
   // What one more star changes in a real fight, read from the same numbers the battle uses.
@@ -973,7 +1013,7 @@
     elemMultiplier, calcTeamSynergy,
     getPortraitUrl, portraitHtml,
     bustHtml,
-    getBustUrl, preload, fallbackSvgUri, handleImgError,
+    getBustUrl, formOf, formMax, showForm, preload, fallbackSvgUri, handleImgError,
     getProg, ensureProg, calcHeroStats, calcHeroPower, getActiveTeam, calcTeamPower, getCombatBonus, addDuplicate, canStarUp, starNeed, DUP_SHARDS,
     doUpgrade,
     openRosterModal, openHeroDetail, openTeamModal, openCodexModal,

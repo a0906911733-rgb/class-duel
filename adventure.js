@@ -69,7 +69,7 @@ const storyLoc=v=>window.DuelStoryText?DuelStoryText.loc(v):v;
 const pName=i=>window.I18n?I18n.petName(i,pets[i][0]):pets[i][0];
 
 function monsterPic(s){
- if(s.wager)return `<div class="art monster rivalArt">${window.V3Heroes.bustHtml(s.hero,'rivalImg')}</div>`;
+ if(s.wager)return `<div class="art monster rivalArt">${window.V3Heroes.bustHtml(s.hero,'rivalImg',1)}</div>`;
  if(s.ch===5)return `<div class="art monster six" style="--k:${s.k*25}%"></div>`; // chapter 6 has its own sheet
  if(s.boss)return pic(Duel.monsters[s.ch]);
  const k=4*s.ch+s.k;
@@ -153,7 +153,7 @@ function mission(n){
  <b>${T('弱點','Weak')} ${badge(Duel.weak(s.el))} ${n===24||n===29?'→ '+badge('光'):''} ${stars(a.score[n])}</b><small>${s.boss?T('首領 · ','Boss · ')+(window.I18n?I18n.moveName(s.moves[2]):s.moves[2])+' '+s.moves[3]+T(' 傷害',' DMG'):T('一般魔物','Monster')}</small></div>
  <div class="atlas">${monsterPic(s)}</div></div>
  <p>${sTip(s)}${s.boss?T('。半血以下進入第二階段。','. Enters Phase 2 below 50% HP.'):''}${s.ch?T((s.boss?'':'。')+'第 12 輪起每輪攻擊 +2。',(s.boss?'':'.')+' Enrages (+2 ATK/turn) from Turn 12.'):''}</p>
- <div class="loadInfo"><div>${badge(c.el)} ${cName(sel)} Lv.${lvl(sel)} · ${edgeHint(c.el,s.el)} </div><div>${pet>=0?pName(pet)+' Lv.'+S.me.pets[pet]+' '+(Duel.link(sel,pet)>=0?(window.I18n?I18n.bondName(Duel.link(sel,pet),Duel.bonds[Duel.link(sel,pet)][2]):Duel.bonds[Duel.link(sel,pet)][2]):''):T('未攜帶寵物','No Pet Equipped')}</div></div>
+ <div class="loadInfo"><div>${badge(c.el)} ${cName(sel)} Lv.${lvl(sel)} · ${edgeHint(c.el,s.el)} </div><button type="button" class="petLink" data-pets="${sel}">${pet>=0?petArt(pet,1)+' '+pName(pet)+' Lv.'+S.me.pets[pet]+' '+(Duel.link(sel,pet)>=0?(window.I18n?I18n.bondName(Duel.link(sel,pet),Duel.bonds[Duel.link(sel,pet)][2]):Duel.bonds[Duel.link(sel,pet)][2]):''):T('🐾 還沒帶寵物，去挑一隻','🐾 No pet yet: choose one')}</button></div>
  <p>★ ${T('過關','Clear')} · ★ ${T('10 輪內','≤10 Turns')} · ★ ${T('半血以上','≥50% HP')} · ${a.score[n]?T('已首通','First Clear Claimed'):T('首通 +'+StarGain.stageFirst+' 星石','First Clear: +'+StarGain.stageFirst+' Starstones')+(s.boss?T('，取得'+pName(s.egg)+'蛋',' + '+pName(s.egg)+' Egg'):'')}</p>
  ${lvWarn(sel,s)?`<div class="lvWarn">${lvWarn(sel,s)}${btn('lvup:'+sel,T('先去升級','Level Up First'),'')}</div>`:''}
  ${storyIndex(n)}
@@ -243,7 +243,7 @@ function questBoard(r){
  </div></section>
  ${e.parts&&!over?`<div class="two split">${e.parts.map((v,k)=>btn('part:'+k,`${T('分身 ','Split ')}${k+1} · ${v} HP <progress value="${v}" max="${Math.ceil(e.max/4)}"></progress>`,part===k?'active':'',v?'':'disabled')).join('')}</div>`:''}
  <section class="team">${g.p.map((x,j)=>`<div class="unit ${x.hp?'':'fallen'} ${j===g.cur?'acting':''}" id="f${j}">
- <div class="frame heroTallFrame">${window.V3Heroes?(h=>g.p.length>1?h:h.replace(/src="full-(\d+)\.webp([^"]*)"/,'src="hd/bust-$1.webp" data-full="full-$1.webp"'))(window.V3Heroes.portraitHtml(x.cl,'combatHeroImg')):pic(x.cl,x.skin)}</div><div class="unitText"><small>${j===i?T('你','You'):g.ai?T('同伴','Ally'):T('朋友','Co-op')} · Lv.${x.lv} ${badge(C[x.cl].el)} ${x.spent?'':Duel.strong(C[x.cl].el,e.el)?T('剋','+1'):''}</small>
+ <div class="frame heroTallFrame">${window.V3Heroes?(h=>g.p.length>1?h:h.replace(/src="full-(\d+)\.webp([^"]*)"/,'src="hd/bust-$1.webp" data-full="full-$1.webp"').replace(/src="form\/full-(\d+-\d)\.webp([^"]*)"/,'src="form/bust-$1.webp" data-full="form/full-$1.webp"'))(window.V3Heroes.portraitHtml(x.cl,'combatHeroImg')):pic(x.cl,x.skin)}${x.pet>=0?`<span class="petMate">${petArt(x.pet,1)}</span>`:''}</div><div class="unitText"><small>${j===i?T('你','You'):g.ai?T('同伴','Ally'):T('朋友','Co-op')} · Lv.${x.lv} ${badge(C[x.cl].el)} ${x.spent?'':Duel.strong(C[x.cl].el,e.el)?T('剋','+1'):''}</small>
  <h3>${cName(x.cl)} ${x.hp?'':T('倒地','KO')}</h3>${miniBar(x)}${over?'':TacticsUI.mech(x)}</div>
  <div class="status">${BattleUI.bonus(x.bo)}${[x.limit!==10?T('護甲上限 ','Max ARM ')+x.limit:'',x.wk?T('攻 −','ATK -')+x.wk:'',x.dg||x.evades?T('閃避 ×','Dodge ×')+((x.dg||0)+(x.evades||0)):'',x.ps?T('中毒 ','Poison ')+x.ps:'',x.pet>=0?pName(x.pet)+' Lv.'+x.petLv+(x.same?T(' ✧共鳴',' ✧Sync'):''):'',x.b>=0?(window.I18n?I18n.bondName(x.b,Duel.bonds[x.b][2]):Duel.bonds[x.b][2]):'',g.guard===j?T('嘲諷','Taunt'):''].filter(Boolean).join(' · ')}</div></div>`).join('')}</section>
  </div>

@@ -1519,6 +1519,30 @@ window.LocalEngine = (() => {
       return snapshot(pair ? { pair } : { note: window.I18n?.t('配裝已儲存', 'Loadout saved') || 'Saved' });
     }
 
+    // Pet summon: same pool as the old pet pool, minus the frog that has no art. The first one is free.
+    if (op === 'petPull') {
+      const n = Number(body.count) === 10 ? 10 : 1, me = store.me, j = me.journey, cost = n === 10 ? 450 : (j.rolls || 0) > 0 ? 50 : 0;
+      if ((me.stars || 0) < cost) return { error: window.I18n?.t('星石不足', 'Not enough Starstones') || 'Not enough Starstones' };
+      me.stars -= cost; const out = []; let good = false;
+      const add = (id, gift) => { const lv = me.pets[id] || 0; if (gift && lv) return; if (lv < 5) me.pets[id] = lv + 1; else j.food = (j.food || 0) + 1; out.push({ id, lv: Math.min(5, lv + 1), isNew: !lv, food: lv >= 5, gift: !!gift }); };
+      for (let i = 0; i < n; i++) {
+        const q = Math.random(); let tier = q < .1 ? 2 : q < .4 ? 1 : 0; if (n === 10 && i === 9 && !good) tier = 2; if (tier === 2) good = true;
+        const list = [[1, 4], [0, 3], [2]][tier]; j.rolls = (j.rolls || 0) + 1; add(list[Math.floor(Math.random() * list.length)]);
+        if (j.rolls === 1) add(6, true); if (j.rolls === 3) add(7, true);
+      }
+      trackCommissions({ summon: n }); persist();
+      return snapshot({ out });
+    }
+    if (op === 'petEquip') {
+      const cl = Number(body.cl), pet = Number(body.pet);
+      if (!store.me.owned.includes(cl) || pet >= 0 && !(store.me.pets[pet] > 0)) return snapshot();
+      store.me.load[cl] = { skill: [], skin: 0, ...(store.me.load[cl] || {}), pet };
+      const bIdx = link(cl, pet); let pair = null;
+      if (bIdx >= 0 && !store.me.journey.paired.includes(bIdx)) { store.me.journey.paired.push(bIdx); const b = bonds[bIdx]; pair = window.I18n?.bondName(bIdx, b[2]) || b[2]; }
+      persist();
+      return snapshot({ note: pair ? say('羈絆覺醒：', 'Bond awakened: ') + pair : pet < 0 ? say('寵物休息了', 'Your pet is resting') : say(pets[pet][0] + '準備好了', 'Your pet is ready') });
+    }
+
     if (op === 'feed') {
       const pid = Number(body.pet);
       if (pid === -1) {

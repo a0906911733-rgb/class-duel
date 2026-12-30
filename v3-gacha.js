@@ -364,7 +364,8 @@
   }
 
   function itemArtHtml(entry) {
-    if (entry.kind === 'hero' && window.V3Heroes) return window.V3Heroes.portraitHtml(entry.itemId, 'v3GachaArt');
+    if (entry.kind === 'hero' && window.V3Heroes) return window.V3Heroes.portraitHtml(entry.itemId, 'v3GachaArt', 1);
+    if (entry.kind === 'pet' && window.V3Pets) return '<span class="pBig v3GachaArt">' + window.V3Pets.img(entry.itemId, 1) + '</span>';
     if (entry.kind === 'weapon' && window.V3Weapons) return window.V3Weapons.weaponArtHtml(entry.itemId, 'v3GachaArt');
     return '';
   }
@@ -420,8 +421,8 @@
           ? '<span class="v3NewBadge">' + esc(t('newTag')) + '</span>'
           : (r.shardsGained ? '<span class="v3ShardBadge">✨+' + r.shardsGained + '</span>' : '');
         return '<div class="v3GachaCard' + (results.length === 1 ? ' single' : ' many') + '" style="--rc:' + esc(rc) + '">' +
-          '<div class="v3GachaCardArt">' + (r.kind === 'hero' && window.V3Heroes?.bustHtml ? window.V3Heroes.bustHtml(r.itemId, 'v3GachaBust') : itemArtHtml(r)) + '<span class="v3RarTag" style="background:' + rc + '">' + r.rarity + '</span>' + badge + '</div>' +
-          '<div class="v3GachaCardMeta"><b>' + esc(nm) + '</b><small>' + (r.kind === 'weapon' ? '🗡️ ' : '🛡️ ') + esc(dupText(r) || r.rarity) + '</small></div>' +
+          '<div class="v3GachaCardArt">' + (r.kind === 'hero' && window.V3Heroes?.bustHtml ? window.V3Heroes.bustHtml(r.itemId, 'v3GachaBust', 1) : itemArtHtml(r)) + '<span class="v3RarTag" style="background:' + rc + '">' + r.rarity + '</span>' + badge + '</div>' +
+          '<div class="v3GachaCardMeta"><b>' + esc(nm) + '</b><small>' + (r.kind === 'pet' ? '🐾 ' : r.kind === 'weapon' ? '🗡️ ' : '🛡️ ') + esc(r.petNote || dupText(r) || r.rarity) + '</small></div>' +
         '</div>';
       }).join('');
       resultsEl.innerHTML =
@@ -636,7 +637,7 @@
     const leadRar = leadObj?.rarity || 'SSR';
     const leadRc = RARITY_COLOR[leadRar] || '#ffd452';
     const leadArt = leadObj
-      ? (leadIsWpn ? window.V3Weapons.weaponArtHtml(leadObj.id, 'v3BannerLeadImg') : window.V3Heroes.portraitHtml(leadObj.id, 'v3BannerLeadImg'))
+      ? (leadIsWpn ? window.V3Weapons.weaponArtHtml(leadObj.id, 'v3BannerLeadImg') : window.V3Heroes.portraitHtml(leadObj.id, 'v3BannerLeadImg', 1))
       : '';
     const subChips = banner.featuredIds.slice(1).map((fid) => {
       const obj = leadIsWpn ? window.V3Weapons?.getById?.(fid) : window.V3Heroes?.getById?.(fid);
@@ -756,13 +757,16 @@
 
     const mainTabLabels = {
       standard: isEn() ? 'Standard' : (window.V3I18n?.lang === 'ja' ? '恒常' : window.V3I18n?.lang === 'ko' ? '상시' : '常駐'),
-      limited: isEn() ? 'Limited' : (window.V3I18n?.lang === 'ja' ? '限定' : window.V3I18n?.lang === 'ko' ? '한정' : '限定')
+      limited: isEn() ? 'Limited' : (window.V3I18n?.lang === 'ja' ? '限定' : window.V3I18n?.lang === 'ko' ? '한정' : '限定'),
+      weapon: isEn() ? 'Weapons' : '武器',
+      pet: isEn() ? 'Pets' : '寵物'
     };
-    const tabs = ['standard', 'limited'].map((bid) =>
-      '<button type="button" class="v3TabBtn' + (bid === banner.id ? ' on' : '') + '" data-v3gban="' + bid + '">' + esc(mainTabLabels[bid]) + '</button>'
+    const petTab = activeBannerId === 'pet' && window.V3Pets;
+    const tabs = ['standard', 'limited', 'weapon', 'pet'].map((bid) =>
+      '<button type="button" class="v3TabBtn' + (bid === (petTab ? 'pet' : banner.id) ? ' on' : '') + '" data-v3gban="' + bid + '">' + esc(mainTabLabels[bid]) + '</button>'
     ).join('');
 
-    const body = subView === 'history'
+    const body = petTab ? window.V3Pets.summonHtml() : subView === 'history'
       ? renderHistory(g)
       : subView === 'rates'
         ? renderRates(banner, g)
@@ -801,7 +805,7 @@
 
   function open(bannerId) {
     try { window.MoonGuideUpdate?.(); } catch (_) {}
-    if (bannerId && BANNER_MAP.has(bannerId)) activeBannerId = bannerId;
+    if (bannerId && (bannerId === 'pet' || BANNER_MAP.has(bannerId))) activeBannerId = bannerId;
     subView = 'main'; loadSounds();
     renderModal();
   }

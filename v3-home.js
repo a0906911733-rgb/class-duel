@@ -84,6 +84,7 @@
     off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path d="m16 9 5 6m0-6-5 6"/></svg>'
   };
   const MENU_SVG = {
+    pets: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="5" ry="4"/><circle cx="5.5" cy="11" r="1.9"/><circle cx="9.3" cy="6.8" r="1.9"/><circle cx="14.7" cy="6.8" r="1.9"/><circle cx="18.5" cy="11" r="1.9"/></svg>',
     adventure: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg>',
     wager: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M12 4a1.5 1.5 0 1 0 0-.1"/><path d="M5 7 2.5 13h5L5 7zM19 7l-2.5 6h5L19 7z"/></svg>',
     offer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
@@ -126,11 +127,11 @@
     const im = (src, c = '') => '<img' + (c ? ' class="' + c + '"' : '') + ' src="' + src + '" alt="" draggable="false">';
     const skill = (k) => hasArt ? 'skill/c' + id + '_' + k + '.webp?v=2' : 'bust-' + id + '.webp';
     let x = '';
-    if (homeLook === 'e') x = im('bust-' + id + '.webp', 'dkBlur') + '<div class="dkCard"><i class="dkRays"></i><i class="dkFoil"></i></div>';
-    if (homeLook === 'f') x = '<div class="dkP p1"></div><div class="dkP p2">' + im('hd/bust-' + id + '.webp') + '</div><div class="dkP p3">' + im(skill(0)) + '</div><div class="dkP p4">' + im(skill(2)) + '</div>';
+    if (homeLook === 'e') x = im(V3Heroes.getBustUrl(id), 'dkBlur') + '<div class="dkCard"><i class="dkRays"></i><i class="dkFoil"></i></div>';
+    if (homeLook === 'f') x = '<div class="dkP p1"></div><div class="dkP p2">' + im(V3Heroes.formOf(id) > 1 ? V3Heroes.getBustUrl(id) : 'hd/bust-' + id + '.webp') + '</div><div class="dkP p3">' + im(skill(0)) + '</div><div class="dkP p4">' + im(skill(2)) + '</div>';
     if (homeLook === 'h') {
       const side = [...new Set([...(m.v3Team || []), ...(m.owned || [])].map(Number))].filter((i) => i !== id && FULL.has(i)).slice(0, 2);
-      x = [0, 1].map((k) => side[k] === undefined ? '<button type="button" data-v3h="team" class="dkMate m' + k + ' none" aria-label="' + esc(t('team')) + '"><b>＋</b></button>' : '<button type="button" data-v3shard="' + side[k] + '" class="dkMate m' + k + '">' + im('full-' + side[k] + '.webp') + '<b>' + esc(heroName(side[k])) + '</b></button>').join('');
+      x = [0, 1].map((k) => side[k] === undefined ? '<button type="button" data-v3h="team" class="dkMate m' + k + ' none" aria-label="' + esc(t('team')) + '"><b>＋</b></button>' : '<button type="button" data-v3shard="' + side[k] + '" class="dkMate m' + k + '">' + im(V3Heroes.getPortraitUrl(side[k])) + '<b>' + esc(heroName(side[k])) + '</b></button>').join('');
     }
     if (homeLook === 'i') {
       const ch = Math.floor(stIdx / 5), at = stIdx % 5, P = [[78, 88], [40, 72], [70, 54], [34, 38], [66, 20]];
@@ -154,11 +155,11 @@
     const anyBadge = b.quests || b.ach || b.mail || b.checkin || b.events;
     const stageStr = (Math.floor(stIdx / 5) + 1) + '-' + (stIdx % 5 + 1);
     const H = window.V3Heroes, h = H?.getById?.(id), prog = H && m.owned?.includes(id) ? H.getProg(id, m) : null, hasArt = !!H?.DATA?.some((x) => x.id === id); // retired heroes have no weapon or skill art
-    const pics = { team: 'bust-' + id + '.webp', weapons: hasArt ? 'weapon/w' + id + '.webp?v=2' : 'ui/shard.svg?v=1', checkin: 'ui/chest.svg?v=1', adventure: 'ui/map-icon.svg?v=1' };
+    const pics = { team: V3Heroes.getBustUrl(id), weapons: hasArt ? 'weapon/w' + id + '.webp?v=2' : 'ui/shard.svg?v=1', checkin: 'ui/chest.svg?v=1', adventure: 'ui/map-icon.svg?v=1' };
     const shortcuts = ['team', 'weapons', 'checkin', 'adventure'].map(key =>
       '<button type="button" data-v3h="' + key + '" class="hm-' + key + '"><img class="hmPic" src="' + pics[key] + '" alt="" draggable="false">' + MENU_SVG[key] +
       '<span>' + esc(key === 'adventure' ? (isEn() ? 'Story' : '冒險') : t(key)) + '</span>' + (key==='checkin' && b.checkin ? '<i class="v3Dot"></i>' : '') + '</button>'
-    ).join('') + (window.Weekly?.unlocked() ? '<button type="button" data-v3h="weekly" class="hm-weekly"><span class="hmPic">' + monsterPic(Duel.stages[Weekly.info().ch * 5 + 4]) + '</span>' + MENU_SVG.boss + '<span>' + (isEn() ? 'Weekly' : '每週首領') + '</span>' + (Weekly.waiting() ? '<i class="v3Dot"></i>' : '') + '</button>' : '');
+    ).join('') + (window.Weekly?.unlocked() ? '<button type="button" data-v3h="weekly" class="hm-weekly"><span class="hmPic">' + monsterPic(Duel.stages[Weekly.info().ch * 5 + 4]) + '</span>' + MENU_SVG.boss + '<span>' + (isEn() ? 'Weekly' : '每週首領') + '</span>' + (Weekly.waiting() ? '<i class="v3Dot"></i>' : '') + '</button>' : '') + (window.V3Pets && m.owned?.length ? '<button type="button" data-v3h="pets" class="hm-pets"><span class="hmPic">' + V3Pets.img(V3Pets.of(id, m) >= 0 ? V3Pets.of(id, m) : V3Pets.owned(m)[0] ?? 3, 1) + '</span>' + MENU_SVG.pets + '<span>' + (isEn() ? 'Pets' : '寵物') + '</span>' + (V3Pets.waiting ? '<i class="v3Dot"></i>' : '') + '</button>' : '');
     const stageNo = Duel.stages?.[stIdx], stageName = stageNo ? (window.I18n ? I18n.stageName(stIdx, stageNo.name) : stageNo.name) : '';
     const heroX = h ? '<div class="hmX" style="--rc:' + (H.RARITY_COLOR?.[h.rarity] || '#ffd46e') + '">' +
       '<span class="hmRank"><b>' + h.rarity + '</b><i>' + Array.from({ length: 6 }, (_, i) => i < (prog?.star || 1) ? '★' : '☆').join('') + '</i></span>' +
@@ -395,7 +396,7 @@
       const H = window.V3Heroes;
       const shard = ([k, v]) => {
         const id = Number(k.slice(6)), h = H?.getById?.(id), star = H ? H.getProg(id, m).star : 1, need = H?.starNeed?.(star) || 0, ready = need && v >= need;
-        return '<button type="button" class="cdShard' + (ready ? ' ready' : '') + '" data-v3shard="' + id + '" style="--tc:' + (H?.RARITY_COLOR?.[h?.rarity] || '#b58aff') + '"><img src="bust-' + id + '.webp" alt="" loading="lazy"><b>' + esc(heroName(id)) + '</b><span class="cdShardBar"><i style="width:' + (need ? Math.min(100, v / need * 100) : 100) + '%"></i><em>' + (need ? v + ' / ' + need : v) + '</em></span>' + (ready ? '<u>' + (isEn() ? 'Star up!' : '可升星') + '</u>' : '') + '</button>';
+        return '<button type="button" class="cdShard' + (ready ? ' ready' : '') + '" data-v3shard="' + id + '" style="--tc:' + (H?.RARITY_COLOR?.[h?.rarity] || '#b58aff') + '"><img src="' + V3Heroes.getBustUrl(id) + '" alt="" loading="lazy"><b>' + esc(heroName(id)) + '</b><span class="cdShardBar"><i style="width:' + (need ? Math.min(100, v / need * 100) : 100) + '%"></i><em>' + (need ? v + ' / ' + need : v) + '</em></span>' + (ready ? '<u>' + (isEn() ? 'Star up!' : '可升星') + '</u>' : '') + '</button>';
       };
       const shards = mats.filter(([k]) => k.startsWith('shard_')).sort((a, b) => b[1] - a[1]), rest = mats.filter(([k]) => !k.startsWith('shard_'));
       const MAT = { weaponOre: ['ore', '#8fb4e8'], weaponCore: ['core', '#c07bff'] };
@@ -456,6 +457,7 @@
         '<div class="v3MenuSec"><h4>' + esc(en ? 'Roster & Gear' : '隊伍與收藏') + '</h4>' +
           row('team', MENU_SVG.team, t('team')) +
           row('weapons', MENU_SVG.weapons, t('weapons')) +
+          row('pets', MENU_SVG.pets, en ? 'Pets' : '寵物', { sub: en ? 'Bring one into battle' : '挑一隻一起上場', dot: window.V3Pets?.waiting }) +
           row('bag', MENU_SVG.bag, t('bag')) +
           row('codex', MENU_SVG.codex, t('codex')) +
           row('fullart', MENU_SVG.fullart, t('fullArt')) +
@@ -547,6 +549,7 @@
       case 'adventure': homeDlg?.close(); if (typeof handle === 'function') handle('stages'); break;
       case 'tour': homeDlg?.close(); window.Tour?.hub(); break;
       case 'wager': homeDlg?.close(); window.Wager?.open(); break;
+      case 'pets': homeDlg?.close(); window.V3Pets?.open(); break;
       case 'weekly': homeDlg?.close(); window.Weekly?.open(); break;
       case 'sound': {
         const C = window.DuelFXControl; const a = C?.getAudio?.() || { sfx: true, music: true };

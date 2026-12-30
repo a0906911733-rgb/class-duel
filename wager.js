@@ -56,14 +56,14 @@ window.Wager = (() => {
     if (x.pending) return top + '<div class="wPend"><b>' + L('有一場還沒打完', 'You have an unfinished duel') + '</b><span>' + L('對手：', 'Rival: ') + who(x.pending.wager.opp.n) + '</span><button type="button" class="v3Gold" data-wg="resume">' + L('繼續對局', 'Resume') + '</button></div>';
     return top + x.board.map((o) => {
       const h = Duel.C[o.hero];
-      return '<button type="button" class="wOpp' + (o.grudge ? ' grudge' : '') + '" data-wg="opp" data-id="' + o.id + '" style="--rc:' + RAR[TX.relicOf(o.relic).r][2] + '">' + (o.grudge ? '<i class="wTag">' + L('再戰', 'Rematch') + '</i>' : '') + '<span class="wFace">' + window.V3Heroes.bustHtml(o.hero, 'wBust') + '</span><span class="wOppTxt"><b>' + who(o.n) + '</b><small>' + hname(o.hero) + ' ' + TacticsUI.ico(h.v3El || h.el) + '</small>' + relicHtml(o.relic) + '</span></button>';
+      return '<button type="button" class="wOpp' + (o.grudge ? ' grudge' : '') + '" data-wg="opp" data-id="' + o.id + '" style="--rc:' + RAR[TX.relicOf(o.relic).r][2] + '">' + (o.grudge ? '<i class="wTag">' + L('再戰', 'Rematch') + '</i>' : '') + '<span class="wFace">' + window.V3Heroes.bustHtml(o.hero, 'wBust', 1) + '</span><span class="wOppTxt"><b>' + who(o.n) + '</b><small>' + hname(o.hero) + ' ' + TacticsUI.ico(h.v3El || h.el) + '</small>' + relicHtml(o.relic) + '</span></button>';
     }).join('');
   }
   function foeHtml() {
     const x = R(), o = x.board.find((v) => v.id === opp); if (!o) { opp = null; return boardHtml(); }
     const cl = hero0 ?? hero(), h = Duel.C[o.hero], el = h.v3El || h.el, weak = TX.matchup(el).weak, r = TX.relicOf(o.relic), n = left3(x);
     return '<button type="button" class="wBack" data-wg="back">‹ ' + L('換一個對手', 'Other rivals') + '</button>' +
-      '<div class="wPrize"><div class="wPrizeFoe"><span class="wFace">' + window.V3Heroes.bustHtml(o.hero, 'wBust') + '</span><b>' + who(o.n) + '</b><small>' + hname(o.hero) + ' ' + TacticsUI.ico(el) + '</small><em style="color:' + RAR[r.r][2] + '">' + GUARD[r.r][en() ? 1 : 0] + '</em></div><div><small>' + (n ? L('打贏拿到', 'Win to earn') : L('今天已拿 3 件，這場改拿月痕', '3 relics taken today: this one pays Moon Marks')) + '</small>' + relicHtml(o.relic, 'tall') + '</div></div>' +
+      '<div class="wPrize"><div class="wPrizeFoe"><span class="wFace">' + window.V3Heroes.bustHtml(o.hero, 'wBust', 1) + '</span><b>' + who(o.n) + '</b><small>' + hname(o.hero) + ' ' + TacticsUI.ico(el) + '</small><em style="color:' + RAR[r.r][2] + '">' + GUARD[r.r][en() ? 1 : 0] + '</em></div><div><small>' + (n ? L('打贏拿到', 'Win to earn') : L('今天已拿 3 件，這場改拿月痕', '3 relics taken today: this one pays Moon Marks')) + '</small>' + relicHtml(o.relic, 'tall') + '</div></div>' +
       '<p class="wNote">' + L('輸了不會少任何東西，還有 10 月痕。', 'Losing costs nothing, and still pays 10 Moon Marks.') + '</p>' +
       '<details class="wMore"><summary>' + L('看清楚這件遺物', 'See this relic') + '</summary>' + relicCard(o.relic) + '</details>' +
       '<h3>' + L('派誰出戰', 'Your hero') + '</h3><p class="wNote dim">' + L('對手是 ', 'Rival: ') + hname(o.hero) + L('（', ' (') + TacticsUI.ico(el) + TacticsUI.nm(el) + L('）', ')') + (weak.length ? L('，怕 ', ', weak to ') + weak.map((e) => TacticsUI.ico(e) + TacticsUI.nm(e)).join(L('、', ', ')) : '') + '</p>' +

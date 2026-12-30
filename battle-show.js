@@ -133,7 +133,7 @@ window.BattleShow = (() => {
     const to=face(offensive?foe:recipient),element=FXEL[ev.el]||legacy(cl);
     const kind=kindFor(cl,card,hits.length);
     const name=window.I18n?.cardName(card.name)||card.name;
-    const portrait=cl<100?'./bust-'+cl+'.webp':'✦';
+    const portrait=cl<100?'./'+(i===0&&window.V3Heroes?V3Heroes.getBustUrl(cl):'bust-'+cl+'.webp'):'✦';
     sound('flip');
     const broke=(ev.notes||[]).some(n=>n[2]==='break');
     const onHit=async j=>{
