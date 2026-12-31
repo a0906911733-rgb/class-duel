@@ -68,11 +68,50 @@
     };
   }
 
+  // ---------- Save versions ----------
+  // Raise SAVE_VERSION and add one step here whenever the shape of a save changes. Steps run in order, each once,
+  // after an untouched copy of the old save has been put aside.
+  const SAVE_VERSION = 4;
+  const SAVE_STEPS = {
+    4: (me) => { if (!isObj(me.coach)) me.coach = {}; } // battle lessons already seen. Monthly-card days per order are filled in by v3-shop.js
+  };
+  // Where the truth must live once real money is involved. Today everything is a local file the player can edit,
+  // so nothing in "server" may be sold for real until a server keeps it. See V4_ROADMAP.md.
+  const ASSETS = Object.freeze({
+    local: ['journey', 'story', 'v3Settings', 'tour', 'coach', 'achievements', 'mastery', 'stamina', 'commissions', 'xp', 'coins'],
+    server: ['currencies.paidDiamonds', 'shop.transactions', 'shop.monthlyCard', 'shop.battlePass', 'shop.skins', 'stars', 'currencies.heroTickets', 'currencies.weaponTickets', 'owned', 'v3Weapons', 'gacha']
+  });
+  const keepAside = (key, save) => { try { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(save)); } catch (_) {} };
+  function upgradeSave(save) {
+    const me = save.me, started = num(me.played, 0) > 0 || (Array.isArray(me.owned) && me.owned.length > 0);
+    const from = Number.isInteger(me.saveVersion) ? me.saveVersion : me.v3Version === 3 ? 3 : 2;
+    if (from > SAVE_VERSION) { keepAside('cd-save-newer', save); return; } // opened by an older copy of the game: keep the number, keep a copy
+    if (from < SAVE_VERSION && started) keepAside('cd-save-before-v' + SAVE_VERSION, save);
+    for (let v = from + 1; v <= SAVE_VERSION; v++) SAVE_STEPS[v]?.(me);
+    me.saveVersion = SAVE_VERSION;
+  }
+  /** Drop entries that cannot exist (unknown heroes, pets, skills). Everything valid stays exactly as it was. */
+  function cleanSave(me) {
+    const D = typeof Duel !== 'undefined' ? Duel : null, known = (id) => Number.isInteger(id) && !!window.V3Heroes?.getById?.(id);
+    if (window.V3Heroes?.getById) {
+      me.owned = [...new Set((Array.isArray(me.owned) ? me.owned : []).map((x) => (typeof x === 'string' && x.trim() !== '' ? Number(x) : x)))].filter(known);
+      if (Array.isArray(me.v3Team)) me.v3Team = [...new Set(me.v3Team.map(Number))].filter(known).slice(0, 4);
+    }
+    const counts = (o, max, ok) => { if (!isObj(o)) return {}; for (const k of Object.keys(o)) { const n = Math.floor(Number(o[k])); if (!ok(Number(k)) || !(n > 0)) delete o[k]; else o[k] = Math.min(max, n); } return o; };
+    if (D?.pets) me.pets = counts(me.pets, 5, (i) => Number.isInteger(i) && !!D.pets[i]);
+    me.skills = counts(me.skills, 3, (i) => Number.isInteger(i) && i >= 0);
+    if (!isObj(me.xp)) me.xp = {};
+    for (const k of Object.keys(me.xp)) if (!Number.isFinite(Number(me.xp[k])) || Number(me.xp[k]) < 0) delete me.xp[k];
+    if (!isObj(me.load)) me.load = {};
+    for (const l of Object.values(me.load)) if (isObj(l)) { if (l.pet >= 0 && !(me.pets[l.pet] > 0)) l.pet = -1; if (Array.isArray(l.skill)) l.skill = l.skill.filter((x) => me.skills[x] > 0); }
+  }
+
   /** Backward-compatible migration. Never removes or lowers legacy progress. */
   function migrateSaveV3(save) {
     if (!isObj(save)) save = { me: {}, history: [] };
     if (!isObj(save.me)) save.me = {};
     const me = save.me;
+    upgradeSave(save);
     const d = defaultV3(me);
     if (me.v3Version !== 3) {
       // First upgrade: carry over legacy values
@@ -90,7 +129,7 @@
     for (const k of ['v3Heroes', 'achievements', 'materials']) if (!isObj(me[k])) me[k] = {};
     me.v3Version = 3;
     if (me.version !== 2) me.version = 2; // legacy readers require version 2
-    if (!Array.isArray(me.owned)) me.owned = [];
+    cleanSave(me);
     if (window.retireOldHeroes) {
       const act = new Set(window.V3_ACTIVE_HEROES);
       if (me.owned.some((id) => !act.has(Number(id)))) { // keep one untouched copy of the save before the exchange
@@ -114,7 +153,7 @@
   }
 
   const V3 = window.ClassDuelV3 = {
-    VERSION, BUILD_ID,
+    VERSION, BUILD_ID, SAVE_VERSION, ASSETS,
     PLATFORMS,
     platform: detectPlatform(),
     flags: Object.freeze({ ENABLE_ONLINE_PVP: false, ENABLE_REAL_PAYMENTS: false, ENABLE_PAID_GACHA: false }),

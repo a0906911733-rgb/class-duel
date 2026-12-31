@@ -28,7 +28,7 @@ with sync_playwright() as pw:
   p.locator('#v3Home').wait_for()
   return p
  parity="""async()=>{
-  const run=(op,args={})=>LocalEngine.dispatch({op,...args},[]), data=[];
+  const run=(op,args={})=>LocalEngine.dispatch({op,...args},[]), data=[], unlock=()=>{const m=LocalEngine.v3Store().me;m.owned=[...Array(100).keys()].filter(i=>Duel.C[i]);m.journey.open=29;m.hunt=4};
   const old=Math.random;
   let seed=378;
   try {
@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     data.push([r.mode,r.phase,g.t,g.cur,g.won,g.winner,g.enemy,g.p.map(p=>[p.hp,p.ar,p.energy,p.bo,p.wk,p.ps,p.h,p.frozen]),r.reward?.xp,r.reward?.stars]);
    };
    for(let quest=0;quest<25;quest++){
-    await run('resetSave');
+    await run('resetSave');unlock();
     let {room:r}=await run('start',{mode:'quest',quest,cl:40+quest,companion:quest%2?2:null});
     record(r);
     for(let n=0;n<14 && r.phase==='play';n++){
@@ -48,7 +48,7 @@ with sync_playwright() as pw:
     }
    }
    for(const mode of ['bot','hunt']){
-    await run('resetSave');
+    await run('resetSave');unlock();
     let {room:r}=await run('start',{mode,cl:42,stage:0});
     for(let n=0;n<20&&r.phase==='play';n++){
       r=(await run(r.game.cur?'bot':'play',{index:0})).room;record(r)
@@ -86,7 +86,7 @@ with sync_playwright() as pw:
   window.fight=async(cl,quest=0,companion=null,mode='quest')=>{
    if(S.room)await act('leave');
    await act('resetSave');
-   await ClassDuelV3.mutate(m=>{m.story.prologueWatched=m.guidedOnboardingV1Done=m.starter=true;m.owned=[cl];if(window.LV_)V3Heroes.ensureProg(m,cl).lv=window.LV_});
+   await ClassDuelV3.mutate(m=>{m.story.prologueWatched=m.guidedOnboardingV1Done=m.starter=true;m.owned=companion==null?[cl]:[cl,companion];m.journey.open=29;m.hunt=4;if(window.LV_)V3Heroes.ensureProg(m,cl).lv=window.LV_});
    const old=Math.random;let seed=10;
    Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
    try { await act('start',{mode,quest,cl,companion}) } finally {Math.random=old}

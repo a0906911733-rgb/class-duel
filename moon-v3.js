@@ -56,13 +56,14 @@ function refillModal(quest=null){
  const st=stLocal();
  const adsOk=!!window.PlatformSDK?.canShowRewarded?.();
  const need=quest!=null?costOf(quest):0;
+ const full=st.cur>=st.max,no=full?'disabled data-why="'+T('月光值已經滿了','Stamina is already full')+'"':'';
  const wait=st.cur<st.max?'<p class="stWait">⏳ '+T('下次恢復 1 點：','Next +1 in ')+'<b class="stCdLive">'+fmt(msToNext())+'</b> · '+T('每 6 分鐘恢復 1 點','1 Stamina every 6 minutes')+'</p>':'<p class="stWait">'+T('月光值已滿 · 每 6 分鐘恢復 1 點','Stamina full · 1 Stamina every 6 minutes')+'</p>';
  dialog(T('補充月光值','Refill Stamina'),'<div class="stRefill">'+
   '<div class="stBig">🌙 <b>'+st.cur+'</b> / '+st.max+'</div>'+
   (quest!=null&&st.cur<need?'<p class="stNeed">'+T('進入本關需要 ','This stage needs ')+'🌙 '+need+T('，目前只有 ',' but you have only ')+st.cur+'</p>':'')+
   wait+
-  (adsOk?btn('stAd','<span class="adTag">AD</span>'+T('看廣告 +20 月光值','Watch Ad: +20 Stamina'),'adBtn wide stOpt'):'')+
-  btn('stBuy','💎 '+T('花費 30 星石 +30 月光值','Spend 30 Starstones: +30 Stamina'),'gold wide stOpt',S.me.stars<30?'disabled data-why="'+T('星石不足','Not enough Starstones')+'"':'')+
+  (adsOk?btn('stAd','<span class="adTag">AD</span>'+T('看廣告 +20 月光值','Watch Ad: +20 Stamina'),'adBtn wide stOpt',no):'')+
+  btn('stBuy','💎 '+T('花費 30 星石 +30 月光值','Spend 30 Starstones: +30 Stamina'),'gold wide stOpt',full?no:S.me.stars<30?'disabled data-why="'+T('星石不足','Not enough Starstones')+'"':'')+
   '<small class="stNote">'+T('星石補充最多可超過上限 30 點（最高 90）。目前星石：','Starstone refill can overflow up to 30 above max (max 90). Starstones: ')+S.me.stars+'</small>'+
   btn('close',T('關閉','Close'),'plain wide')+
  '</div>');

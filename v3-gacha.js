@@ -234,6 +234,9 @@
   async function executePull(bannerId, count) {
     const banner = BANNER_MAP.get(bannerId);
     if (!banner) return { error: 'Unknown banner' };
+    // Only the two priced options exist. Anything else used to draw many times for one ticket.
+    count = Number(count);
+    if (count !== 1 && count !== 10) return { error: 'badCount' };
     let out = null;
     let errKey = null;
 

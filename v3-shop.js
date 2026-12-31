@@ -225,6 +225,7 @@
   function normalizeOrders(m) {
     const s = ensureShop(m);
     returnRetired(m, s);
+    syncMonthly(m);
     for (const tx of s.transactions) {
       if (tx?.itemId !== firstPack.id) continue;
       s.firstTopupClaimed = true;
@@ -337,6 +338,11 @@
           outcome = { ok: false, reason: 'missing_weapon' };
           return;
         }
+        // Never sell stamina to someone who has no room for it.
+        if (item.rewards?.stamina && (Number(m.stamina?.cur) || 0) >= 60) {
+          outcome = { ok: false, reason: 'stamina_full' };
+          return;
+        }
         // Balance check for in-game currencies
         if (item.currency !== 'usd_sim') {
           const bal = getBalance(m, item.currency);
@@ -368,8 +374,8 @@
         } else if (item.id === 'monthly_card') {
           m.currencies.paidDiamonds = (Number(m.currencies.paidDiamonds) || 0) + item.immediateDiamonds;
           grantedDiamonds = item.immediateDiamonds;
-          const curDays = s.monthlyCard?.daysLeft || 0;
-          s.monthlyCard = { active: true, daysLeft: curDays + item.days, lastClaim: s.monthlyCard?.lastClaim || null };
+          // Days belong to the order that paid for them (see syncMonthly), so one refund never touches another card.
+          s.monthlyCard = { active: true, daysLeft: 0, loose: 0, ...(s.monthlyCard || {}) };
         } else if (item.id === 'battle_pass') {
           s.battlePass = { active: true, claimedTiers: [] };
         } else if (item.id === 'starter_pack') {
@@ -397,11 +403,13 @@
           currency: item.currency,
           cost: item.cost,
           grantedDiamonds, month: monthKey(),
+          ...(item.id === 'monthly_card' ? { daysLeft: item.days, days: item.days } : {}),
           simulated: true,
           status: 'completed_sim',
           at: Date.now()
         });
-        if (s.transactions.length > 100) s.transactions.length = 100;
+        if (s.transactions.length > 100) s.transactions = s.transactions.filter((tx, i) => i < 100 || tx.daysLeft > 0 || (tx.itemId === 'battle_pass' && tx.status === 'completed_sim'));
+        syncMonthly(m);
         outcome = { ok: true, orderId, itemId: item.id };
       });
     } finally {
@@ -411,20 +419,49 @@
     return outcome;
   }
 
-  async function requestRefund(orderId) {
+  // The card's days are the sum of what every paid order still has left, plus days from very old saves without an order.
+  function syncMonthly(m) {
+    const s = m.shop, c = s?.monthlyCard;
+    const cards = (s?.transactions || []).filter((tx) => tx.itemId === 'monthly_card' && tx.status === 'completed_sim');
+    if (c && cards.some((tx) => !Number.isInteger(tx.daysLeft))) { // saves from before V4 only kept one total: newest orders own the days
+      let rest = Math.max(0, Math.floor(Number(c.daysLeft) || 0));
+      for (const tx of cards) { tx.days = tx.days || 30; tx.daysLeft = Math.min(tx.days, rest); rest -= tx.daysLeft; }
+      c.loose = rest;
+    } else if (c && c.loose == null) c.loose = cards.length ? 0 : Math.max(0, Math.floor(Number(c.daysLeft) || 0));
+    if (!c) return;
+    c.daysLeft = cards.reduce((a, tx) => a + tx.daysLeft, 0) + (c.loose || 0);
+    c.active = c.daysLeft > 0;
+  }
+
+  // days: for a monthly card, give back only this many unused days. Leave it out for a full refund.
+  async function requestRefund(orderId, days) {
     let ok = false;
     await V3.mutate((m) => {
       const s = ensureShop(m);
       const tx = s.transactions.find((x) => x.orderId === orderId);
       if (!tx || tx.status !== 'completed_sim' || tx.currency !== 'usd_sim') return;
-      tx.status = 'refunded_sim';
-      tx.refundedAt = Date.now();
-      if (tx.grantedDiamonds > 0) {
-        m.currencies.paidDiamonds = Math.max(0, (Number(m.currencies.paidDiamonds) || 0) - tx.grantedDiamonds);
+      let share = 1; // how much of the order goes back
+      if (tx.itemId === 'monthly_card') {
+        syncMonthly(m);
+        if (days != null) {
+          if (!Number.isInteger(days) || days <= 0 || days > tx.daysLeft) return;
+          if (days < tx.daysLeft) { share = days / tx.days; tx.daysLeft -= days; tx.refundedDays = (tx.refundedDays || 0) + days; }
+        }
+        if (share === 1) tx.daysLeft = 0;
       }
+      if (share === 1) { tx.status = 'refunded_sim'; tx.refundedAt = Date.now(); }
+      if (tx.itemId === 'battle_pass' && !s.transactions.some((x) => x !== tx && x.itemId === 'battle_pass' && x.status === 'completed_sim') && s.battlePass) s.battlePass.active = false;
+      const gone = share === 1 ? tx.grantedDiamonds : Math.floor(tx.grantedDiamonds * share);
+      if (gone > 0) {
+        m.currencies.paidDiamonds = Math.max(0, (Number(m.currencies.paidDiamonds) || 0) - gone);
+        tx.grantedDiamonds -= gone;
+      }
+      const cash = Math.round((share === 1 ? tx.cost - (tx.refundedCash || 0) : tx.cost * share) * 100) / 100;
+      tx.refundedCash = Math.round(((tx.refundedCash || 0) + cash) * 100) / 100;
+      if (tx.itemId === 'monthly_card') syncMonthly(m);
       const mk = transactionMonth(tx);
       if (s.monthlySpentUsd[mk]) {
-        s.monthlySpentUsd[mk] = Math.max(0, Math.round((s.monthlySpentUsd[mk] - tx.cost) * 100) / 100);
+        s.monthlySpentUsd[mk] = Math.max(0, Math.round((s.monthlySpentUsd[mk] - cash) * 100) / 100);
       }
       s.refundRequests.unshift({ orderId, at: Date.now(), reason: 'simulated_user_request' });
       ok = true;
@@ -436,13 +473,16 @@
     let claimed = false;
     await V3.mutate((m) => {
       const s = ensureShop(m);
+      syncMonthly(m);
       if (!s.monthlyCard || !s.monthlyCard.active || s.monthlyCard.daysLeft <= 0) return;
       if (s.monthlyCard.lastClaim === todayStr()) return;
       const def = ITEM_MAP.get('monthly_card');
       grantRewards(m, { stars: def.dailyStars, gold: def.dailyGold });
       s.monthlyCard.lastClaim = todayStr();
-      s.monthlyCard.daysLeft = Math.max(0, s.monthlyCard.daysLeft - 1);
-      if (s.monthlyCard.daysLeft === 0) s.monthlyCard.active = false;
+      // Use up the oldest card first.
+      const tx = s.transactions.filter((x) => x.itemId === 'monthly_card' && x.status === 'completed_sim' && x.daysLeft > 0).at(-1);
+      if (s.monthlyCard.loose > 0) s.monthlyCard.loose--; else if (tx) tx.daysLeft--;
+      syncMonthly(m);
       claimed = true;
     });
     return claimed;
@@ -815,6 +855,7 @@
     if (el.hasAttribute('data-v3shop-firsttopup')) {
       const res = await executeOrder(makeOrderId(firstPack.id), firstPack.id);
       if (res.ok) window.V3Home?.toast?.('✅ ' + t('shopPurchaseOk'));
+      else if (res.reason === 'stamina_full') window.V3Home?.toast?.(lang() === 'en' ? 'Stamina is already full. Nothing was spent.' : '月光值已經滿了，沒有扣星石。');
       else if (res.reason === 'parental_lock') window.V3Home?.toast?.('🔒 ' + t('shopParentalBlocked'));
       else if (res.reason === 'spending_limit') window.V3Home?.toast?.('⚠️ ' + t('shopLimitBlocked', { limit: me().shop.spendingLimit }));
       render();
@@ -836,6 +877,7 @@
       const res = await executeOrder(orderId, item.id);
       if (res.ok) window.V3Home?.toast?.('✅ ' + t('shopPurchaseOk'));
       else if (res.duplicate) window.V3Home?.toast?.('⚠️ ' + t('shopDuplicateOrder'));
+      else if (res.reason === 'stamina_full') window.V3Home?.toast?.(lang() === 'en' ? 'Stamina is already full. Nothing was spent.' : '月光值已經滿了，沒有扣星石。');
       else if (res.reason === 'parental_lock') window.V3Home?.toast?.('🔒 ' + t('shopParentalBlocked'));
       else if (res.reason === 'spending_limit') window.V3Home?.toast?.('⚠️ ' + t('shopLimitBlocked', { limit: res.limit }));
       else window.V3Home?.toast?.('❌ ' + t('shopNotEnough'));

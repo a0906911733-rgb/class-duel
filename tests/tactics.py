@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parent.parent
 CHROME=sys.argv[1] if len(sys.argv)>1 else '/usr/bin/chromium'
 JS='''async()=>{
  const D=(b,v)=>LocalEngine.dispatch(b,v),out={intents:0,win:0,lose:0,draw:0,reacts:0};
- const me=()=>LocalEngine.v3Store().me;me().starter=me().guidedOnboardingV1Done=true;me().owned=[...V3_ACTIVE_HEROES];
+ const me=()=>LocalEngine.v3Store().me;me().starter=me().guidedOnboardingV1Done=true;me().owned=[...V3_ACTIVE_HEROES];me().journey.open=29;
  const step=async R=>{const g=R.room.game,u=g.p[0];const i=u.h.findIndex((k,j)=>j!==u.frozen&&Duel.cardCost(Duel.K[k])<=u.energy);
   if(i>=0)return D({op:'play',index:i});
   const v=[],shown=g.next.damage,foe=structuredClone(g.enemy);R=await D({op:'endTurn'},v);const a=g.rv&&!g.next.card?null:v.find(x=>x.intent); // wagers: once the rival is done, the next card belongs to a new round

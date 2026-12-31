@@ -347,6 +347,18 @@ window.LocalEngine = (() => {
 
   // ---------- QUEST ENGINE (adventure stages) ----------
   const stageOf = (r) => r.stageData || stages[r.quest];
+  // Who may fight: heroes you own, or the starting Fighter while you own nobody.
+  const mayUse = (cl) => Number.isInteger(cl) && cl >= 0 && cl < 100 && !!C[cl] && (store.me.owned.includes(cl) || (!store.me.owned.length && cl === 0));
+  const wholeNo = (v) => (v == null || v === '' || typeof v === 'object' ? NaN : Number(v));
+  // Returns an error to show, or null when this battle may start.
+  function startError(kind, n, cl, companion) {
+    const list = kind === 'hunt' ? monsters : stages, open = kind === 'hunt' ? store.me.hunt || 0 : store.me.journey.open || 0;
+    if (!Number.isInteger(n) || n < 0 || n >= list.length) return { error: say('找不到這一關', 'This stage does not exist') };
+    if (n > open) return { error: say('這一關還沒解鎖，先打完前面的關卡', 'This stage is locked. Clear the earlier ones first') };
+    if (!mayUse(cl)) return { error: say('你還沒有這位英雄', 'You do not own this hero yet') };
+    if (companion != null && !mayUse(companion)) return { error: say('你還沒有這位同伴', 'You do not own this companion yet') };
+    return null;
+  }
   function makeQuestUnit(cl, fairLv = 0) {
     const c = C[cl];
     const lv = fairLv || lvl(cl);
@@ -1024,9 +1036,10 @@ window.LocalEngine = (() => {
     g.reason = reason;
     const reward = { xp: 0, stars: 0, score: 0, mark: '', title: '', egg: '', fp: 0, newPages: [] };
 
+    // One battle, one payout. After a revive the defeat was already paid, so only the difference is added.
+    const prior = room.prior || null;
     if (reason !== '主動認輸') {
-      store.me.played++;
-      store.me.daily++;
+      if (!prior) { store.me.played++; store.me.daily++; }
       const isFirstWinToday = won && !store.me.first;
       if (won) {
         store.me.wins++;
@@ -1036,6 +1049,7 @@ window.LocalEngine = (() => {
       const above = Math.max(0, lvl(p0.cl) - s.lv - 2), learn = Math.max(0.1, 1 - above * 0.2);
       const baseXp = Math.round((won ? (40 + s.ch * 10 + s.k * 3) : 15) * learn);
       reward.xp = isFirstWinToday ? baseXp * 2 : baseXp;
+      if (prior) reward.xp = Math.max(0, reward.xp - prior.xp);
       if (learn < 1) reward.mark = window.I18n?.t('等級已超過這關，經驗變少', 'Over-levelled: less XP') || 'Less XP';
       if (isFirstWinToday) reward.mark = window.I18n?.t('每日首勝經驗 ×2', 'First Win 2x XP') || '2x XP';
 
@@ -1088,12 +1102,13 @@ window.LocalEngine = (() => {
         }
       }
       // Effort stamp at 3 daily games
-      if (store.me.daily === 3) {
+      if (store.me.daily === 3 && !prior) {
         store.me.journey.stamps++;
         store.me.journey.streak = Math.min(7, store.me.journey.streak + 1);
         store.me.journey.food++;
         if (store.me.journey.stamps === 3 && !store.me.pets[8]) store.me.pets[8] = 1;
       }
+      if (prior) { const cut = Math.min(earnedStars, prior.stars); earnedStars -= cut; if (cut) parts.push(['復活前已領', 'Paid before revive', -cut]); }
       reward.stars = earnedStars; reward.starParts = parts;
       store.me.stars += earnedStars;
     }
@@ -1130,9 +1145,9 @@ window.LocalEngine = (() => {
       room.reward = reward;
       return;
     }
+    const prior = room.prior || null;
     if (g.reason !== '主動認輸') {
-      store.me.played++;
-      store.me.daily++;
+      if (!prior) { store.me.played++; store.me.daily++; }
       const cl = g.p[room.mine].cl;
       const isFirstWin = win && !store.me.first;
       if (win) {
@@ -1141,6 +1156,7 @@ window.LocalEngine = (() => {
       }
       const baseXp = room.mode === 'hunt' ? (win ? 50 + 5 * room.stage : 15) : (win ? 40 : 15);
       reward.xp = isFirstWin ? baseXp * 2 : baseXp;
+      if (prior) reward.xp = Math.max(0, reward.xp - prior.xp);
       if (isFirstWin) reward.mark = window.I18n?.t('每日首勝經驗 ×2', 'First Win 2x XP') || '2x XP';
       store.me.xp[cl] = (store.me.xp[cl] || 0) + reward.xp; syncHeroLv(cl);
       reward.lv = lvl(cl);
@@ -1152,6 +1168,7 @@ window.LocalEngine = (() => {
         }
         store.me.hunt = Math.min(4, Math.max(store.me.hunt, room.stage + 1));
       }
+      if (prior) stars = Math.max(0, stars - prior.stars);
       reward.stars = stars;
       store.me.stars += stars;
     }
@@ -1171,6 +1188,7 @@ window.LocalEngine = (() => {
   }
 
   function doPull(poolIdx, count, free = false) {
+    if (!Number.isInteger(poolIdx) || !META.rates[poolIdx] || poolIdx > 2) return { error: say('找不到這個召喚池', 'This summon pool does not exist') };
     const cost = free ? 0 : (count === 10 ? 900 : 100);
     if (store.me.stars < cost) return { error: window.I18n?.t('星石不足', 'Not enough Starstones') || 'Not enough Starstones' };
     store.me.stars -= cost;
@@ -1254,12 +1272,14 @@ window.LocalEngine = (() => {
     }
     if (op === 'staminaAd') {
       const st = staminaState();
+      if (st.cur >= st.max) return { error: say('月光值已經滿了', 'Stamina is already full') };
       st.cur = Math.min(Math.max(st.max, st.cur), st.cur + 20);
       if (st.cur >= st.max) st.updatedAt = Date.now();
       persist();
       return snapshot({ note: window.I18n?.t('月光值 +20', 'Stamina +20') });
     }
     if (op === 'staminaBuy') {
+      if (staminaState().cur >= staminaState().max) return { error: say('月光值已經滿了，沒有扣星石', 'Stamina is already full. No Starstones were spent') };
       if (store.me.stars < 30) return { error: window.I18n?.t('星石不足（需要 30 星石）', 'Not enough Starstones (need 30)') };
       store.me.stars -= 30;
       const st = staminaState();
@@ -1338,13 +1358,15 @@ window.LocalEngine = (() => {
     if (op === 'start') {
       const { mode, cl, stage, quest, rank, fair, companion } = body;
       if (mode === 'quest') {
-        const short = staminaShortError(Number(quest) || 0);
-        if (short) return short;
-        startQuest(Number(quest) || 0, Number(cl) || 0, companion != null ? Number(companion) : null);
+        const q = wholeNo(quest ?? 0), h = wholeNo(cl ?? 0), mate = companion != null ? wholeNo(companion) : null;
+        const no = startError('quest', q, h, mate) || staminaShortError(q);
+        if (no) return no;
+        startQuest(q, h, mate);
         return snapshot();
       }
       if (mode === 'hunt') {
-        const st = Number(stage) || 0;
+        const st = wholeNo(stage ?? 0), no = startError('hunt', st, wholeNo(cl ?? 0));
+        if (no) return no;
         const g = startMatch(cl, monsters[st], [buildKit(cl, false, false), {}]);
         room = { id: 'h' + (roomCounter++), mode: 'hunt', stage: st, phase: 'play', round: 1, seq: 1, mine: 0, game: g, reward: null, adDoubled: false, adRevived: false, adRedrawn: false };
         return snapshot();
@@ -1521,11 +1543,12 @@ window.LocalEngine = (() => {
 
     if (op === 'equip') {
       const cl = Number(body.cl);
-      const prevPet = store.me.load[cl]?.pet ?? -1;
+      if (!mayUse(cl)) return { error: say('你還沒有這位英雄', 'You do not own this hero yet') };
+      const prevPet = store.me.load[cl]?.pet ?? -1, skin = Number(body.skin) || 0;
       store.me.load[cl] = {
-        skill: Array.isArray(body.skill) ? body.skill.slice(0, 3) : [],
-        pet: typeof body.pet === 'number' ? body.pet : -1,
-        skin: Number(body.skin) || 0
+        skill: (Array.isArray(body.skill) ? body.skill : []).filter((x) => store.me.skills[x] > 0).slice(0, 3),
+        pet: Number.isInteger(body.pet) && store.me.pets[body.pet] > 0 ? body.pet : -1,
+        skin: store.me.wardrobe[cl + '-' + skin] ? skin : 0
       };
       let pair = null;
       const bIdx = link(cl, store.me.load[cl].pet);
@@ -1807,8 +1830,12 @@ window.LocalEngine = (() => {
     }
 
     if (op === 'adRevive') {
-      if (!room || room.wager || room.phase !== 'over' || room.adRevived) return snapshot();
+      // Only a battle that was really lost can go on: not a win, not a surrender, not twice.
+      if (!room || room.wager || room.weekly || room.phase !== 'over' || room.adRevived) return snapshot();
+      const lost = room.mode === 'quest' ? !room.game.won && room.game.reason !== '主動認輸' : room.game.winner !== room.mine && room.game.reason !== '主動認輸';
+      if (!lost || room.mode === 'local') return snapshot();
       room.adRevived = true;
+      room.prior = { xp: room.reward?.xp || 0, stars: room.reward?.stars || 0 }; // already paid for the defeat
       room.phase = 'play';
       room.reward = null;
       if (room.mode === 'quest' && room.staminaRefunded) {
@@ -1841,8 +1868,8 @@ window.LocalEngine = (() => {
 
     if (op === 'adFreePull') {
       if ((store.me.adPulls || 0) >= 2) return { error: window.I18n?.t('今日免費抽次數已用完', 'Daily free ad pulls used') || 'Limit reached' };
-      store.me.adPulls = (store.me.adPulls || 0) + 1;
       const res = doPull(Number(body.pool) || 0, 1, true);
+      if (!res.error) { store.me.adPulls = (store.me.adPulls || 0) + 1; persist(); }
       return res.error ? res : snapshot({ out: res.out });
     }
 
