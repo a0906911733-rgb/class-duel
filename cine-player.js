@@ -98,11 +98,3 @@ window.CinePlayer = (() => {
   });
   return { play, opening, duel, playDuel, heroHtml, library, isOpen: () => !!el };
 })();
-// Preview link for the owner: ?film=6 plays every film of that chapter in order. Remove before launch (see TODO.md).
-(() => {
-  const ch = Number(new URLSearchParams(location.search).get('film')); if (!(ch >= 1 && ch <= 6)) return;
-  const t = setInterval(() => {
-    if (document.querySelector('#opening') || !window.DuelStories?.[ch * 5 - 1]) return; clearInterval(t);
-    for (let n = ch * 5 - 5; n < ch * 5; n++) for (const k of n % 5 === 4 ? ['before', 'after', 'memory'] : ['before', 'after']) CinePlayer.play(Cine.mainFilm(n, k));
-  }, 400);
-})();
