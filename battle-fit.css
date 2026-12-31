@@ -174,7 +174,7 @@ html #root main.journey.withAlly:has(.hand:is(.size5,.size6)) .moonField #f2.ene
 }
 /* Weekly boss */
 .kBoss{display:flex;gap:14px;align-items:center;padding:10px;border-radius:16px;border:1.5px solid #ff8a7a88;background:linear-gradient(115deg,#5a1a34,#1a0d2c 72%)}
-.kPic{position:relative;z-index:0;flex:none;width:112px;height:112px;border-radius:50%;overflow:hidden;border:2.5px solid #ffcf7a;box-shadow:0 0 18px #ff6a5a88}:is(.kPic,.hm-weekly .hmPic) .art{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:auto!important;translate:none!important;border-radius:inherit!important;background-image:url(wild.webp)!important;background-size:500% 300%!important;background-position:var(--x,0%) var(--y,100%)!important}
+.kPic{position:relative;z-index:0;flex:none;width:112px;height:112px;border-radius:50%;overflow:hidden;border:2.5px solid #ffcf7a;box-shadow:0 0 18px #ff6a5a88}:is(.kPic,.hm-weekly .hmPic) .art{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:auto!important;translate:none!important;border-radius:inherit!important;background-image:url(wild-2.webp)!important;background-size:500% 100%!important;background-position:var(--x,0%) 0!important}
 .kBoss>div:last-child{display:grid;gap:4px;min-width:0}.kBoss b{font:900 24px/1.2 "Noto Serif TC","Songti TC",serif;color:#fff0c8}.kBoss small{font-size:14px;color:#ffc9a8}.kBoss span{font-size:15px}
 .kRule{display:grid;gap:3px;margin:10px 0;padding:10px 14px;border-radius:14px;background:#2c2148;border:1px solid #ffd36a;text-align:left}.kRule b{color:#ffe08a;font-size:16px}.kRule span{font-size:15px;line-height:1.45}
 .kPanel h3{margin:14px 0 6px;font-size:16px}
@@ -234,3 +234,69 @@ html .familiar:is(.s1,.s2,.s3){background-size:400% 200%!important;background-po
 .pCard{position:relative}.pRar{position:absolute;left:5px;top:5px;padding:1px 6px;border-radius:7px;font:800 12px/1.35 system-ui,sans-serif;color:#1a1030;background:#6fc3ff;z-index:2}.pRar.rSR{background:#c39bff}.pRar.rSSR{background:#ffd45a}
 .pForms{margin:12px 0 2px}.pForms>div{display:grid;justify-items:center;align-content:start;gap:2px;padding:8px 3px;border-radius:14px;border:1.5px solid #ffffff2e;background:linear-gradient(#3a2a78,#150d30);text-align:center}.pForms .familiar{width:min(86%,104px);height:auto;aspect-ratio:1}.pForms .lock .familiar{filter:brightness(.62)}.pForms small{line-height:1.35}
 .pEvo .pBig{position:relative;width:min(74vw,340px);margin:4px auto 14px;animation:cdCardIn .6s cubic-bezier(.2,1.4,.4,1) both}.pEvo.cute h2{color:#ffc2e0}.pEvo.cool h2{color:#d9c6ff}
+/* Small text for the elements a monster fears (map, stage page) */
+.tWeak{display:inline-flex;align-items:center;gap:2px;padding:1px 7px;border-radius:99px;background:#ffffff1c;border:1px solid #ffffff3a;white-space:nowrap}
+/* The moon strip is one line and stays inside the narrowest phones */
+html #root main.journey .tacBar{max-width:calc(100% - 12px);overflow:hidden}
+@media (max-width:350px){html #root main.journey .tacBar{padding-inline:4px!important}.tacBar .tRow{gap:3px!important;font-size:11px}.tMoon.now{font-size:12px!important}}
+/* Six cards on a short phone: the reminder line makes room, so both rows are whole */
+@media (max-width:600px) and (max-height:660px){
+html #root main.journey.solo:has(.hand:is(.size5,.size6)) .battleHint{display:none!important}
+html #root main.journey.solo:has(.hand:is(.size5,.size6)){--hand-h:150px!important}
+html #root main.journey.solo:has(.hand:is(.size5,.size6)) .moonField :is(#f2 .frame,.team>.unit:only-child .frame.heroTallFrame){width:min(26vw,12vh)!important;height:min(26vw,12vh)!important}
+}
+@media (max-width:600px) and (max-height:600px){
+html #root main.journey.solo:has(.hand:is(.size5,.size6)){--hand-h:134px!important}
+html #root main.journey.solo:has(.hand:is(.size5,.size6)) .moonField :is(#f2.enemy.pane,.team>.unit:only-child){padding:4px 9px!important}
+}
+/* The smallest phones held sideways */
+@media (orientation:landscape) and (max-height:350px){
+html #root main.journey .moonField #f2 .enemyInfo .tell{white-space:nowrap!important;font-size:12px!important;padding:2px 7px!important}
+html #root main.journey .moonField #f2 .enemyInfo{gap:1px!important}
+html #root main.journey{--hand-h:92px!important}
+html #root main.journey.solo .moonField :is(h2,h3){font-size:16px!important;line-height:1.2!important;margin:0!important}
+}
+@media (max-width:350px){html #root main.journey .hand:is(.size5,.size6) .playCard .cardName{letter-spacing:-.6px!important;padding-inline:0!important}}
+/* Finger-size targets: at least 44 x 44 */
+#root .sheetClose,#root #cardDetailSheet .sheetClose{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+#moonGuide .mgSkip{position:relative;min-width:72px}#moonGuide .mgSkip::before{content:""!important;display:block!important;position:absolute!important;inset:-8px -6px!important;background:none!important;border:0!important;width:auto!important;height:auto!important}
+#v3Home.v3HomeClean :is(.v3MenuBtn,.v3SoundBtn){min-width:44px!important;width:44px!important;min-height:44px!important}
+@media (orientation:landscape) and (max-height:500px) and (min-height:351px){
+html #root main.journey .fightTop{height:44px!important}
+html #root main.journey .fightTop .ctrlBtn{min-width:44px!important;min-height:44px!important;height:44px!important}
+html #root main.journey .fightTop.command :is(button,.endTurnBtn){min-height:44px!important;min-width:44px!important}
+}
+/* Status notes are separate little tags, never one broken line */
+html #root main.journey .status .sChip{display:inline-block;margin:1px 0 1px 3px;padding:0 6px;border-radius:99px;background:#0b0a1fb8;border:1px solid #ffffff2e;white-space:nowrap;font-size:11.5px;line-height:1.5}
+/* A dark fade under card names where the picture sits behind them */
+@media (max-width:350px),(orientation:landscape) and (max-height:500px){
+html #root main.journey .hand .playCard .cardName{background:linear-gradient(90deg,#0a071900,#0a0719d0 18% 82%,#0a071900)!important}
+}
+.starParts{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;margin:10px 0 8px!important;font-size:12.5px;color:#d9cdf2}
+.starParts span{padding:1px 8px;border-radius:99px;background:#ffffff14}
+.cdStarter{margin:4px 0 10px!important;line-height:1.5;grid-column:1/-1}
+html #v3Home.v3HomeClean .dkMate.none b{display:grid!important;justify-items:center;line-height:1!important;padding:8px 10px!important;font-size:30px;max-width:none!important;overflow:visible!important}
+.dkMate.none b small{font-size:13px;line-height:1.3;font-weight:700;white-space:nowrap}
+html #root main.journey.solo .moonField .unit .status:has(.sChip){background:none!important}
+/* On an upright phone the tags get their own line under the bar */
+@media (max-width:600px){
+html #root main.journey.solo .moonField .team>.unit:only-child:has(.sChip){padding-bottom:27px!important}
+html #root main.journey.solo .moonField .team>.unit:only-child>.status:has(.sChip){grid-area:1/1/-1/-1!important;letter-spacing:0;left:10px!important;right:10px!important;width:auto!important;max-width:none!important;bottom:4px!important;white-space:nowrap;overflow:hidden}
+}
+/* Short phones with a big attack coming: the warning uses the full width and the hero's name shares a line */
+@media (max-width:600px) and (max-height:660px){
+html #root main.journey .moonField #f2 .enemyInfo .tell{max-width:none!important;width:100%!important;box-sizing:border-box;font-size:12.5px!important;line-height:1.3!important;padding:2px 7px!important}
+html #root main.journey .moonField #f2 .enemyInfo .tell *{line-height:1.3!important;margin:0!important}
+html #root main.journey.solo .moonField .team>.unit:only-child .unitText{display:flex!important;flex-wrap:wrap;align-items:center;gap:2px 8px!important}
+html #root main.journey.solo .moonField .team>.unit:only-child .unitText>:not(small):not(h3){flex:1 1 100%}
+html #root main.journey.solo .moonField .team>.unit:only-child .unitText>h3{order:-1;margin:0!important;font-size:18px!important;width:auto!important;flex:none!important}
+html #root main.journey.solo .moonField .team>.unit:only-child .unitText>small{width:auto!important;flex:none!important}
+html #root main.journey .moonField #f2 .enemyInfo .tell .tellBreak{font-size:11px!important;letter-spacing:-.4px!important;white-space:nowrap!important}
+html #root main.journey .moonField #f2 .enemyInfo .tell :is(.tellMain,.tellMain *){font-size:12.5px!important}
+}
+@media (max-width:600px) and (max-height:600px){
+html #root main.journey.solo .moonField .team>.unit:only-child .unitText>small{position:absolute!important;right:10px!important;top:7px!important;left:auto!important;margin:0!important}
+html #root main.journey.solo .moonField .team>.unit:only-child:has(.sChip){padding-bottom:27px!important;align-content:start!important;align-items:start!important}
+html #root main.journey.solo .moonField .team>.unit:only-child:has(.sChip) .unitText{gap:0 8px!important;align-self:start!important}
+html #root main.journey.solo .moonField .team>.unit:only-child>.status:has(.sChip){bottom:1px!important}
+}

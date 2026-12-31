@@ -33,14 +33,16 @@ window.Cine = (() => {
   function mobTile(s) {
     return bake('mob' + s, () => {
       if (s > 24) { const sh = img('mobs6.webp'); if (!sh) return null; const w = sh.width / 5, c = cv(w, sh.height); c.getContext('2d').drawImage(sh, (s - 25) * w, 0, w, sh.height, 0, 0, w, sh.height); return c; }
-      const boss = s in BOSS, sh = img(boss ? 'wild.webp' : 'mobs.webp'); if (!sh) return null;
-      const n = s - Math.floor(s / 5), cw = sh.width / 5, ch = sh.height / (boss ? 3 : 4), x = boss ? BOSS[s] : n % 5, y = boss ? 2 : Math.floor(n / 5), m = 6;
+      const boss = s in BOSS, sh = img(mobFile(s)); if (!sh) return null;
+      const n = s - Math.floor(s / 5), cw = sh.width / 5, ch = sh.height, x = boss ? BOSS[s] : n % 5, y = 0, m = 6;
       const c = cv(cw - m * 2 | 0, ch - m * 2 | 0); c.getContext('2d').drawImage(sh, x * cw + m, y * ch + m, cw - m * 2, ch - m * 2, 0, 0, c.width, c.height); return c;
     });
   }
+  // Which picture file holds a stage's monster: bosses, then one file per row of five.
+  function mobFile(s) { return s > 24 ? 'mobs6.webp' : s in BOSS ? 'wild-2.webp' : 'mobs-' + Math.floor((s - Math.floor(s / 5)) / 5) + '.webp'; }
   function needs(f) {
     const a = new Set([TONES[f.tone].bg, 'eclipse.webp']); if (f.main) { if (f.tone > 0 && f.tone < 5) a.add('regions.webp'); if (f.shots.some((s) => s.sil === 'traveler')) a.add('traveler.webp'); }
-    for (const s of f.shots) for (const w of [s.who, s.other, s.sil]) if (typeof w === 'number') { a.add(bustSrc(w)); a.add(fullSrc(w)); } else if (typeof w === 'string') a.add(+w.slice(1) > 24 ? 'mobs6.webp' : +w.slice(1) in BOSS ? 'wild.webp' : 'mobs.webp');
+    for (const s of f.shots) for (const w of [s.who, s.other, s.sil]) if (typeof w === 'number') { a.add(bustSrc(w)); a.add(fullSrc(w)); } else if (typeof w === 'string') a.add(mobFile(+w.slice(1)));
     return [...a];
   }
   // colour-filled, blurred copy of a cut-out: glow behind a hero, or a black silhouette

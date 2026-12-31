@@ -133,7 +133,7 @@ body{font-size:16px}.pick .heading{margin:14px auto}.pick .layout{margin-top:10p
 .catalogue button{min-width:36px;padding:5px 9px}.catalogue span{margin-right:8px;text-shadow:0 1px 4px #050d24}
 .hero .lock{position:absolute;top:10px;right:8px;color:#fff8e6;background:#030816ac;padding:3px;width:22px;height:22px;border-radius:4px}
 .hero.unlocked{border-color:#89dcc1}.hero.chosen{border-color:#ffe99b}
-.art.crew,.art.wild{background-size:500% 300%}.art.crew{background-image:url(crew.webp)}.art.wild{background-image:url(wild.webp)}
+.art.crew,.art.wild{background-size:500% 300%}.art.crew{background-image:url(crew.webp)}.art.wild{background-image:url(wild-2.webp);background-size:500% 100%}
 .hero .art.crew,.hero .art.wild,.frame .art.crew,.frame .art.wild{aspect-ratio:9/10;min-height:100%;height:100%;width:auto;min-width:100%;left:50%;top:0;translate:-50% 0}
 .avatar .crew,.avatar .wild,.winner .crew,.winner .wild{inset:0}
 .roster.few{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}

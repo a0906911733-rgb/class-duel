@@ -409,7 +409,6 @@ dialog .v3PullBtn,.v3ShopBody .v3FtBtn{border-radius:5px}
 body:has(#cardDetailSheet) #moonGuide{display:none!important}
 #moonGuide .mgDim{opacity:.76}
 #moonGuide .mgText{font-size:14px;line-height:1.55}
-@media (max-width:799px){#moonGuide[data-step="3"] .mgCard{left:50%!important;top:44%!important;transform:translate(-50%,-50%)}}
 #moonGuide .mgCard{max-height:calc(100dvh - 20px);overflow:auto}
 #root main.journey .battleHint{width:100%;margin:0 auto!important;max-width:880px;text-wrap:balance;line-height:1.4!important}
 #root .hand .playCard .cardBase{display:flex;align-items:center;justify-content:center;gap:3px;font-weight:800}
@@ -477,7 +476,7 @@ dialog .v3IntroBody .v3BtnCol{gap:9px}
 .v3CompareLine b {margin-left:auto}
 .v3CompareLine .v3Diff {min-width:52px;text-align:center}
 .v3CompareLine:first-of-type {color:#ffda88}
-@media (min-width:800px) {
+@media (min-width:800px) and (min-height:600px) {
   #moonGuide[data-step="3"] .mgCard {
     left:50%!important;top:55%!important;transform:translate(-50%,-50%)
   }

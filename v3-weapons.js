@@ -447,7 +447,7 @@
       detailHtml = '<div class="v3WepDetail">' +
         '<div class="v3WdTop">' + weaponArtHtml(w.id, 'v3WepBig') +
         '<div><h3>' + esc(wName(w)) + ' <span class="v3Badge">' + w.rarity + ' · R' + selInst.refine + '</span></h3>' +
-        '<div class="v3TagRow"><span class="v3Tag">' + esc(typeLabel(w.weaponType)) + '</span><span class="v3Tag">Lv.' + selInst.lv + '/' + stW.maxCap + '</span><span class="v3Tag">' + (isEn() ? 'ATK' : '攻擊') + ' +' + stW.atk + '</span><span class="v3Tag">' + esc(isEn() ? w.substat.en : w.substat.zh) + ' +' + stW.subVal + '</span></div>' +
+        '<div class="v3TagRow"><span class="v3Tag">' + esc(typeLabel(w.weaponType)) + '</span><span class="v3Tag">Lv.' + selInst.lv + '/' + stW.maxCap + '</span><span class="v3Tag">' + (isEn() ? 'Base ATK' : '基礎攻擊') + ' +' + stW.atk + '</span><span class="v3Tag">' + (isEn() ? 'Extra ' : '附加') + esc(isEn() ? w.substat.en : w.substat.zh) + ' +' + stW.subVal + '</span></div>' +
         '<p class="v3Passive ' + (diff.exclusiveActive ? 'active' : '') + '">' + (diff.exclusiveActive ? '✨ ' : '🔒 ') + esc(isEn() ? w.exclusivePassive.descEn : w.exclusivePassive.descZh) + '</p>' +
         '</div></div><div class="v3DiffRow">' + renderComparison(diff, h.id, m) + '</div>' +
         '<div class="v3ActBar">' +

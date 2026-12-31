@@ -73,15 +73,17 @@ function monsterPic(s){
  if(s.ch===5)return `<div class="art monster six" style="--k:${s.k*25}%"></div>`; // chapter 6 has its own sheet
  if(s.boss)return pic(Duel.monsters[s.ch]);
  const k=4*s.ch+s.k;
- return `<div class="art monster" style="--px:${k%5*25}%;--py:${Math.floor(k/5)*100/3}%"></div>`
+ return `<div class="art monster" data-row="${Math.floor(k/5)}" style="--px:${k%5*25}%"></div>`
 }
 const stars=n=>'<span class="rating" data-stars="'+(n||0)+'"><b class="starOn">'+'★'.repeat(n||0)+'</b><i class="starOff">'+'☆'.repeat(3-(n||0))+'</i></span>';
 const numStage=s=>s.wager?Wager.vsLabel():s.weekly?Weekly.label(s):(s.ch+1)+'–'+(s.k+1);
+// The last bosses of chapters 5 and 6 turn dark in their second phase.
+const WEAK2=n=>n===24||n===29?' → '+TacticsUI.weakHtml('暗'):'';
 function mapBook(ch=Math.floor(S.me.journey.open/5)){
  const a=S.me.journey,s=Duel.stages[ch*5+4],c=C[sel];
  dialog(T('月輝大陸','Moonlit Realm'),`<div class="mapHero" style="--a:${Duel.colors[Duel.wheel.indexOf(s.el)]}">
  <div><small>${T('第 '+(ch+1)+' 章','Ch. '+(ch+1))} · Lv.${Duel.stages[ch*5].lv}–${Duel.stages[ch*5+4].lv}</small><h2>${sArea(s)}</h2>
- <b>${badge(s.el)} ${T('弱點','Weak')} ${badge(Duel.weak(s.el))}${ch>=4?' → '+badge('光'):''}</b>
+ <b>${badge(s.el)} ${T('弱點','Weak')} ${TacticsUI.weakHtml(s.el)}${WEAK2(ch*5+4)}</b>
  <small>${cName(sel)} Lv.${lvl(sel)} · ${edgeHint(c.el,s.el)}</small>${lvWarn(sel,Duel.stages[Math.min(Duel.LAST,S.me.journey.open||0)].ch===s.ch?Duel.stages[Math.min(Duel.LAST,S.me.journey.open||0)]:s)}</div>
  <div class="atlas">${monsterPic(s)}</div></div>
  <nav class="chapter">${Duel.chapters.map((_,i)=>btn('chapter:'+i,T('第'+'一二三四五六'[i]+'章','Ch.'+(i+1)),ch===i?'active':'')).join('')}</nav>
@@ -150,7 +152,7 @@ function mission(n){
  const s=Duel.stages[n],a=S.me.journey,c=C[sel],pet=S.me.load[sel]?.pet;
  dialog(numStage(s)+' '+sName(s),`<div class="mapHero">
  <div><small>${sArea(s)} · ${T('推薦','Rec.')} Lv.${s.lv}</small><h2>${badge(s.el)} ${s.hp} HP</h2>
- <b>${T('弱點','Weak')} ${badge(Duel.weak(s.el))} ${n===24||n===29?'→ '+badge('光'):''} ${stars(a.score[n])}</b><small>${s.boss?T('首領 · ','Boss · ')+(window.I18n?I18n.moveName(s.moves[2]):s.moves[2])+' '+s.moves[3]+T(' 傷害',' DMG'):T('一般魔物','Monster')}</small></div>
+ <b>${T('弱點','Weak')} ${TacticsUI.weakHtml(s.el)}${WEAK2(n)} ${stars(a.score[n])}</b><small>${s.boss?T('首領 · ','Boss · ')+(window.I18n?I18n.moveName(s.moves[2]):s.moves[2])+' '+s.moves[3]+T(' 傷害',' DMG'):T('一般魔物','Monster')}</small></div>
  <div class="atlas">${monsterPic(s)}</div></div>
  <p>${sTip(s)}${s.boss?T('。半血以下進入第二階段。','. Enters Phase 2 below 50% HP.'):''}${s.ch?T((s.boss?'':'。')+'第 12 輪起每輪攻擊 +2。',(s.boss?'':'.')+' Enrages (+2 ATK/turn) from Turn 12.'):''}</p>
  <div class="loadInfo"><div>${badge(c.el)} ${cName(sel)} Lv.${lvl(sel)} · ${edgeHint(c.el,s.el)} </div><button type="button" class="petLink" data-pets="${sel}">${pet>=0?petArt(pet,S.me.pets[pet])+' '+pName(pet)+' Lv.'+S.me.pets[pet]+' '+(Duel.link(sel,pet)>=0?(window.I18n?I18n.bondName(Duel.link(sel,pet),Duel.bonds[Duel.link(sel,pet)][2]):Duel.bonds[Duel.link(sel,pet)][2]):''):T('🐾 還沒帶寵物，去挑一隻','🐾 No pet yet: choose one')}</button></div>
@@ -245,7 +247,7 @@ function questBoard(r){
  <section class="team">${g.p.map((x,j)=>`<div class="unit ${x.hp?'':'fallen'} ${j===g.cur?'acting':''}" id="f${j}">
  <div class="frame heroTallFrame">${window.V3Heroes?(h=>g.p.length>1?h:h.replace(/src="full-(\d+)\.webp([^"]*)"/,'src="hd/bust-$1.webp" data-full="full-$1.webp"').replace(/src="form\/full-(\d+-\d)\.webp([^"]*)"/,'src="form/bust-$1.webp" data-full="form/full-$1.webp"'))(window.V3Heroes.portraitHtml(x.cl,'combatHeroImg')):pic(x.cl,x.skin)}${x.pet>=0?`<span class="petMate">${petArt(x.pet,x.petLv||1)}</span>`:''}</div><div class="unitText"><small>${j===i?T('你','You'):g.ai?T('同伴','Ally'):T('朋友','Co-op')} · Lv.${x.lv} ${badge(C[x.cl].el)} ${x.spent?'':Duel.strong(C[x.cl].el,e.el)?T('剋','+1'):''}</small>
  <h3>${cName(x.cl)} ${x.hp?'':T('倒地','KO')}</h3>${miniBar(x)}${over?'':TacticsUI.mech(x)}</div>
- <div class="status">${BattleUI.bonus(x.bo)}${[x.limit!==10?T('護甲上限 ','Max ARM ')+x.limit:'',x.wk?T('攻 −','ATK -')+x.wk:'',x.dg||x.evades?T('閃避 ×','Dodge ×')+((x.dg||0)+(x.evades||0)):'',x.ps?T('中毒 ','Poison ')+x.ps:'',x.pet>=0?pName(x.pet)+' Lv.'+x.petLv+(x.same?T(' ✧共鳴',' ✧Sync'):''):'',x.b>=0?(window.I18n?I18n.bondName(x.b,Duel.bonds[x.b][2]):Duel.bonds[x.b][2]):'',g.guard===j?T('嘲諷','Taunt'):''].filter(Boolean).join(' · ')}</div></div>`).join('')}</section>
+ <div class="status">${BattleUI.bonus(x.bo)}${[x.ps?T('中毒 ','Poison ')+x.ps:'',x.limit!==10?T('護甲上限 ','Max ARM ')+x.limit:'',x.wk?T('攻 −','ATK -')+x.wk:'',x.dg||x.evades?T('閃避 ×','Dodge ×')+((x.dg||0)+(x.evades||0)):'',x.pet>=0?pName(x.pet)+' Lv.'+x.petLv+(x.same?T(' ✧共鳴',' ✧Sync'):''):'',x.b>=0?(window.I18n?I18n.bondName(x.b,Duel.bonds[x.b][2]):Duel.bonds[x.b][2]):'',g.guard===j?T('嘲諷','Taunt'):''].filter(Boolean).map(z=>'<span class="sChip">'+z+'</span>').join(' ')}</div></div>`).join('')}</section>
  </div>
  ${!over&&g.log.length>1?`<div class="tipLine"><span class="actionLog">${window.I18n?.logText?I18n.logText(g.log[0][1]):g.log[0][1]}</span></div>`:''}
  ${over?questEnd(r,s):(()=>{
@@ -296,8 +298,7 @@ function questBoard(r){
 }
 
 function retryTip(s,g,c){
- const e=g.enemy,wkRaw=Duel.weak(e.el);
- const wk=window.I18n?I18n.el(wkRaw):wkRaw;
+ const e=g.enemy,wkRaw=TacticsUI.weakOf(e.el).length,wk=TacticsUI.weakText(e.el);
  const eEl=window.I18n?I18n.el(e.el):e.el;
  const edge=Duel.strong(C[c].el,e.el);
  if(window.I18n?.isEn()){
@@ -343,6 +344,7 @@ function questEnd(r,s){
  return `<div class="cover"><div class="pane center end questEnd"><div class="eyebrow">${sArea(s)} · ${T(g.t+' 輪','Turn '+g.t)}</div><h1>${w?T('討伐勝利','Victory!'):g.reason==='主動認輸'?T('撤退','Retreated'):T('敗北','Defeat')}</h1>
  <div class="winner">${w?pic(c):monsterPic(s)}</div>${w?BattleUI.rank(a.score):'<h3>'+sName(s)+'</h3>'}
  <p>${a?.xp?`${T('經驗','XP')} +${a.xp} · ${T('星石','Starstones')} +${a.stars}${a.fp?' · FP +'+a.fp:''}`:T('本局未結算獎勵','No rewards earned')}</p>
+ ${a?.starParts?.length>1?`<p class="starParts">${a.starParts.map(z=>'<span>'+T(z[0],z[1])+' +'+z[2]+'</span>').join('')}</p>`:''}
  ${!w&&a?.staminaRefund!=null&&window.Stamina?Stamina.refundLine(a,g.reason==='主動認輸'):''}
  ${!w?lastWords(r):''}${newlyRead(r)}
  ${a?.tutorialBonus?`<p class="tutRewardLine">✦ ${T('新手教學完成獎勵：星石 +','Tutorial Complete Bonus: +')}${a.tutorialBonus} ${T('（快去星石召喚！）','(Try Summoning now!)')}</p>`:''}
@@ -358,7 +360,7 @@ function questEnd(r,s){
  ${meet?`<p class="meetLine">${T('有人看見月光，朝你走來了。','Someone saw the moonlight and is walking your way.')}</p>`+btn('first',T('看看是誰（免費召喚）','See Who It Is (Free Summon)'),'gold'):''}
  ${w&&!meet&&s.index<Duel.LAST?btn('next',T('前往下一關','Next Stage'),'gold'):''}
  ${btn('again',w?T('再戰一局','Play Again'):T('再試一次','Try Again'),(w?s.index<Duel.LAST:lvl(c)<s.lv)?'wide':'gold')}
- <div class="two">${btn('log',T('戰報','Log'))}${btn('leave',T('返回選角','Lobby'))}</div></div></div>`
+ <div class="two">${btn('log',T('戰報','Log'))}${btn('leave',T('回主畫面','Home'))}</div></div></div>`
 }
 function adventureAction(a,n){
  if(window.BattleShow?.playing)return true;

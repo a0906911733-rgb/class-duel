@@ -47,7 +47,8 @@
   // ---------- battle speed: scale Web Animations + CSS animations ----------
   const animOrig = Element.prototype.animate;
   Element.prototype.animate = function (kf, opts) {
-    const sp = Number(S.battleSpeed) || 1;
+    // Callers that already divide by the speed (cd-fx.js, battle-show.js) pass paced: 1 so nothing is sped up twice.
+    const sp = opts?.paced ? 1 : Number(document.documentElement.dataset.battleSpeed || S.battleSpeed) || 1;
     if (sp !== 1 && this.closest && this.closest('#fx, .journey, .battle, #root')) {
       if (typeof opts === 'number') opts = opts / sp;
       else if (opts && typeof opts === 'object') { opts = { ...opts }; if (typeof opts.duration === 'number') opts.duration /= sp; if (typeof opts.delay === 'number') opts.delay /= sp; }

@@ -6,7 +6,8 @@ window.BattleShow = (() => {
   const sound = (key,rate) => window.DuelFXControl?.play(key,rate);
   const T = (zh,en) => window.I18n?.isEn?.() ? en : zh;
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('v3-reduced-motion');
-  const pace = () => Number(document.documentElement.dataset.battleSpeed) || 1;
+  // Speed setting × tap-to-hurry, the same number the effects use.
+  const pace = () => fx?.rate || Number(document.documentElement.dataset.battleSpeed) || 1;
   const unit = i => board.querySelector('#f'+i);
   const face = i => unit(i)?.querySelector('.frame');
   const enabled = () => !document.body.classList.contains('v3-no-battlefx')
@@ -61,7 +62,7 @@ window.BattleShow = (() => {
     const late=document.createElement('em');late.className='fx-trail';late.style.width='100%';late.style.transformOrigin='left center';
     late.style.transform='scaleX('+from+')';meter.append(late);
     late.animate([{transform:'scaleX('+from+')'},{transform:'scaleX('+to+')'}],
-      {duration:450,delay:350-elapsed,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'})
+      {duration:450/pace(),delay:(350-elapsed)/pace(),paced:1,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'})
       .finished.then(()=>late.remove(),()=>late.remove());
   }
   function reattachTrails(){
@@ -74,11 +75,15 @@ window.BattleShow = (() => {
     }
   }
   // Roll the HP number from its old value instead of jumping.
+  // Each number has one counter at a time: a second hit takes over from the number on screen.
+  const rolls=new WeakMap();
   function roll(node,from,to){
+    const old=rolls.get(node);
+    if(old){cancelAnimationFrame(old.id);from=old.shown;rolls.delete(node);}
     if(still()||from===to){node.nodeValue=String(to);return;}
-    const t0=performance.now(),ms=380/pace();
+    const t0=performance.now(),ms=380/pace(),job={id:0,shown:from};rolls.set(node,job);
     (function step(t){const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,4);
-      node.nodeValue=String(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(step);})(t0);
+      node.nodeValue=String(job.shown=Math.round(from+(to-from)*e));if(k<1)job.id=requestAnimationFrame(step);else rolls.delete(node);})(t0);
   }
   function showMeter(i,{hp,ar}) {
     const meter=unit(i)?.querySelector('.meter');
@@ -96,9 +101,8 @@ window.BattleShow = (() => {
         const from=prev&&now-prev.t0<TRAIL_MS/pace()?prev.from:old;
         trails.set(i,{from,to:hp,max,t0:now});
         trail(meter,from/max,hp/max,0);
-        // (animate() is already scaled by the game's speed setting, so no /pace() here.)
-        bar.animate([{transform:'scaleX('+old/max+')'},{transform:'scaleX('+hp/max+')'}],{duration:120,easing:'ease-out'});
-        meter.animate([{filter:'brightness(1.8)',translate:'0 0'},{filter:'none',translate:'-4px 0',offset:.3},{translate:'3px 0',offset:.6},{filter:'none',translate:'0 0'}],{duration:220});
+        bar.animate([{transform:'scaleX('+old/max+')'},{transform:'scaleX('+hp/max+')'}],{duration:120/pace(),easing:'ease-out',paced:1});
+        meter.animate([{filter:'brightness(1.8)',translate:'0 0'},{filter:'none',translate:'-4px 0',offset:.3},{translate:'3px 0',offset:.6},{filter:'none',translate:'0 0'}],{duration:220/pace(),paced:1});
         // Chosen style "C 水晶碎片": the lost slice shatters into crystal with a glassy chime.
         fx.crystal?.(bar.parentElement||meter,old/max,hp/max,i===2?'#ffb3c1':'#b9ffe0');
         sound('glass');
@@ -173,7 +177,7 @@ window.BattleShow = (() => {
     big.style.cssText='left:'+(r.left+r.width/2)+'px;top:'+(r.top+r.height/2)+'px;--r:'+r.width+'px;--p:'+pace();
     document.body.append(big);
     try{navigator.vibrate?.([18,40,30]);}catch{}
-    f.animate([{filter:'brightness(2.6) saturate(.4)',transform:'none'},{filter:'brightness(1.5)',transform:'translate(-7px,2px) rotate(-3deg)',offset:.18},{transform:'translate(7px,4px) rotate(4deg)',offset:.36},{filter:'grayscale(.8) brightness(.75)',transform:'translateY(12px) rotate(7deg)',offset:.62},{filter:'grayscale(.8) brightness(.75)',transform:'translateY(12px) rotate(7deg)',offset:.82},{filter:'none',transform:'none'}],{duration:1250,easing:'ease-out'});
+    f.animate([{filter:'brightness(2.6) saturate(.4)',transform:'none'},{filter:'brightness(1.5)',transform:'translate(-7px,2px) rotate(-3deg)',offset:.18},{transform:'translate(7px,4px) rotate(4deg)',offset:.36},{filter:'grayscale(.8) brightness(.75)',transform:'translateY(12px) rotate(7deg)',offset:.62},{filter:'grayscale(.8) brightness(.75)',transform:'translateY(12px) rotate(7deg)',offset:.82},{filter:'none',transform:'none'}],{duration:1250/pace(),easing:'ease-out',paced:1});
     await new Promise(done=>setTimeout(done,820/pace()));
     setTimeout(()=>big.remove(),700);
   }
@@ -233,7 +237,7 @@ window.BattleShow = (() => {
     stage.setAttribute('aria-busy','true');
     stage.inert=true;
     // Tap anywhere to hurry the rest of this show. The board is inert, so listen on the window.
-    const hurry=e=>{if(e.target?.closest?.('.topbar,header,[data-do="speed"],[data-do="pause"]'))return;fx.rush?.(true);};
+    const hurry=e=>{if(e.target?.closest?.('.topbar,header,[data-do="battleSpeed"],[data-do="battlePause"]'))return;fx.rush?.(true);};
     window.addEventListener('pointerdown',hurry,true);
     try {
       window.DuelFXControl.beginCast();
@@ -255,7 +259,7 @@ window.BattleShow = (() => {
       } else {
         for(const ev of events){
           if(ev.key)await cast(before,ev);
-          else if(ev.self!=null){ fx.pop(face(ev.self),T(ev.zh,ev.en),'d'); await hit(ev.self,null,{amount:ev.amount,hp:ev.hp},false,true); }
+          else if(ev.self!=null){ if(ev.poison)fx.status(face(ev.self),'poison'); else fx.pop(face(ev.self),T(ev.zh,ev.en),'d'); await hit(ev.self,null,{amount:ev.amount,hp:ev.hp},false,true); }
           else if('tick' in ev){ if(ev.zh)fx.pop(face(2),T(ev.zh,ev.en),'d'); await hit(2,null,{amount:ev.tick,block:ev.block||0,hp:ev.hp,ar:ev.ar}); }
           else if(ev.round)await fx.banner(T('第 ','Round ')+ev.round+T(' 輪・',' · ')+(ev.lead?T('對手先出','Rival leads'):T('你先出','You lead')),!!ev.lead);
           else if(ev.intent)await monster(before,g,ev);
@@ -268,7 +272,7 @@ window.BattleShow = (() => {
       if((next.phase==='over'||next.shield)&&!document.hidden&&
          !matchMedia('(prefers-reduced-motion: reduce)').matches&&
          !document.body.classList.contains('v3-reduced-motion')){
-        await new Promise(resolve=>setTimeout(resolve,400/(Number(document.documentElement.dataset.battleSpeed)||1)));
+        await new Promise(resolve=>setTimeout(resolve,400/pace()));
       }
     } catch(err) {
       // A failed visual must never cause redispatch or strand the player's hand.
@@ -290,14 +294,14 @@ window.BattleShow = (() => {
     fx.banner(text,foe);
     return true;
   }
-  // Shrink long card names until they fit two lines (min 10px). Runs after each hand render.
+  // Shrink long card names until they fit two lines (min 11px). Runs after each hand render.
   function fitNames(){
     document.querySelectorAll(':is(.journey,.battle) .hand .playCard b.cardName').forEach(n=>{
       // Re-fit when the text or the card's font changes (styles can swap fonts).
       const key=n.textContent+'|'+getComputedStyle(n).fontFamily;
       if(n.dataset.fit===key)return;
       n.style.fontSize='';let size=parseFloat(getComputedStyle(n).fontSize)||14;
-      while(n.scrollHeight>n.clientHeight+1&&size>10){size-=.5;n.style.setProperty('font-size',size+'px','important');}
+      while(n.scrollHeight>n.clientHeight+1&&size>11){size-=.5;n.style.setProperty('font-size',size+'px','important');}
       n.dataset.fit=key;
     });
   }
@@ -315,7 +319,14 @@ window.BattleShow = (() => {
     });
   }
   let fitting=0;
-  new MutationObserver(()=>{if(!fitting)fitting=requestAnimationFrame(()=>{fitting=0;fitNames();useBusts();if(trails.size&&board)reattachTrails();});})
-    .observe(document.documentElement,{childList:true,subtree:true});
+  const soon=()=>{if(!fitting)fitting=requestAnimationFrame(()=>{fitting=0;fitNames();useBusts();if(trails.size&&board)reattachTrails();});};
+  // Only the game board is watched, and the effects' own nodes are ignored.
+  const own=n=>n.nodeType!==1||/cdfx|fx-trail/.test(n.getAttribute('class')||'');
+  new MutationObserver(list=>{if(!list.every(m=>[...m.addedNodes,...m.removedNodes].every(own)))soon();})
+    .observe(document.getElementById('root')||document.documentElement,{childList:true,subtree:true});
+  // Turning the phone changes the card size, so names are measured again.
+  let turning=0;
+  const refit=()=>{clearTimeout(turning);turning=setTimeout(()=>{document.querySelectorAll('.hand .cardName[data-fit]').forEach(n=>delete n.dataset.fit);fitNames();},160);};
+  addEventListener('resize',refit);addEventListener('orientationchange',refit);
   return {mount,play,turn,get playing(){return playing;}};
 })();

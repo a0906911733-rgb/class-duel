@@ -131,7 +131,7 @@
     if (homeLook === 'f') x = '<div class="dkP p1"></div><div class="dkP p2">' + im(V3Heroes.formOf(id) > 1 ? V3Heroes.getBustUrl(id) : 'hd/bust-' + id + '.webp') + '</div><div class="dkP p3">' + im(skill(0)) + '</div><div class="dkP p4">' + im(skill(2)) + '</div>';
     if (homeLook === 'h') {
       const side = [...new Set([...(m.v3Team || []), ...(m.owned || [])].map(Number))].filter((i) => i !== id && FULL.has(i)).slice(0, 2);
-      x = [0, 1].map((k) => side[k] === undefined ? '<button type="button" data-v3h="team" class="dkMate m' + k + ' none" aria-label="' + esc(t('team')) + '"><b>＋</b></button>' : '<button type="button" data-v3shard="' + side[k] + '" class="dkMate m' + k + '">' + im(V3Heroes.getPortraitUrl(side[k])) + '<b>' + esc(heroName(side[k])) + '</b></button>').join('');
+      x = [0, 1].map((k) => side[k] === undefined ? '<button type="button" data-v3h="team" class="dkMate m' + k + ' none" aria-label="' + (isEn() ? 'Add teammate' : '加入隊友') + '"><b>＋<small>' + (isEn() ? 'Add teammate' : '加入隊友') + '</small></b></button>' : '<button type="button" data-v3shard="' + side[k] + '" class="dkMate m' + k + '">' + im(V3Heroes.getPortraitUrl(side[k])) + '<b>' + esc(heroName(side[k])) + '</b></button>').join('');
     }
     if (homeLook === 'i') {
       const ch = Math.floor(stIdx / 5), at = stIdx % 5, P = [[78, 88], [40, 72], [70, 54], [34, 38], [66, 20]];
@@ -169,7 +169,7 @@
     const x = m.relics, table = !free && (m.tutorialDone || (m.journey?.open || 0) > 0 || (x?.total || 0) > 0), rk = table && window.Wager?.rankInfo(x);
     const top = table && !x?.pending && x?.boardDay ? [...(x.board || [])].sort((p, q) => (q.grudge ? 1 : 0) - (p.grudge ? 1 : 0) || window.Tactics.relicOf(q.relic).v - window.Tactics.relicOf(p.relic).v)[0] : null, tr = top && window.Tactics.relicOf(top.relic);
     const tableHtml = table ? '<button type="button" class="hmTable" data-v3h="wager" style="--rc:' + rk.col + '">' + (window.Wager.ready(x) ? '<i class="wDot">' + window.Wager.ready(x) + '</i>' : '') + '<span class="wMoon r' + rk.k + '" aria-hidden="true"></span><span class="hmTRank"><b>' + (isEn() ? 'Relic Duel' : '遺物對決') + '</b><span class="wBar"><i style="width:' + rk.pct + '%"></i></span></span>' +
-      (x?.pending ? '<span class="hmTFoe"><small>' + (isEn() ? 'Unfinished duel' : '有一場還沒打完') + '</small><b>' + esc(window.Wager.who(x.pending.wager.opp.n)) + '</b></span>' : top ? '<span class="hmTFoe"><small>' + esc(window.Wager.who(top.n)) + (top.grudge ? (isEn() ? ' wants a rematch' : ' 等你再戰') : (isEn() ? ' guards' : ' 守著')) + '</small><b>' + window.Wager.icon(tr.id) + ' ' + esc(isEn() ? tr.en : tr.zh) + '</b></span>' : '') + '</button>' : '';
+      (x?.pending ? '<span class="hmTFoe"><small>' + (isEn() ? 'Unfinished duel' : '有一場還沒打完') + '</small><b>' + esc(window.Wager.who(x.pending.wager.opp.n)) + '</b></span>' : top ? '<span class="hmTFoe"><small>' + (isEn() && !top.grudge ? 'Guarded by ' : '') + esc(window.Wager.who(top.n)) + (top.grudge ? (isEn() ? ' wants a rematch' : ' 等你再戰') : (isEn() ? '' : ' 守著')) + '</small><b>' + window.Wager.icon(tr.id) + ' ' + esc(isEn() ? tr.en : tr.zh) + '</b></span>' : '') + '</button>' : '';
     return '<div class="v3Home v3HomeClean" id="v3Home"' + (heroName(id).length > (isEn() ? 13 : 5) ? ' data-long' : '') + ' style="--ec:' + (ELC[h?.element] || '#ffd46e') + '">' +
       '<header class="v3Top">' +
         '<button type="button" class="v3Profile' + (eqBg ? ' hasCustomBg' : '') + '"' + profStyle + ' data-v3h="profile" aria-label="' + esc(name) + '">' +

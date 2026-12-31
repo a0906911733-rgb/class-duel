@@ -45,7 +45,9 @@ summary{cursor:pointer;padding:12px 0;color:#f8d28b}.effort{margin-block:12px;pa
 .atlas,.portrait{position:relative;isolation:isolate;overflow:hidden;flex:none}
 .atlas{position:absolute;right:0;top:0;width:46%;height:100%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 39%)}
 .atlas .art:not(.monster),.portrait .art:not(.monster){inset:0 0 -36%}
-.art.monster,.winner .art.monster{background:url(mobs.webp) var(--px) var(--py)/500% 400%;inset:0}
+.art.monster,.winner .art.monster{background-image:none;background-position:var(--px) 0;background-size:500% 100%;background-repeat:no-repeat;inset:0}
+/* One file per row of monsters, so a fight only downloads its own row */
+.art.monster[data-row="0"]{background-image:url(mobs-0.webp)}.art.monster[data-row="1"]{background-image:url(mobs-1.webp)}.art.monster[data-row="2"]{background-image:url(mobs-2.webp)}.art.monster[data-row="3"]{background-image:url(mobs-3.webp)}
 .portrait{width:52px;height:52px;border:1px solid #a3895e;border-radius:8px}
 .dbody nav.chapter{display:grid;grid-template-columns:repeat(5,1fr);margin:11px 0;gap:4px}
 .dbody nav.chapter button{padding:5px 0;font-size:13px}

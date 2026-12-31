@@ -48,7 +48,7 @@ window.Tour = (() => {
       ['#wagerDlg .wPrize', '打贏就拿走', 'Win and keep it', '打贏，這件遺物就是你的，每天最多 3 件。越稀有的遺物，守的人越強。輸了什麼都不會少。', 'Win and the relic is yours, up to 3 a day. Rarer relics have tougher keepers. Losing costs nothing.'],
       ['#wagerDlg [data-wg="go"]', '正式對決', 'The real duel', '準備好了就按這顆。每天可以打 20 場。', 'Press this when you are ready. You have 20 duels a day.'],
       ['#wagerDlg [data-wg="practice"]', '先練一場', 'Practice first', '點「練習」。', 'Tap Practice.', { tap: 1 }],
-      ['.journey .tacBar', '月相和屬性', 'Moon and elements', '上排是月相：符合的屬性傷害 +50%，每回合會換。下排是配對：先打一個屬性，再打它的搭檔，就會引爆反應。', 'Top row: the moon. Matching elements hit 50% harder, and it changes every turn. Bottom row: pairs. Hit with one, then its partner, to set off a reaction.', { battle: 1 }],
+      ['.journey .tacBar', '月相和屬性', 'Moon and elements', '這排是月相：符合的屬性傷害 +50%，每回合會換，後面兩格是接下來的月相。點 ? 看屬性配對：先打一個屬性，再打它的搭檔，就會引爆反應。', 'This is the moon. Matching elements hit 50% harder; the next two icons are the moons to come. Tap ? for element pairs: hit with one, then its partner, to set off a reaction.', { battle: 1 }],
       ['.journey .tell', '偷看對手', 'Read the rival', '這裡寫著他下一張要出什麼，下面還有他在想什麼。他會看你的盾和閃避改打法，所以別每次都用同一招。', 'This shows their next card, and below it what they are thinking. They adapt to your shields and dodges, so mix it up.', { battle: 1 }],
       ['.journey .mullBtn', '手氣不好？', 'Bad hand?', '開局可以免費重抽一次。', 'You may redraw once for free at the start.', { battle: 1 }],
       ['.journey .hand', '換你了', 'Your turn', '你出一張，他就出一張。不想出了按「結束回合」，他會把剩下的出完。這場輸贏都沒關係，想走就按右上角撤退。', 'You play one, they play one. End Turn when done and they finish theirs. This one does not count; retreat is at the top right.', { battle: 1 }],
@@ -184,7 +184,7 @@ window.Tour = (() => {
 
   // ---- start by itself once, for players who just finished the first battle ----
   let w = 0;
-  function watch() { clearInterval(w); w = setInterval(() => { if (cur != null) return; if (!st().on) { clearInterval(w); return; } if (atHome() && !busy() && !$('dialog[open]') && S.me.guidedOnboardingV1Done) { clearInterval(w); offer(); } }, 500); }
+  function watch() { clearInterval(w); w = setInterval(() => { if (cur != null) return; if (!st().on) { clearInterval(w); return; } if (atHome() && !busy() && !$('dialog[open]') && S.me.owned?.length && S.me.guidedOnboardingV1Done) { clearInterval(w); offer(); } }, 500); }
   const _act = act;
   act = async function (op, ...a) { const r = await _act(op, ...a); if (op === 'guidedDone' && st().on) watch(); return r; };
   setTimeout(watch, 1500);

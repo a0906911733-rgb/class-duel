@@ -202,7 +202,7 @@ function selection(second=false){
  rosterPage=Math.min(rosterPage,pages-1);
  const ids=all.slice(rosterPage*10,rosterPage*10+10);
  if(!ids.includes(sel))sel=ids[0];
- window.V3Heroes?.preload?.(ids);
+ window.V3Heroes?.preload?.(sel); // the rest load when they are looked at
  const c=C[sel],lv=lvl(sel),loadout=u.load[sel]||{},has=u.owned.includes(sel),free=!u.starter&&!second;
  const type=activeModes();
  const caption=second?T('玩家二選擇職業','Player 2: Choose Hero'):free?T('召喚你的首位英雄','Summon Your First Hero'):T('選擇你的職業','Choose Your Hero');
@@ -290,7 +290,7 @@ function endScreen(r){
  ${canDouble?btn('adDoubleStars','<span class="adTag">AD</span>'+T('看廣告星石 ×2','Watch Ad: 2x Starstones'),'adBtn wide'):''}
  ${canRevive?btn('adRevive','<span class="adTag">AD</span>'+T('看廣告復活續戰 (50% HP)','Watch Ad: Revive (50% HP)'),'adBtn wide'):''}
  ${r.mode==='hunt'&&win&&r.stage<4?btn('next',T('前往下一關','Next Stage'),'gold'):btn('again',win||local?T('再戰一局','Play Again'):T('再試一次','Try Again'),'gold')}
- <div class="two">${btn('log',T('查看戰報','Log'))}${btn('leave',T('返回選角','Lobby'))}</div></div></div>`;
+ <div class="two">${btn('log',T('查看戰報','Log'))}${btn('leave',T('回主畫面','Home'))}</div></div></div>`;
 }
 function waiting(r){
  return `<section class="pane center handover">${icon('eye',42)}<h2>${T('請交給','Pass Device to ')}${playerName(r.mine)}</h2><p>${r.phase==='pick'?T('輪到你選擇職業','Choose your hero'):T('對方的手牌已遮住','Opponent hand hidden')}</p>${btn('reveal',r.phase==='pick'?T('選擇職業','Pick Hero'):T('查看我的手牌','Show My Hand'),'gold')}</section>`;

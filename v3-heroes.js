@@ -280,15 +280,16 @@
   function portraitHtml(id, cls = 'v3PortImg', form = 0) {
     const h = BY_ID.get(Number(id));
     if (!h) return '';
-    preload(h.id);
+    const later = cls === 'v3ArtImg'; // rows of picture tiles: fetch only the ones on screen
+    if (!later) preload(h.id);
     const src = getPortraitUrl(h.id, form);
-    return '<img class="' + cls + '" loading="eager" decoding="sync" fetchpriority="high" draggable="false" src="' + src + '" alt="' + esc(heroDisplayName(h.id)) + '" onerror="window.V3Heroes&&window.V3Heroes.handleImgError(this,' + h.id + ')">';
+    return '<img class="' + cls + '" ' + (later ? 'loading="lazy" decoding="async"' : 'loading="eager" decoding="sync" fetchpriority="high"') + ' draggable="false" src="' + src + '" alt="' + esc(heroDisplayName(h.id)) + '" onerror="window.V3Heroes&&window.V3Heroes.handleImgError(this,' + h.id + ')">';
   }
   setTimeout(() => {
     try {
       const m = window.ClassDuelV3?.me?.() || window.S?.me;
-      const seed = [0, 1, 2, 6, 46, ...(m?.owned || []), ...(m?.v3Team || [])];
-      preload(seed);
+      const team = (m?.v3Team || []).filter((id) => (m?.owned || []).includes(id));
+      preload((team.length ? team : m?.owned || [0]).slice(0, 4)); // the people on the home screen; others load when shown
     } catch (_) {}
   }, 60);
 
@@ -412,7 +413,7 @@
   function calcTeamPower(me) {
     const m = me || window.ClassDuelV3?.me?.() || window.S?.me || {};
     const team = getActiveTeam(m);
-    if (!team.length) return 100;
+    if (!team.length) return calcHeroPower(0, m); // no hero yet: the starting Fighter does the fighting
     const syn = calcTeamSynergy(team);
     const synMult = 1 + (syn.atkPct + syn.hpPct + syn.defPct) / 250;
     const sum = team.reduce((acc, id) => acc + calcHeroPower(id, m), 0);
@@ -689,7 +690,7 @@
       '<button type="button" class="v3PgBtn" data-v3pg="1"' + (uiState.rosterPage >= totalPages - 1 ? ' disabled' : '') + '>' + nextLbl + '</button></div>';
 
     showModal('🧙 ' + t('heroes') + ' (' + DATA.filter((h) => owned.has(h.id)).length + '/' + DATA.length + ')',
-      filterBarHtml(true) + '<div class="v3CardGrid">' + (cards || '<p class="v3Note">' + esc(t('noMatches')) + '</p>') + '</div>' + pager,
+      (owned.size ? '' : '<p class="v3Note cdStarter">' + (isEn() ? 'The Fighter you start with is a stand-in and is not counted here. Your free summon brings your first hero.' : '一開始的鬥士是代打，不算在收藏裡。免費首抽後就有第一位自己的英雄。') + '</p>') + filterBarHtml(true) + '<div class="v3CardGrid">' + (cards || '<p class="v3Note">' + esc(t('noMatches')) + '</p>') + '</div>' + pager,
       (dlg) => {
         dlg.querySelector('[data-v3f="owned"]')?.addEventListener('click', () => { uiState.ownedOnly = !uiState.ownedOnly; uiState.rosterPage = 0; openRosterModal(true); });
         dlg.querySelector('[data-v3f="toggle"]')?.addEventListener('click', () => { filterDrawerOpen = !filterDrawerOpen; openRosterModal(true); });
@@ -924,7 +925,7 @@
       '<div class="v3SynBox"><b>' + esc(t('teamSynergy')) + ':</b> ' + synHtml + '</div>' +
       '<div class="v3ActBar"><button type="button" class="v3Btn primary" data-v3auto="1">⚡ ' + esc(t('autoBestTeam')) + '</button></div>' +
       '<h3>' + esc(t('selectTeamMembers')) + ' (' + team.length + '/4)</h3>' +
-      '<div class="v3Grid">' + (poolHtml || '<p class="v3Note">' + esc(t('notOwned')) + '</p>') + '</div>',
+      '<div class="v3Grid">' + (poolHtml || '<p class="v3Note cdStarter">' + (isEn() ? 'The Fighter is standing in for now. Take your free summon on the home screen and your first hero joins here.' : '現在由鬥士代打。回主畫面點「免費首抽」，第一位英雄就會來這裡報到。') + '</p>') + '</div>',
       (dlg) => {
         const toggleHero = async (hid) => {
           await window.ClassDuelV3.mutate((mm) => {

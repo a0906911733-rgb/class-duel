@@ -8,14 +8,15 @@ window.TacticsUI = (() => {
   const nm = (el) => { const x = TX.EL[TX.norm(el)]; return x ? x[en() ? 2 : 1] : ''; };
   const pn = (p) => (en() ? p.en : p.zh);
 
-  // Always-visible strip: this turn's moon plus the next two, and all five reaction pairs.
+  // What hurts this element more. The map, the stage page, the battle and the defeat tips all read this one list.
+  const weakOf = (el) => TX.matchup(el).weak;
+  const weakHtml = (el) => weakOf(el).map((k) => '<span class="tWeak">' + ico(k) + nm(k) + '</span>').join(' ');
+  const weakText = (el) => weakOf(el).map(nm).join(L('或', ' or '));
+  // Always-visible strip: this turn's moon plus the next two. The reaction pairs are one tap away, behind "?".
   function bar(g) {
-    const m = g.enemy.mark;
     const moons = [0, 1, 2].map((i) => { const x = TX.moonAt(g, i);
       return '<span class="tMoon' + (i ? '' : ' now') + '"><b>' + x.ico + '</b>' + (i ? '' : '<i>' + pn(x) + '</i>') + '<em>' + x.els.map(ico).join('') + '</em>' + (i ? '' : '<u>+50%</u>') + '</span>'; }).join('<s>›</s>');
-    const pairs = TX.PAIRS.map((p) => { const live = m && (p.a === m || p.b === m);
-      return '<span class="tPair' + (live ? ' live' : '') + '"><b>' + ico(p.a) + '<s>↔</s>' + ico(p.b) + '</b><i>' + pn(p) + '</i></span>'; }).join('');
-    return '<button type="button" class="tacBar" data-do="tactics" aria-label="' + L('月相與屬性相剋表，點一下看說明', 'Moon phase and element chart. Tap for rules') + '"><span class="tRow">' + moons + '<q>?</q></span><span class="tRow pairs">' + pairs + '</span></button>';
+    return '<button type="button" class="tacBar" data-do="tactics" aria-label="' + L('月相與屬性相剋表，點一下看說明', 'Moon phase and element chart. Tap for rules') + '"><span class="tRow">' + moons + '<q>?</q></span></button>';
   }
   function foe(g) {
     const e = g.enemy, c = [];
@@ -26,8 +27,7 @@ window.TacticsUI = (() => {
     if (e.mark) { const p = TX.pairOf(e.mark), n = TX.partner(e.mark); c.push('<span class="tChip mark">' + ico(e.mark) + L('印記，打', ' + ') + ico(n) + '→' + pn(p) + '</span>'); }
     if (e.burn) c.push('<span class="tChip hot">🔥' + L('燃燒 ', 'Burn ') + e.burn + '</span>');
     if (e.shock) c.push('<span class="tChip zap">⚡' + L('感電', 'Shocked') + '</span>');
-    const w = TX.matchup(e.el).weak;
-    if (w.length) c.push('<span class="tChip">' + L('怕 ', 'Weak ') + w.map(ico).join('') + '</span>');
+    if (weakOf(e.el).length) c.push('<span class="tChip">' + L('怕 ', 'Weak ') + weakOf(e.el).map(ico).join('') + '</span>');
     return '<div class="tChips">' + c.join('') + '</div>';
   }
   function mech(u) {
@@ -72,5 +72,5 @@ window.TacticsUI = (() => {
   }
   // One plain line on what the rival is up to, so their play can be read and answered.
   const think = (g) => (g.wait ? L('擲硬幣中…', 'Tossing the coin...') : g.next?.why ? '「' + g.next.why[en() ? 1 : 0] + '」' : L('「這輪我出完了，換你。」', 'Done this round. Your move.'));
-  return { think, bar, foe, mech, cardParts, sheet, help, ico, nm, L };
+  return { weakOf, weakHtml, weakText, think, bar, foe, mech, cardParts, sheet, help, ico, nm, L };
 })();

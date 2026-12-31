@@ -36,8 +36,10 @@
   main .cdfx-cutin .tx{left:41%;right:12px;top:50%;translate:0 -50%;color:#fff6db}
   main .cdfx-cutin .tx small{color:#ffd57a;font-weight:800;margin-bottom:4px;opacity:1}
   main .cdfx-cutin .tx b{font-size:clamp(17px,5vw,31px);letter-spacing:1px}
-  main .cdfx-banner{top:32%;font-size:19px;padding:7px 0}
-  main .cdfx-float,main .cdfx-banner{animation-duration:calc(.9s / var(--cd-speed,1))}
+  main .cdfx-banner{left:50%;right:auto;top:0;width:max-content;max-width:min(92%,420px);box-sizing:border-box;translate:-50% 0;font-size:16px;line-height:20px;letter-spacing:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 26px;border-radius:99px;
+    background:linear-gradient(90deg,rgba(10,16,40,.2),rgba(10,16,40,.96) 18%,rgba(10,16,40,.96) 82%,rgba(10,16,40,.2))}
+  main .cdfx-float,main .cdfx-combo{animation-duration:calc(.9s / var(--cd-speed,1) / var(--cd-rush,1))}
+  main .cdfx-banner{animation-duration:calc(1s / var(--cd-speed,1) / var(--cd-rush,1))}
   main .cdfx-cutin,main .cdfx-cutin .fc,main .cdfx-cutin .tx{animation-duration:calc(1.3s / var(--cd-speed,1))}
   main .cdfx-float.c{font-size:clamp(23px,7vw,34px)}
   main .cdfx-float.t{animation-duration:calc(1.25s / var(--cd-speed,1))}
@@ -109,6 +111,10 @@
     document.body.classList.contains('v3-reduced-motion');
   const speed = () => (Number(document.documentElement.dataset.battleSpeed) || 1) * rushK;
   const T = (zh, en) => window.I18n?.isEn?.() ? en : zh;
+  // Words the effects draw themselves, in the five languages of the game (same source of truth as battle.js).
+  const WORDS = { burn: ['燃燒', '燃烧', 'Burn', '炎上', '화상'], freeze: ['冰凍！', '冰冻！', 'Frozen!', '凍結！', '빙결!'], poison: ['中毒', '中毒', 'Poison', '毒', '중독'],
+    curse: ['詛咒', '诅咒', 'Curse', '呪い', '저주'], ult: ['奧義', '奥义', 'Ultimate', '奥義', '오의'] };
+  const W = k => { const l = window.V3I18n?.lang, i = l ? ['zh-Hant', 'zh-Hans', 'en', 'ja', 'ko'].indexOf(l) : window.I18n?.isEn?.() ? 2 : 0; return WORDS[k][Math.max(0, i)]; };
   /** Tap-to-skip: play the rest of the current show fast. */
   const rush = on => { rushK = on ? 4 : 1; document.documentElement.style.setProperty('--cd-rush', rushK); };
   // Visual noise must never advance the game's random stream.
@@ -118,16 +124,20 @@
     return (seed >>> 0) / 4294967296;
   }
   let observer, raf = 0;
+  const flying = new Set(); // projectiles on their way: { id, done }
   function wake() {
     if (!raf && root?.isConnected) {last=performance.now(); raf=requestAnimationFrame(loop);}
   }
   function unmount() {
     observer?.disconnect();
     if (raf) cancelAnimationFrame(raf);
+    // Stop projectiles in mid-air, and let whoever is waiting for them go on.
+    for (const f of flying) { cancelAnimationFrame(f.id); f.done(); }
+    flying.clear();
     raf=0; P.length=0; shakeT=shakeAmt=combo=0; chain={n:0,sum:0};
     if (stage) stage.style.translate='';
     if (root) {
-      root.querySelectorAll('.cdfx-canvas,.cdfx-layer,.cdfx-banner,.cdfx-float,.cdfx-combo,.cdfx-cutin').forEach(n=>n.remove());
+      root.querySelectorAll('.cdfx-canvas,.cdfx-layer,.cdfx-banner,.cdfx-float,.cdfx-combo,.cdfx-cutin,.cdfx-bloom,.cdfx-set,.cdfx-lb').forEach(n=>n.remove());
       root.classList.remove('cdfx-root');
     }
     stage=root=cv=cx=null; layers={};
@@ -181,10 +191,10 @@
   /** Soft additive glow that swells and fades at a point: the "bloom" behind a strong hit. */
   function bloom(x, y, color, r = 90, ms = 380) {
     if (reduce() || !root) return;
-    const d = document.createElement('div');
+    const d = document.createElement('div'); d.className = 'cdfx-bloom';
     d.style.cssText = `position:absolute;left:${x - r}px;top:${y - r}px;width:${r * 2}px;height:${r * 2}px;border-radius:50%;pointer-events:none;z-index:8999;mix-blend-mode:screen;background:radial-gradient(circle,#fff 0,${color} 28%,${color}55 46%,transparent 66%)`;
     root.appendChild(d);
-    d.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: .95, transform: 'scale(1)', offset: .25 }, { opacity: 0, transform: 'scale(1.45)' }], { duration: ms / speed(), easing: 'ease-out' }).finished.then(() => d.remove(), () => d.remove());
+    d.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: .95, transform: 'scale(1)', offset: .25 }, { opacity: 0, transform: 'scale(1.45)' }], { duration: ms / speed(), easing: 'ease-out', paced: 1 }).finished.then(() => d.remove(), () => d.remove());
   }
   /** HP loss: the lost slice of an HP bar cracks into crystal shards that spin and fall. */
   function crystal(bar, from, to, tint = '#9fd8ff') {
@@ -197,8 +207,8 @@
     add({ type: 'ring', x: (x0 + x1) / 2, y: r.y, r: 50, max: 380, color: '#bfe6ff', w: 3 });
   }
   /* ── Ultimate set pieces ─────────────────────────────────────────── */
-  const el$ = (css, parent = root) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;pointer-events:none;' + css; parent.appendChild(d); return d; };
-  const play = (d, kf, ms, ease = 'ease-out') => d.animate(kf, { duration: ms / speed(), easing: ease, fill: 'forwards' });
+  const el$ = (css, parent = root) => { const d = document.createElement('div'); d.className = 'cdfx-set'; d.style.cssText = 'position:absolute;pointer-events:none;' + css; parent.appendChild(d); return d; };
+  const play = (d, kf, ms, ease = 'ease-out') => d.animate(kf, { duration: ms / speed(), easing: ease, fill: 'forwards', paced: 1 });
   /** Cinematic black bars that slide in from top and bottom. */
   function letterbox(on) {
     if (!root || reduce()) return;
@@ -264,7 +274,7 @@
     raf=0;
     if (!root?.isConnected) return;
     // The first RAF timestamp can precede wake() in the same browser frame.
-    const dt = Math.max(0, Math.min(50, (t - last) * speed())); last = t; cx.clearRect(0, 0, cv.width, cv.height);
+    const dt = Math.max(0, Math.min(50, (t - last) * speed())); last = t; cx.clearRect(0, 0, root.clientWidth, root.clientHeight);
     for (let i = P.length - 1; i >= 0; i--) {
       const p = P[i]; p.life += dt; if (p.life >= p.max) { P.splice(i, 1); continue; }
       const k = 1 - p.life / p.max; cx.globalAlpha = Math.max(0, k);
@@ -314,15 +324,15 @@
   function projectile(a, b, { color = '#ff8a3a', size = 10, dur = 380, arc = -60, trail = 'flame', trailColor } = {}) {
     if(reduce()) return wait(90);
     dur /= speed();
-    return new Promise(res => { const p = { type: 'proj', x: a.x, y: a.y, size, color, max: dur + 40, life: 0 }; wake(); P.push(p); const t0 = performance.now();
+    return new Promise(res => { const job = { id: 0, done: res }; flying.add(job); const p = { type: 'proj', x: a.x, y: a.y, size, color, max: dur + 40, life: 0 }; wake(); P.push(p); const t0 = performance.now();
       (function step() { const t = Math.min(1, (performance.now() - t0) / dur); p.x = a.x + (b.x - a.x) * t; p.y = a.y + (b.y - a.y) * t + arc * Math.sin(Math.PI * t);
         add({ type: trail, x: p.x + rnd(-3, 3), y: p.y + rnd(-3, 3), vx: rnd(-.5, .5), vy: rnd(-.5, .5), size: size * .7, max: 260, color: trailColor || color, drag: .9 });
-        if (t < 1) requestAnimationFrame(step); else { p.life = p.max; res(); } })(); });
+        if (t < 1) job.id = requestAnimationFrame(step); else { flying.delete(job); p.life = p.max; res(); } })(); });
   }
-  function flash(color = '#fff', a = .8, ms = 180) { if(reduce())return; const f = layers.flash; f.style.background = color; f.animate([{ opacity: a }, { opacity: 0 }], { duration: ms, easing: 'ease-out' }); }
+  function flash(color = '#fff', a = .8, ms = 180) { if(reduce())return; const f = layers.flash; f.style.background = color; f.animate([{ opacity: a }, { opacity: 0 }], { duration: ms / speed(), easing: 'ease-out', paced: 1 }); }
 
   // ───────── 角色動作 ─────────
-  const anim = (el, k, ms) => reduce() ? Promise.resolve() : el.animate(k, { duration: ms/speed(), easing: 'cubic-bezier(.3,0,.3,1)' }).finished.catch(() => {});
+  const anim = (el, k, ms) => reduce() ? Promise.resolve() : el.animate(k, { duration: ms/speed(), easing: 'cubic-bezier(.3,0,.3,1)', paced: 1 }).finished.catch(() => {});
   function dash(el, to) { const a = pos(el), b = pos(to); const dx = (b.x - a.x) * .55, dy = (b.y - a.y) * .55;
     return anim(el, [{ transform: 'none' }, { transform: `translate(${dx}px,${dy}px) scale(1.12)`, offset: .45 }, { transform: `translate(${dx}px,${dy}px) scale(1.12)`, offset: .6 }, { transform: 'none' }], 520); }
   const windUp = el => anim(el, [{ transform: 'none' }, { transform: 'translateY(8px) scale(.95)' }, { transform: 'translateY(-6px) scale(1.08)' }], 260);
@@ -369,30 +379,47 @@
         big ? 'c' : 'n', blocked ? 0 : [0, 34, -34][k], size, blocked ? 1 : k);
       await hitStop(crit ? 110 : heavy ? 80 : isPlayer ? 60 : 50, target, from);
       knock(target, from);
-      if (isPlayer && !reduce()) { layers.vign.animate([{ opacity: .8 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' }); shake(7, 260); }
+      if (isPlayer && !reduce()) { layers.vign.animate([{ opacity: .8 }, { opacity: 0 }], { duration: 420 / speed(), easing: 'ease-out', paced: 1 }); shake(7, 260); }
       else if (crit) shake(9, 260); else if (heavy) shake(7, 220); else shake(3, 130);
       if (!isPlayer) { combo++; chain.n++; chain.sum += amount; if (combo >= 2) showCombo(); }
     }
   }
-  function showCombo() { root.querySelector('.cdfx-combo')?.remove(); const d = document.createElement('div'); d.className = 'cdfx-combo k' + Math.min(5, combo); d.innerHTML = combo + '<small>HIT</small>'; root.appendChild(d); setTimeout(() => d.remove(), 900); }
+  function showCombo() { root.querySelector('.cdfx-combo')?.remove(); const d = document.createElement('div'); d.className = 'cdfx-combo k' + Math.min(5, combo); d.innerHTML = combo + '<small>HIT</small>'; root.appendChild(d); setTimeout(() => d.remove(), 900 / speed()); }
   const resetCombo = () => { combo = 0; };
   function heal(target, amount) { const c = pos(target); pop(target, '+' + amount, 'h'); burst(c.x, c.y + 20, { n: 18, color: ['#7dff9a', '#e0ffe8'], type: 'dot', speed: 2, up: -2, size: 3 }); }
-  function banner(text, foe = false) { root.querySelector('.cdfx-banner')?.remove(); const b = document.createElement('div'); b.className = 'cdfx-banner' + (foe ? ' foe' : ''); b.textContent = text; root.appendChild(b); return wait(1000).then(() => b.remove()); }
-  async function cutin(name, { element = '光', face = '', sub = '奧義' } = {}) {
+  /** Put the turn banner in the free spot nearest the middle of the board: it must never hide a bar, a face or the enemy's plan. */
+  function placeBanner(b) {
+    const o = root.getBoundingClientRect(), bw = b.offsetWidth, bh = b.offsetHeight, box = s => root.querySelector(s)?.getBoundingClientRect();
+    const keep = [...root.querySelectorAll('.vitals,.frame,.tell,.status,.tChips,.unitName,.energyPill,.fightTop button,.endTurnBtn,.tacBar,.hand,.battleHint,header button,.topbar button,.unit h2,.unit h3,.pane h2,.pane h3')]
+      .map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
+    const foe = box('#f2') || box('#f1'), mine = box('.team') || box('#f0'), stacked = foe && mine && mine.top >= foe.bottom - 4;
+    const cx0 = o.left + o.width / 2, want = stacked ? (foe.bottom + mine.top) / 2 : foe ? foe.bottom + bh / 2 + 6 : o.top + o.height * .4;
+    let best = null;
+    for (let y = o.top + 2; y + bh < o.bottom - 2; y += 2) for (const dx of [0, -60, 60, -120, 120]) {
+      const l = cx0 + dx - bw / 2; if (l < o.left + 4 || l + bw > o.right - 4) continue;
+      let hidden = 0;
+      for (const r of keep) hidden += Math.max(0, Math.min(l + bw, r.right) - Math.max(l, r.left)) * Math.max(0, Math.min(y + bh, r.bottom) - Math.max(y, r.top));
+      const cost = hidden * 50 + Math.abs(y + bh / 2 - want) + Math.abs(dx) * .4;
+      if (!best || cost < best.cost) best = { cost, y, dx };
+    }
+    if (best) { b.style.top = (best.y - o.top) + 'px'; b.style.left = (o.width / 2 + best.dx) + 'px'; }
+  }
+  function banner(text, foe = false) { root.querySelector('.cdfx-banner')?.remove(); const b = document.createElement('div'); b.className = 'cdfx-banner' + (foe ? ' foe' : ''); b.textContent = text; root.appendChild(b); placeBanner(b); return wait(1000).then(() => b.remove()); }
+  async function cutin(name, { element = '光', face = '', sub = W('ult') } = {}) {
     const c = (EL[element] || EL['光']).c; const d = document.createElement('div'); d.className = 'cdfx-cutin';
     d.innerHTML = `<div class="bd" style="background:linear-gradient(90deg,${c[1]},${c[0]})"></div><div class="ln"></div>
       <div class="fc" style="background:${c[1]}">${/^(https?:|data:|\.|\/)/.test(face) ? `<img src="${face}" alt="">` : face}</div>
       <div class="tx"><small>${sub}</small><b></b></div>`;
-    d.querySelector('b').textContent = name.replace(/^奧義[・： ]*/, ''); root.appendChild(d); flash('#fff', .5, 200); await wait(1250); d.remove();
+    d.querySelector('b').textContent = name.replace(/^(奧義|奥义|奥義|오의|Ultimate)[・：:· ]*/i, ''); root.appendChild(d); flash('#fff', .5, 200); await wait(1250); d.remove();
   }
   /** 狀態特效：'burn' 燃燒、'freeze' 冰凍、'poison' 中毒、'curse' 詛咒、'unfreeze' 解凍 */
   function status(target, kind) {
     const c = pos(target);
-    if (kind === 'burn') { for (let i = 0; i < 20; i++) add({ type: 'flame', x: c.x + rnd(-c.w / 3, c.w / 3), y: c.y + c.h / 3, vy: rnd(-5, -2), size: 6, color: pick(['#ff8a3a', '#ffd27a']), max: 600 }); pop(target, '燃燒', 'f', 30); }
-    if (kind === 'freeze') { target.classList.add('cdfx-frozen'); burst(c.x, c.y, { n: 24, color: ['#fff', '#bfefff'], type: 'shard', speed: 6 }); pop(target, '冰凍！', 'b', 30); }
+    if (kind === 'burn') { for (let i = 0; i < 20; i++) add({ type: 'flame', x: c.x + rnd(-c.w / 3, c.w / 3), y: c.y + c.h / 3, vy: rnd(-5, -2), size: 6, color: pick(['#ff8a3a', '#ffd27a']), max: 600 }); pop(target, W('burn'), 'f', 30); }
+    if (kind === 'freeze') { target.classList.add('cdfx-frozen'); burst(c.x, c.y, { n: 24, color: ['#fff', '#bfefff'], type: 'shard', speed: 6 }); pop(target, W('freeze'), 'b', 30); }
     if (kind === 'unfreeze') { target.classList.remove('cdfx-frozen'); burst(c.x, c.y, { n: 16, color: '#bfefff', type: 'shard', speed: 5 }); }
-    if (kind === 'poison') { burst(c.x, c.y, { n: 14, color: '#8fe06a', type: 'smoke', speed: 2, size: 8 }); pop(target, '中毒', 'p', 30); }
-    if (kind === 'curse') { burst(c.x, c.y, { n: 16, color: ['#c08aff', '#5a2a9a'], type: 'smoke', speed: 2, size: 8 }); pop(target, '詛咒', 'd', 30); }
+    if (kind === 'poison') { burst(c.x, c.y, { n: 14, color: '#8fe06a', type: 'smoke', speed: 2, size: 8 }); pop(target, W('poison'), 'p', 30); }
+    if (kind === 'curse') { burst(c.x, c.y, { n: 16, color: ['#c08aff', '#5a2a9a'], type: 'smoke', speed: 2, size: 8 }); pop(target, W('curse'), 'd', 30); }
   }
   /** 怪物蓄力提示（下回合大招）。on = false 取消 */
   const charging = (el, on = true) => el.classList.toggle('cdfx-charging', on);
@@ -438,7 +465,7 @@
       if (el === '雷') for (let i = 0; i < 4; i++) bolt(c.x + rnd(-50, 50), c.y - 90, c.x + rnd(-20, 20), c.y - 20, '#c8a8ff', 300);
       ring(c.x, c.y, C.c[0], 100, 500, 5); burst(c.x, c.y, { n: 24, color: C.c, type: 'spark', speed: 5, up: -2 }); await onHit(0); return; }
     if (kind === 'ult') {
-      await cutin(o.name || '奧義', { element: el, face: o.face || '' });
+      await cutin(o.name || W('ult'), { element: el, face: o.face || '' });
       if (el === '暗' || el === '雷') layers.dark.style.opacity = 1; if (el === '水') layers.frost.style.opacity = 1;
       // Charge-up: bars slide in, the board dims, a rune circle spins under the caster and the world rushes inward.
       letterbox(true); layers.dark.style.opacity = Math.max(.55, Number(layers.dark.style.opacity) || 0);
@@ -493,5 +520,5 @@
     else if (kind === 'roar') { await anim(from, [{ transform: 'none' }, { transform: 'scale(1.15)' }, { transform: 'none' }], 500); for (let k = 0; k < 3; k++) { ring(a.x, a.y, '#ff8a7a', 160, 600, 5); await wait(120); } shake(8, 400); await onHit(0); }
   }
 
-  window.CDFX = { mount, unmount, pop, hitStop, bloom, gather, crystal, rush, comboCount: () => combo, skill, monster, damage, heal, status, banner, cutin, charging, shake, flash, burst, ring, projectile, pos, resetCombo, ELEMENTS: Object.keys(EL) };
+  window.CDFX = { mount, unmount, pop, hitStop, bloom, gather, crystal, rush, get rate() { return speed(); }, comboCount: () => combo, skill, monster, damage, heal, status, banner, cutin, charging, shake, flash, burst, ring, projectile, pos, resetCombo, ELEMENTS: Object.keys(EL) };
 })();

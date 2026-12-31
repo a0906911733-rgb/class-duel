@@ -350,8 +350,8 @@ html[data-battle-speed="2"] .fx-label,html[data-battle-speed="2"] .fx-casting,ht
   z-index:0!important;opacity:1!important;visibility:visible!important;display:block!important;
   background-repeat:no-repeat!important;background-color:transparent;
 }
-.journey .enemy .frame .art.monster{background-image:url(mobs.webp)!important;background-size:500% 400%!important;background-position:var(--px,0%) var(--py,0%)!important}
-.journey .enemy .frame .art.wild{background-image:url(wild.webp)!important;background-size:500% 300%!important;background-position:var(--x,0%) var(--y,100%)!important;aspect-ratio:auto!important}
+.journey .enemy .frame .art.monster{background-size:500% 100%!important;background-position:var(--px,0%) 0!important}
+.journey .enemy .frame .art.wild{background-image:url(wild-2.webp)!important;background-size:500% 100%!important;background-position:var(--x,0%) 0!important;aspect-ratio:auto!important}
 .journey .enemy .frame .art.v3SvgArt img,.journey .enemy .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;opacity:1;visibility:visible}
 .journey .enemy .frame .shade{z-index:1}
 @media(max-width:680px){

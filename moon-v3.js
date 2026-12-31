@@ -331,7 +331,7 @@ function updateGuide(){
    title=T('月光值與第一關','Stamina & Stage 1-1');
  } else if(step===3){
    const tell=q('.journey .tell'), en=q('.journey .energyPill');
-   targets=[tell,en].filter(visible);
+   targets=(innerHeight<720?[tell]:[tell,en]).filter(visible); // on short phones the tip needs the energy row's place
    title=T('先讓牠停下來','Stop It First');
    text=T('一個女孩躲在你身後。蘑菇碰過月亮的碎片，發狂了。','A girl hides behind you. A shard of the moon drove this mushroom mad.')+' <br>'+T('紅色標籤是牠下回合要打你多少。你每回合有 3 點能量 ⚡，可以連續出牌。','The red badge shows its next hit. You get 3 Energy ⚡ a turn, enough for several cards.');
    foot='<button type="button" class="mgNext" data-mg="next">'+T('下一步','Next')+'</button>';
@@ -389,7 +389,7 @@ function layoutGuide(el,rects){
 function positionCard(el,rects,step,hasHand){
  const card=el.querySelector('.mgCard'), hand=el.querySelector('.mgHand');
  const W=window.innerWidth,H=window.innerHeight;
- card.style.maxWidth=Math.min(340,W-20)+'px';
+ card.style.maxWidth=Math.min(step===3&&W>H&&H<500?640:340,W-20)+'px'; // sideways: wide and low
  const cw=card.offsetWidth, ch=card.offsetHeight;
  if(!rects.length || step===7){
    card.style.left=Math.max(10,(W-cw)/2)+'px'; card.style.top=Math.max(10,(H-ch)/2)+'px';
@@ -403,6 +403,8 @@ function positionCard(el,rects,step,hasHand){
  else if(below>=ch+10) top=t.bottom+6;
  else if(above>=ch+10) top=t.top-6-ch;
  else top = t.top+t.height/2 < H/2 ? H-ch-10 : 10;
+ // The first battle tip explains the enemy's plan, so it sits over the cards and leaves both fighters in view.
+ if(step===3){const u=q('.team')?.getBoundingClientRect(),land=W>H; top=land?H-ch-8:Math.max(t.bottom+8,(u?.bottom||0)+8);}
  top=Math.max(8,Math.min(H-ch-8,top));
  let left=t.left+t.width/2-cw/2; left=Math.max(8,Math.min(W-cw-8,left));
  card.style.left=left+'px'; card.style.top=top+'px';

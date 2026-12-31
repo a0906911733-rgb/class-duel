@@ -972,7 +972,11 @@ window.LocalEngine = (() => {
       u.frozen = -1;
       u.web = -1;
       if (TX.armorDecays(u)) u.ar = Math.max(0, u.ar - 2);
-      if (u.ps > 0) { u.hp = Math.max(0, u.hp - 2); u.ps--; TX.survive(u); }
+      if (u.ps > 0) {
+        const was = u.hp;
+        u.hp = Math.max(0, u.hp - 2); u.ps--; TX.survive(u);
+        if (u.hp < was) visuals?.push({ self: uIdx, poison: 1, zh: '中毒', en: 'Poison', amount: was - u.hp, hp: u.hp });
+      }
       // Pet passives
       if (u.pet === 0 && u.turns % (u.b === 1 ? 3 : 4) === 0 && e.hp > 0) {
         strikeEnemy(e, petPow(u, 2));
@@ -1045,6 +1049,7 @@ window.LocalEngine = (() => {
       }
 
       let earnedStars = won ? StarGain.stageWin + s.ch * StarGain.stageWinPerChapter : StarGain.loss;
+      const parts = [['過關', 'Win', earnedStars]]; // shown line by line on the result page
       if (won) {
         let sc = 1;
         if (g.t <= 10) sc++;
@@ -1054,7 +1059,7 @@ window.LocalEngine = (() => {
         store.me.journey.score[s.index] = Math.max(store.me.journey.score[s.index] || 0, sc);
         store.me.journey.open = Math.min(Duel.LAST, Math.max(store.me.journey.open, s.index + 1));
         if (firstClear) {
-          earnedStars += StarGain.stageFirst;
+          earnedStars += StarGain.stageFirst; parts.push(['首次過關', 'First clear', StarGain.stageFirst]);
           if (s.boss) {
             const eggId = s.egg;
             store.me.pets[eggId] = Math.min(5, (store.me.pets[eggId] || 0) + 1);
@@ -1073,12 +1078,13 @@ window.LocalEngine = (() => {
         if (chStages.every((st) => (store.me.journey.score[st.index] || 0) === 3) && !store.me.journey.titles.includes(s.title)) {
           store.me.journey.titles.push(s.title);
           reward.title = s.title;
-          earnedStars += StarGain.chapterFull;
+          earnedStars += StarGain.chapterFull; parts.push(['整章滿星', 'Chapter 15★', StarGain.chapterFull]);
         }
         // Lucky Bunny bonus
         if (p0.pet === 8) {
           const mult = [1.2, 1.35, 1.5][petStage(p0.petLv) - 1] + (p0.b === 8 ? 0.2 : 0);
-          earnedStars = Math.round(earnedStars * mult);
+          const plain = earnedStars; earnedStars = Math.round(earnedStars * mult);
+          if (earnedStars > plain) parts.push(['幸運兔', 'Lucky Bunny', earnedStars - plain]);
         }
       }
       // Effort stamp at 3 daily games
@@ -1088,7 +1094,7 @@ window.LocalEngine = (() => {
         store.me.journey.food++;
         if (store.me.journey.stamps === 3 && !store.me.pets[8]) store.me.pets[8] = 1;
       }
-      reward.stars = earnedStars;
+      reward.stars = earnedStars; reward.starParts = parts;
       store.me.stars += earnedStars;
     }
     if (won) {
