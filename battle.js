@@ -144,13 +144,17 @@ window.BattleUI=(()=>{
  const allyWord=to=>to==='隊友'||to==='Ally';
  function intent(e,a,to){
    if(a.done)return `<div class="tell calm"><span class="tellMain">💤 ${L('對手這輪出完了','对手这轮出完了','Rival is done this round','相手は終了','상대 종료')}</span></div>`;
-   const paused=!!e.skip,n=(a.broke?Math.round((a.damage||0)*.4):a.damage||0)+(a.pack||0),harmless=!n;
+   const paused=!!e.skip,n=(a.damage||0)+(a.pack||0),harmless=!n;
    const extras=[];
    if(a.shield&&!harmless)extras.push(`🛡 +${a.shield}`);
    if(a.heal&&!harmless)extras.push(`💚 +${a.heal}`);
    if(a.pierce)extras.push(L('穿透護甲','穿透护甲','Pierces armor','防御貫通','방어 관통'));
    if(a.curse)extras.push(`🌘 ${L('詛咒 ×','诅咒 ×','Curse ×','呪い ×','저주 ×')}${a.curse}`);
    if(a.moon)extras.push(L('月相 +50%','月相 +50%','Moon +50%','月相 +50%','달 +50%'));
+   if(a.lunar)extras.push(L('月力 +'+a.lunar+'%','月力 +'+a.lunar+'%','Moonlit +'+a.lunar+'%','月の力 +'+a.lunar+'%','달의 힘 +'+a.lunar+'%'));
+   if(a.lone)extras.push(L('只剩一隻 −40%','只剩一只 −40%','Alone −40%','残り1体 −40%','하나만 남음 −40%'));
+   if(a.soft&&!harmless)extras.push(L('🌗 下弦 −10%','🌗 下弦 −10%','🌗 Waning −10%','🌗 下弦 −10%','🌗 하현 −10%'));
+   if(a.sanct&&!harmless)extras.push(L('🛡️ 聖域 −30%','🛡️ 圣域 −30%','🛡️ Sanctuary −30%','🛡️ 聖域 −30%','🛡️ 성역 −30%'));
    if(a.debuff==='poison')extras.push(`☠ ${L('中毒','中毒','Poison','毒','독')}`);
    if(a.debuff==='weak')extras.push(`❄ ${L('削弱','削弱','Weak','弱体','약화')}`);
    if(a.debuff==='drain')extras.push(`🩸 ${L('吸血','吸血','Drain','吸収','흡혈')}`);
@@ -172,7 +176,7 @@ window.BattleUI=(()=>{
    }
    if(a.broke&&!paused&&!harmless)mainText=`💥 ${L('蓄力已打斷！只剩 <b>'+n+'</b> 傷害','蓄力已打断！只剩 <b>'+n+'</b> 伤害','Wind-up broken! Only <b>'+n+'</b> DMG','溜めを崩した！ <b>'+n+'</b> ダメージ','기 모으기 차단! <b>'+n+'</b> 피해')}${tgt}`;
    const need=a.big&&!a.card&&!a.broke&&!paused?window.Tactics?.partner?.(e.mark):null;
-   const breakTip=a.big&&!a.card&&!a.broke&&!paused?`<span class="tellBreak">${need?L('打 '+TacticsUI.ico(need)+' 牌就能打斷','打 '+TacticsUI.ico(need)+' 牌就能打断','Play '+TacticsUI.ico(need)+' to break it',TacticsUI.ico(need)+' のカードで崩せる',TacticsUI.ico(need)+' 카드로 차단'):L('引爆元素反應可打斷，傷害 −60%','引爆元素反应可打断，伤害 −60%','A reaction breaks it: −60%','元素反応で崩せる −60%','원소 반응으로 차단 −60%')}</span>`:'';
+   const breakTip=a.big&&!a.card&&!a.broke&&!paused?`<span class="tellBreak">${a.film?L('打破 🛡'+e.ar+' 護膜就能打斷','打破 🛡'+e.ar+' 护膜就能打断','Tear the 🛡'+e.ar+' film to break it','🛡'+e.ar+' の膜を破れば崩せる','🛡'+e.ar+' 막을 깨면 차단'):need?L('打 '+TacticsUI.ico(need)+' 牌就能打斷','打 '+TacticsUI.ico(need)+' 牌就能打断','Play '+TacticsUI.ico(need)+' to break it',TacticsUI.ico(need)+' のカードで崩せる',TacticsUI.ico(need)+' 카드로 차단'):L('引爆元素反應可打斷，傷害 −60%','引爆元素反应可打断，伤害 −60%','A reaction breaks it: −60%','元素反応で崩せる −60%','원소 반응으로 차단 −60%')}</span>`:'';
    if(a.card)mainText=mainText.replace('下回合：不會攻擊','下一張：不攻擊').replace(/下回合：(大招)?造成/,'下一張：$1').replace('下回合','下一張').replace('Next turn','Next card');
    const extraText=extras.length?` · ${extras.join(' · ')}`:'';
    return `<div class="tell ${paused||harmless?'quiet':a.big?'warn':''}" role="status" aria-label="${t('魔物意圖','Enemy Intent')}">

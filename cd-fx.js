@@ -84,6 +84,7 @@
   .cdfx-banner{position:absolute;left:0;right:0;top:40%;z-index:9003;text-align:center;pointer-events:none;font-size:24px;font-weight:900;
     letter-spacing:4px;color:#fff;padding:10px 0;background:linear-gradient(90deg,transparent,rgba(10,16,40,.92) 20%,rgba(10,16,40,.92) 80%,transparent);
     border-top:1px solid #c9a556;border-bottom:1px solid #c9a556;text-shadow:0 0 12px #c9a556;animation:cdfx-ban 1s ease forwards}
+  .cdfx-banner.chain{color:#ffe9a8;border-color:#ffd36a;text-shadow:0 0 12px #ffb93d}.cdfx-banner.venom{color:#d8ff9a;border-color:#b6f06a}.cdfx-banner.crack{color:#d6f4ff;border-color:#9fdcff}
   .cdfx-banner.foe{color:#ffb0b8;border-color:#ff6b7d;text-shadow:0 0 12px #ff4d6d}
   @keyframes cdfx-ban{0%{opacity:0;transform:scaleY(0)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
   .cdfx-cutin{position:absolute;left:-10%;right:-10%;top:30%;height:130px;z-index:9004;pointer-events:none;transform:skewY(-8deg);overflow:hidden;
@@ -404,7 +405,7 @@
     }
     if (best) { b.style.top = (best.y - o.top) + 'px'; b.style.left = (o.width / 2 + best.dx) + 'px'; }
   }
-  function banner(text, foe = false) { root.querySelector('.cdfx-banner')?.remove(); const b = document.createElement('div'); b.className = 'cdfx-banner' + (foe ? ' foe' : ''); b.textContent = text; root.appendChild(b); placeBanner(b); return wait(1000).then(() => b.remove()); }
+  function banner(text, foe = false, kind = '') { root.querySelector('.cdfx-banner')?.remove(); const b = document.createElement('div'); b.className = 'cdfx-banner' + (foe ? ' foe' : '') + (kind ? ' ' + kind : ''); b.textContent = text; root.appendChild(b); placeBanner(b); return wait(1000).then(() => b.remove()); }
   async function cutin(name, { element = '光', face = '', sub = W('ult') } = {}) {
     const c = (EL[element] || EL['光']).c; const d = document.createElement('div'); d.className = 'cdfx-cutin';
     d.innerHTML = `<div class="bd" style="background:linear-gradient(90deg,${c[1]},${c[0]})"></div><div class="ln"></div>

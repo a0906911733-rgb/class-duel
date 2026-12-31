@@ -644,8 +644,10 @@ window.DuelFX = function createEffects({pic,icon,btn,dialog,symbol,C,K}){
   }
   function onTurnStart(r){
     const T=(zh,en)=>window.I18n?I18n.t(zh,en):zh;
-    const g=r.game,who=g.cur===r.mine?T('你的回合','Your Turn'):g.enemy?T('隊友回合','Ally Turn'):r.mode==='hunt'?T('魔物回合','Boss Turn'):r.mode==='bot'?T('電腦回合','AI Turn'):T('對手回合','Rival Turn');
+    const g=r.game;let who=g.cur===r.mine?T('你的回合','Your Turn'):g.enemy?T('隊友回合','Ally Turn'):r.mode==='hunt'?T('魔物回合','Boss Turn'):r.mode==='bot'?T('電腦回合','AI Turn'):T('對手回合','Rival Turn');
     const key=[r.id,r.round,g.t,g.cur,r.mine].join('-');if(key===lastTurn)return;lastTurn=key;
+    const M=window.Tactics,rise=g.enemy&&g.cur===r.mine&&g.t>1&&M?.isV4?.(g)&&M.moonLeft(g)===window.MoonConfig.turns; // a new moon is up
+    if(rise){const x=M.moonAt(g);who=x.ico+' '+T(x.zh+'升起',x.en+' moon rises');setTimeout(()=>window.DuelFXControl?.play?.('heal',1.25),120)}
     if(!window.BattleShow?.turn(who,g.cur!==r.mine))banner(who,g.cur!==r.mine);
     if(g.cur===r.mine)sound('turn')
   }

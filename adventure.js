@@ -329,6 +329,7 @@ function lossReason(s,g,c){
  const gap=s.lv-lvl(c);
  if(gap>=2)return T('輸在等級：這關建議 Lv.'+s.lv+'，你是 Lv.'+lvl(c)+'。升幾級再來會好打很多。','Your level was the problem: Lv.'+s.lv+' is advised and you are Lv.'+lvl(c)+'. A few levels will make a big difference.');
  if(Duel.strong(s.el,C[c].el))return T('輸在屬性：'+s.el+'剋'+C[c].el+'。換一個沒被剋的英雄試試。','Your element was the problem. Try a hero this monster is not strong against.');
+ if(g.king)return g.enemy.phase2?T('牠已經分裂了：先把一隻打倒，剩下那隻的攻擊會少四成，再收尾。','It has split. Finish one half first: the one left alone hits 40% softer.'):T('重點是護膜：牠第 3 回合長出護膜、第 4 回合重壓。先留兩張攻擊牌把護膜打破，重壓只剩四成。','Watch the film: it grows on turn 3 and slams on turn 4. Keep two attacks to tear it and the slam loses 60%.');
  if(s.ch>0&&g.t>3)return T('重點是蓄力：牠每 3 輪會放大招。先留一張牌引爆元素反應，就能打斷，傷害少六成。','Watch the wind-up: every third turn it hits hard. Save a card to set off a reaction and it loses 60% of its damage.');
  return retryTip(s,g,c);
 }
@@ -344,7 +345,7 @@ function questEnd(r,s){
  return `<div class="cover"><div class="pane center end questEnd"><div class="eyebrow">${sArea(s)} · ${T(g.t+' 輪','Turn '+g.t)}</div><h1>${w?T('討伐勝利','Victory!'):g.reason==='主動認輸'?T('撤退','Retreated'):T('敗北','Defeat')}</h1>
  <div class="winner">${w?pic(c):monsterPic(s)}</div>${w?BattleUI.rank(a.score):'<h3>'+sName(s)+'</h3>'}
  <p>${a?.xp?`${T('經驗','XP')} +${a.xp} · ${T('星石','Starstones')} +${a.stars}${a.fp?' · FP +'+a.fp:''}`:T('本局未結算獎勵','No rewards earned')}</p>
- ${a?.starParts?.length>1?`<p class="starParts">${a.starParts.map(z=>'<span>'+T(z[0],z[1])+' +'+z[2]+'</span>').join('')}</p>`:''}
+ ${a?.starParts?.length>1?`<p class="starParts">${a.starParts.map(z=>'<span>'+T(z[0],z[1])+' '+(z[2]<0?'−'+-z[2]:'+'+z[2])+'</span>').join('')}</p>`:''}
  ${!w&&a?.staminaRefund!=null&&window.Stamina?Stamina.refundLine(a,g.reason==='主動認輸'):''}
  ${!w?lastWords(r):''}${newlyRead(r)}
  ${a?.tutorialBonus?`<p class="tutRewardLine">✦ ${T('新手教學完成獎勵：星石 +','Tutorial Complete Bonus: +')}${a.tutorialBonus} ${T('（快去星石召喚！）','(Try Summoning now!)')}</p>`:''}

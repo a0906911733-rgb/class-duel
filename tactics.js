@@ -24,17 +24,28 @@ window.Tactics = (() => {
 
   // ---- moon phases ----
   const MOON = [
-    { zh: '新月', en: 'New', ico: '🌑', els: ['dark', 'ice', 'void'] },
-    { zh: '上弦', en: 'Waxing', ico: '🌓', els: ['wind', 'lightning'] },
-    { zh: '滿月', en: 'Full', ico: '🌕', els: ['light', 'fire'] },
-    { zh: '下弦', en: 'Waning', ico: '🌗', els: ['water', 'earth', 'nature'] }
+    { zh: '新月', en: 'New', ico: '🌑', els: ['dark', 'ice', 'void'], fz: '控制、閃避牌更強，下一張攻擊 +3', fe: 'Control and dodge cards are stronger; next attack +3' },
+    { zh: '上弦', en: 'Waxing', ico: '🌓', els: ['wind', 'lightning'], fz: '每回合第一張 2 能量以上的牌，退回 1 能量', fe: 'First card costing 2+ each turn refunds 1 Energy' },
+    { zh: '滿月', en: 'Full', ico: '🌕', els: ['light', 'fire'], fz: '奧義傷害 +25%，每回合第一張攻擊追加月光', fe: 'Ultimates +25%; first attack each turn adds moonlight' },
+    { zh: '下弦', en: 'Waning', ico: '🌗', els: ['water', 'earth', 'nature'], fz: '護甲、治療 +20%，受到的傷害 −10%', fe: 'Armor and healing +20%; you take 10% less' }
   ];
+  const CFG = () => window.MoonConfig || { mode: 'classic', turns: 1, element: 1.5, phases: [{}, {}, {}, {}], chains: {}, slimeKing: {} };
+  const isV4 = (g) => !!g && g.moonMode === 'v4'; // decided when the battle starts, so an open battle never changes rules
+  const span = (g) => (isV4(g) ? CFG().turns : 1);
   const phaseOf = (el) => MOON.findIndex((m) => m.els.includes(norm(el)));
-  const moonAt = (g, ahead = 0) => MOON[((g.moon0 || 0) + g.t - 1 + ahead) % 4];
+  const phaseIdx = (g, ahead = 0) => ((g.moon0 || 0) + Math.floor((g.t - 1 + ahead) / span(g))) % 4;
+  const moonAt = (g, ahead = 0) => MOON[phaseIdx(g, ahead)];
+  // The next phase and how many full turns are left before it rises.
+  const moonLeft = (g) => span(g) - ((g.t - 1) % span(g));
+  const moonNext = (g) => moonAt(g, moonLeft(g));
+  const foeNow = (g) => (isV4(g) && g.foeMoon ? CFG().foe.phases[phaseIdx(g)] : {});
+  const fxNow = (g) => (isV4(g) ? CFG().phases[phaseIdx(g)] : {});
   const moonHas = (g, el) => !!el && moonAt(g).els.includes(norm(el));
   // Starting phase: a monster never gets its own phase on its big-attack turn (every 4th).
-  function startPhase(el, q, boss) {
+  function startPhase(el, q, boss, v4, ch) {
     const own = phaseOf(el);
+    // Two-turn phases: the monster's own moon is turns 5-6 for bosses (big hits on 4 and 8), 1-2 or 7-8 where every third turn is a wind-up.
+    if (v4) { const slot = boss ? 2 : q % 2 === 0 ? 0 : ch ? 3 : 1; return ((own - slot) % 4 + 4) % 4; }
     const turn = boss ? 2 : 2 + (Math.max(0, q) % 2);     // the turn on which the monster is empowered
     return ((own - (turn - 1)) % 4 + 4) % 4;
   }
@@ -68,9 +79,10 @@ window.Tactics = (() => {
   function lvOf(u, key) { if (plain(key)) return 0; const n = playsOf(u, key); return n >= LV_AT[1] ? 2 : n >= LV_AT[0] ? 1 : 0; }
   const playsOf = (u, key) => (u.plays?.[key] || 0) + (u.head?.[key] || 0);
   // The card as this unit would play it right now.
-  function view(u, key) {
+  // g is optional: with it, the waning moon's stronger armor and healing are included.
+  function view(u, key, g) {
     const f = K[key]; if (!f) return f;
-    const lv = lvOf(u, key), gk = u.k > 1 ? u.k : 1, pw = u.pw || 1; if (!lv && gk === 1 && pw === 1) return f; // u.k: armor and healing grow with the hero's level in stages
+    const lv = lvOf(u, key), gk = (u.k > 1 ? u.k : 1) * (g && fxNow(g).guard || 1), pw = u.pw || 1; if (!lv && gk === 1 && pw === 1) return f; // u.k: armor and healing grow with the hero's level in stages
     const m = [1, 1.3, 1.6][lv], v = lv ? { ...f, up: lv } : { ...f };
     if (f.d) { if ((f.hits || 1) > 1) { if (f.d <= 2) v.hits = f.hits + lv; else v.d = f.d + lv; } else v.d = Math.round(f.d * m); }
     if (v.d && pw !== 1) v.d = Math.max(1, Math.round(v.d * pw)); // u.pw: how hard this hero hits in stages
@@ -171,7 +183,10 @@ window.Tactics = (() => {
   const insertAt = (arr, x) => arr.splice(Math.floor(Math.random() * (arr.length + 1)), 0, x);
   function initGame(g, s, me) {
     g.bossFight = !!s.boss && !s.wager;
-    g.moon0 = startPhase(g.enemy.el, s.index, s.boss || s.wager);
+    g.moonMode = !s.wager && CFG().mode === 'v4' ? 'v4' : 'classic';
+    g.moon0 = startPhase(g.enemy.el, s.index, s.boss || s.wager, isV4(g), s.ch);
+    g.chainAt = {}; g.foeMoon = isV4(g) && s.ch >= CFG().foe.from; g.foeK = Math.max(1, s.attack / 5.5);
+    g.king = isV4(g) && s.index === 4;
     Object.assign(g.enemy, { mark: null, burn: 0, shock: false });
     g.mull = 1;
     g.p.forEach((u) => {
@@ -191,6 +206,7 @@ window.Tactics = (() => {
       }
       u.left = u.dk.length;
     });
+    if (g.next) kingPlan(g, g.next);
     arm(g, s);
   }
   const fxOf = (u) => (u.relic && relicOf(u.relic)?.fx) || {};
@@ -212,10 +228,14 @@ window.Tactics = (() => {
     const e = g.enemy; if (!a || a.base == null) return;
     let n = a.base;
     a.moon = n > 0 && moonHas(g, e.el);
-    if (a.moon) n = Math.round(n * 1.5);
+    if (a.moon) n = Math.round(n * (isV4(g) ? CFG().element : 1.5));
+    if (g.king && e.parts && e.parts.some((x) => x <= 0)) { n = Math.round(n * CFG().slimeKing.lone); a.lone = true; }
+    a.lunar = n > 0 && foeNow(g).power > 1 ? Math.round((foeNow(g).power - 1) * 100) : 0; if (a.lunar) n = Math.round(n * foeNow(g).power);
     if (!a.fixed) n = Math.max(0, n - (e.wk || 0));
     if (e.shock) n = Math.round(n / 2);
     if (a.broke) n = Math.round(n * .4); // a reaction during a wind-up breaks it
+    a.soft = n > 0 && !!fxNow(g).soften; if (a.soft) n = Math.round(n * fxNow(g).soften);
+    a.sanct = n > 0 && !!g.sanct; if (a.sanct) n = Math.round(n * CFG().chains.sanctum.soften);
     a.damage = n;
   }
 
@@ -238,7 +258,14 @@ window.Tactics = (() => {
     if (g.rule === 'wild') out.mult *= 1.25;
     if (g.rule === 'first' && first) out.mult *= 1.3;
     if (g.rule === 'chain' && (u.tc || 0) === 2) out.mult *= 1.6;
-    if (moonHas(g, el)) { out.mult *= 1.5; out.moon = true; out.add += r.moon || 0; }
+    if (moonHas(g, el)) { out.mult *= isV4(g) ? CFG().element : 1.5; out.moon = true; out.add += r.moon || 0; }
+    if (isV4(g)) {
+      const m = fxNow(g), e = g.enemy, c = CFG().chains.crack;
+      if (u.hide) { out.add += u.hide; u.hide = 0; }
+      if (m.ult && /奧義/.test(f.name)) out.mult *= m.ult;
+      if ((e.shock || e.wk > 0 || e.frail > 0) && Duel.cardCost(K[key]) >= c.cost && chainReady(g, 'crack')) { out.mult *= c.mult; out.notes.push(fireChain(g, 'crack')); }
+      if (m.beam && first) out.beam = Math.round(m.beam * (u.pw || 1) * (u.k || 1));
+    }
     if (k === 'assassin' && u.mech.shadow) { u.mech.shadow = false; out.mult *= 2; out.notes.push(['影步 ×2', 'Shadow ×2']); }
     if (reacts(g.enemy, el)) {
       out.react = pairOf(el); out.add += r.react || 0;
@@ -252,15 +279,26 @@ window.Tactics = (() => {
   function afterCard(g, u, key, f, info) {
     const e = g.enemy, el = cardEl(u.cl, key), notes = info?.notes || [];
     let healed = 0;
+    const v4 = isV4(g), extra = [], before = { burn: e.burn, ps: e.ps };
     const heal = (n) => { const b = u.hp; u.hp = Math.min(u.max, u.hp + n); healed += u.hp - b; };
     if (info?.react && info.hit) {
       const id = info.react.id;
       if (id === 'burn') e.burn = 3;
       if (id === 'shock') e.shock = true;
-      if (id === 'eclipse') heal(Math.min(6, Math.ceil(info.dealt / 2)));
+      if ((id === 'shatter' || id === 'eclipse') && v4) e.frail = 2;
+      if (id === 'eclipse') {
+        const n = Math.min(6, Math.ceil(info.dealt / 2)), was = healed; heal(n);
+        const over = v4 ? n - (healed - was) : 0; // healing you had no room for becomes armor
+        if (over > 0 && u.ar < u.limit) { u.ar = Math.min(u.limit, u.ar + over); u.gotAr = u.gotHeal = true; }
+      }
       if (id === 'wither') { e.ps = Math.max(e.ps, 4); e.wk = Math.max(e.wk, 2); }
       e.mark = null; g.reactions = (g.reactions || 0) + 1;
-      if (g.next?.big && !g.plan && !g.next.broke) { g.next.broke = true; notes.push(['打斷蓄力！', 'Wind-up broken!', 'break']); }
+      if (v4 && (before.burn > 0 || before.ps > 0) && chainReady(g, 'venom')) {
+        const c = CFG().chains.venom; extra.push(Math.round((before.burn * c.burn + before.ps * c.poison) * c.mult * (u.pw || 1)));
+        if (id !== 'burn') e.burn = 0; if (id !== 'wither') e.ps = 0; // what was left is spent; the new reaction starts fresh
+        notes.push(fireChain(g, 'venom'));
+      }
+      breakWindup(g, notes);
     } else if (el && (!info || info.hit)) e.mark = el;
     if (f.purify) {
       let n = 0; u.h = u.h.map((k) => (k === 'curse' ? (n++, 'shard') : k)); u.ps = 0; u.wk = 0;
@@ -270,7 +308,8 @@ window.Tactics = (() => {
       const b = lvOf(u, key); u.plays[key] = (u.plays[key] || 0) + 1; const a = lvOf(u, key);
       if (a > b) notes.push(a === 2 ? [f.name + ' 覺醒！', 'Awakened!'] : [f.name + ' 升級＋', 'Upgraded +']);
     }
-    const k = classOf(u.cl), m = u.mech, extra = [];
+    const k = classOf(u.cl), m = u.mech;
+    if (v4 && info?.beam && info.hit) { extra.push(info.beam); notes.push(['月光 +' + info.beam, 'Moonlight +' + info.beam]); }
     if (k === 'warrior' && f.d && ++m.n >= 4) { m.n = 0; extra.push(6); u.ar = Math.min(u.limit, u.ar + 3); notes.push(['破軍！', 'Breaker!']); }
     if (k === 'spellblade' && f.d && ++m.n >= 5) { m.n = 0; extra.push(10); notes.push(['居合！', 'Iai!']); }
     if (k === 'assassin' && !m.shadow && ++m.n >= 3) { m.n = 0; m.shadow = true; notes.push(['進入影步', 'Shadow ready']); }
@@ -280,6 +319,16 @@ window.Tactics = (() => {
       notes.push(['信仰', 'Faith']);
     }
     u.tc = (u.tc || 0) + 1; u.cards = (u.cards || 0) + 1;
+    if (v4) {
+      const x = fxNow(g);
+      if (x.hide && (f.wk || f.ps || f.dg || f.discard || f.steal)) {
+        u.hide = x.hide; if (f.wk && (!f.d || info?.hit)) e.wk += x.control; if (f.ps && (!f.d || info?.hit)) e.ps += x.control;
+        notes.push(['新月：隱入暗影', 'New moon: hidden']);
+      }
+      if (x.refund && !u.refunded && Duel.cardCost(K[key]) >= 2) { u.refunded = true; u.energy += x.refund; notes.push(['上弦：能量 +' + x.refund, 'Waxing: Energy +' + x.refund]); }
+      if (f.ar) u.gotAr = true; if (f.heal || healed > 0) u.gotHeal = true;
+      if (u.gotAr && u.gotHeal && !g.sanct && chainReady(g, 'sanctum')) { g.sanct = true; notes.push(fireChain(g, 'sanctum')); }
+    }
     const th = fxOf(u).thirteen;
     if (th && u.cards % 13 === 0) { extra.push(th); notes.push(['第十三下！', 'The thirteenth!']); }
     refresh(g);
@@ -303,8 +352,31 @@ window.Tactics = (() => {
     });
     return ev;
   }
+  // ---- chains (V4): each once a turn. The enemy then sees through that chain for its next turn, so the same one cannot be repeated back to back.
+  const CHAINS = {
+    venom: { zh: '毒焰爆發', en: 'Venomfire', ico: '☠️', dz: '敵人還在燃燒或中毒時，再引爆一次元素反應：剩下的持續傷害立刻結算，並放大 1.25 倍', de: 'Set off a reaction while the enemy still burns or is poisoned: the rest lands at once, ×1.25', cz: '中毒、燃燒會被用掉', ce: 'Uses up the burn and poison' },
+    crack: { zh: '冰雷碎裂', en: 'Stormbreak', ico: '⚡', dz: '敵人感電、被削弱，或這兩回合被碎冰、月蝕過：第一張攻擊傷害 +20%', de: 'Hit an enemy that is shocked, weakened, or was hit by Shatter or Eclipse in the last two turns: first attack +20%', cz: '不會消耗感電或削弱', ce: 'Does not use up the shock or weakness' },
+    sanctum: { zh: '聖域守護', en: 'Sanctuary', ico: '🛡️', dz: '同一回合裡得到護甲又回復生命：下一次受到的傷害 −30%', de: 'Gain Armor and heal in the same turn: the next hit deals 30% less', cz: '維持到敵人這次行動結束', ce: 'Lasts until the enemy has acted' }
+  };
+  const seenThrough = (g, id) => isV4(g) && g.chainAt?.[id] > 0 && g.t - g.chainAt[id] === 1;
+  const chainReady = (g, id) => isV4(g) && !(g.chainAt?.[id] > 0 && g.t - g.chainAt[id] <= 1);
+  function fireChain(g, id) { (g.chainAt ||= {})[id] = g.t; g.chainN = (g.chainN || 0) + 1; return [CHAINS[id].zh + '！', CHAINS[id].en + '!', 'chain', id]; }
+  function breakWindup(g, notes) { if (g.next?.big && !g.plan && !g.next.broke) { g.next.broke = true; notes.push(['打斷蓄力！', 'Wind-up broken!', 'break']); } }
+  // First chapter's king: its slam is held together by a film of slime. Tear the film and the slam falls apart.
+  function kingPlan(g, a) {
+    if (a && foeNow(g).armor) a.shield += Math.round(foeNow(g).armor * g.foeK);
+    if (!g.king) return a; const c = CFG().slimeKing, x = phaseIdx(g);
+    if (g.t % 4 === 3) a.shield += c.film + (x === 2 ? c.filmFull : 0);
+    if (g.t % 4 === 0) a.film = g.enemy.ar > 0;
+    if (x === 3) a.heal += c.heal;
+    return a;
+  }
+  function checkFilm(g, notes) { if (g.next?.film && g.enemy.ar <= 0) { g.next.film = false; breakWindup(g, notes); refresh(g); } }
   // After the monster acted. Curses enter the draw pile; class resources refill.
   function afterEnemy(g, intent) {
+    g.sanct = false;
+    if (g.enemy.frail > 0) g.enemy.frail--;
+    if (isV4(g) && g.bossFight && Object.values(g.chainAt || {}).includes(g.t)) { g.enemy.mark = null; g.shook = g.t; } // a boss that was just chained shakes the mark off
     if (intent.base > 0) g.enemy.shock = g.plan && g.enemy.shock === true ? 1 : false;
     if (intent.curse) for (const u of g.p) if (u.hp > 0) { for (let i = 0; i < intent.curse; i++) insertAt(u.dk, 'curse'); }
   }
@@ -313,7 +385,7 @@ window.Tactics = (() => {
     const k = classOf(u.cl);
     if (k === 'mage' && u.mech.n) { u.energy += u.mech.n; u.mech.n = 0; }
     if (k === 'gunslinger' && u.turns % 2 === 0) u.mech.n = 3;
-    u.tc = 0;
+    u.tc = 0; u.refunded = u.gotAr = u.gotHeal = false;
     const r = fxOf(u);
     if (r.guard) u.ar = Math.min(u.limit, u.ar + r.guard);
     if (g.rule === 'guard') u.ar = Math.min(u.limit, u.ar + ruleArmor(u));
@@ -330,6 +402,6 @@ window.Tactics = (() => {
     if (m) for (const k of Object.keys(EL)) { const x = m(k, el); if (x > 1) w.push(k); else if (x < 1) r.push(k); }
     return { weak: w, resist: r };
   }
-  return { EL, PAIRS, MOON, MECH, RELICS, SETS, survive, goldOf: (u) => fxOf(u).gold || 0, LV_AT, MASTERY, norm, partner, pairOf, reacts, moonAt, moonHas, cardEl, lvOf, playsOf, masteryLv, view, classOf, mechView,
+  return { EL, PAIRS, MOON, MECH, RELICS, SETS, survive, goldOf: (u) => fxOf(u).gold || 0, LV_AT, MASTERY, norm, partner, pairOf, reacts, moonAt, moonHas, moonLeft, moonNext, moonFx: fxNow, isV4, CHAINS, seenThrough, chainReady, kingPlan, checkFilm, cardEl, lvOf, playsOf, masteryLv, view, classOf, mechView,
     ruleArmor, relicOf, initGame, arm, refresh, beforeAttack, afterCard, endTurn, afterEnemy, startTurn, armorDecays, matchup, CURSE_HURT };
 })();

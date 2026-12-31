@@ -155,8 +155,10 @@ window.BattleShow = (() => {
         if(ev.poison)fx.status(face(foe),'poison');
         if(ev.weak)fx.pop(face(foe),T('削弱','Weakened'),'d');
         if(ev.burn)fx.status(face(foe),'burn');
-        if(ev.react)fx.bloom?.(face(foe));
-        (ev.notes||[]).filter(n=>n[2]!=='break').forEach((n,k)=>setTimeout(()=>fx.pop(face(ev.react&&k===0?foe:i),say(n),'s'),k*160/pace()));
+        if(ev.react){const c=fx.pos(face(foe));fx.bloom?.(c.x,c.y,'#ffd36a',90);}
+        const linked=(ev.notes||[]).filter(n=>n[2]==='chain');
+        linked.forEach((n,k)=>setTimeout(()=>board&&chain(n,foe,i),k*320/pace()));
+        (ev.notes||[]).filter(n=>n[2]!=='break'&&n[2]!=='chain').forEach((n,k)=>setTimeout(()=>fx.pop(face(ev.react&&k===0?foe:i),say(n),'s'),k*160/pace()));
         if(broke)await shatter(foe);
         if(cue.combo)fx.pop(from,window.I18n?.isEn()?cue.combo.en:cue.combo.zh,'s');
       }
@@ -165,6 +167,16 @@ window.BattleShow = (() => {
     if(kind==='ult'&&!offensive)await fx.cutin(name,{element,face:portrait});
     await fx.skill({from,to,element,kind:kind==='ult'&&!offensive?'buff':kind,
       name,face:portrait,hits:hits.length||1,onHit});
+  }
+
+  // A chain gets its own line on the board, a burst in its own colour and a rising note.
+  const CHAIN_LOOK={venom:['☠️',['#c8ff7a','#ff8a3a'],'foe'],crack:['⚡',['#bfefff','#ffe27a'],'foe'],sanctum:['🛡️',['#fff3c4','#8fd0ff'],'self']};
+  function chain(n,foe,self) {
+    const [ico,colors,side]=CHAIN_LOOK[n[3]]||['✦',['#ffe08a','#fff'],'foe'],el=face(side==='self'?self:foe);if(!el)return;
+    const c=fx.pos(el);
+    fx.banner(ico+' '+say(n),false,'chain '+n[3]);
+    fx.burst(c.x,c.y,{n:34,color:colors,type:'spark',speed:9,drag:.92});fx.ring(c.x,c.y,colors[0],130,520,5);fx.bloom?.(c.x,c.y,colors[0],120,480);
+    sound(side==='self'?'shield':'crit',1.12);
   }
 
   // Wind-up broken: time slows, the monster's frame cracks apart and it slumps.

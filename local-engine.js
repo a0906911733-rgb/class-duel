@@ -735,7 +735,7 @@ window.LocalEngine = (() => {
     const ally = g.p[1 - unitIdx];
     const e = g.enemy;
     const key = p.h.splice(cardIdx, 1)[0];
-    const f = TX.view(p, key);
+    const f = TX.view(p, key, g);
     if (!f) return;
     if (f.curse) { // burn a curse: costs 1 energy, leaves the battle
       p.energy = Math.max(0, (p.energy ?? 3) - 1);
@@ -851,6 +851,7 @@ window.LocalEngine = (() => {
     const after = TX.afterCard(g, p, key, f, f.d ? (tac || { hit: false, notes: [] }) : null);
     if (after.healed) { cue.heal += after.healed; healedTotal += after.healed; }
     for (const n of after.extra) if (e.hp > 0) { const h = strikeEnemy(e, n, partIdx); shownHits.push(h); cue.hits.push({ amount: h.amount, block: h.block }); dmgTotal += h.amount; }
+    TX.checkFilm(g, after.notes);
     if (!f.once) p.ds.push(key);
     p.left = p.dk.length;
     if (unitIdx === 0 && !s.wager && !f.once && !f.purify) { const mm = (store.me.mastery ||= {}); mm[key] = (mm[key] || 0) + 1; }
@@ -1021,7 +1022,7 @@ window.LocalEngine = (() => {
       if (leads(g)) rivalPlays(g, s, visuals);
       return;
     }
-    g.next = planEnemyIntent(s, e, g.t, g.p);
+    g.next = TX.kingPlan(g, planEnemyIntent(s, e, g.t, g.p));
     TX.arm(g, s);
   }
 

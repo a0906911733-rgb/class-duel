@@ -149,13 +149,13 @@ with sync_playwright() as pw:
  print('boss telegraph',field())
  assert ['monster','charge'] in field()['events']
  assert e('document.querySelectorAll(".cdfx-charging").length===0')
+ e('void(window.LV_=30)') # a level 1 hero falls too early in later chapters
  e('fight(0,20)')
  for _ in range(2):e('act("endTurn")')
  assert ['monster','spit'] in field()['events']
  e('fight(0,9)')
  for _ in range(2):e('act("endTurn")')
  assert ['status','freeze'] in field()['events']
- e('void(window.LV_=30)') # a level 1 hero now falls before the boss roars
  e('fight(0,14)')
  for _ in range(4):e('act("endTurn")')
  assert ['monster','roar'] in field()['events']
